@@ -1,7 +1,7 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
-const __FUYU_EXT_VERSION = '50.9.4';
+const __FUYU_EXT_VERSION = '50.9.5';
 const __FUYU_MANIFEST_URLS = [
   'https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.jsdelivr.net/gh/zxrstxzm/ST-FuYu@main/manifest.json',
@@ -9877,6 +9877,22 @@ aside[data-fd-editor=true] .fd-media-footer{display:flex;align-items:center;just
 aside[data-fd-editor=true] .fd-media-del-btn{flex:1;min-height:32px!important;padding:5px 10px!important;font-size:12px!important;font-weight:650!important;border-radius:10px!important}
 aside[data-fd-editor=true] .fd-media-del-btn:not(:disabled){background:color-mix(in srgb,var(--fd-ui-danger,#d64545) 14%,transparent)!important;border-color:color-mix(in srgb,var(--fd-ui-danger,#d64545) 38%,transparent)!important;color:var(--fd-ui-danger,#d64545)!important}
 aside[data-fd-editor=true] .fd-media-del-btn:disabled{opacity:.42!important;cursor:default!important}
+/* Anti-theme CSS pollution shield (protects dock & editor from aggressive global button/input/div/svg overrides) */
+html body #floating-dock-native{height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
+html body #floating-dock-native .fd-panel{height:auto!important;min-height:0!important;box-sizing:border-box!important}
+html body #floating-dock-native .fd-items{height:auto!important;min-height:0!important;flex:0 1 auto!important;box-sizing:border-box!important}
+html body #floating-dock-native :is(.fd-control,.fd-entry){min-height:0!important;max-height:none!important;padding:0!important;margin:0!important;line-height:1!important;box-sizing:border-box!important}
+html body #floating-dock-native .fd-control svg{width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;max-width:none!important;max-height:none!important;display:block!important;flex:none!important}
+html body aside[data-fd-editor=true]{height:auto!important;min-height:0!important;display:block!important;overflow-y:auto!important;box-sizing:border-box!important}
+html body aside[data-fd-editor=true] :is(.fd-heading,.fd-theme-switch,.fd-color-studio,.fd-color-presets,.fd-color-pickers,.fd-section,.fd-row,.fd-actions){min-height:0!important;height:auto!important;box-sizing:border-box!important}
+html body aside[data-fd-editor=true] .fd-heading button{padding:0!important;margin:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;font-size:15px!important;flex:none!important}
+html body aside[data-fd-editor=true] .fd-heading button svg{width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;max-width:none!important;max-height:none!important;display:block!important;flex:none!important}
+html body aside[data-fd-editor=true] .fd-color-studio button.fd-color-preset{width:22px!important;min-width:22px!important;max-width:22px!important;height:22px!important;min-height:22px!important;max-height:22px!important;padding:0!important;margin:0!important;border-radius:50%!important;flex:none!important;background:linear-gradient(135deg,var(--fd-preset-bg) 52%,var(--fd-preset-accent) 52%)!important}
+html body aside[data-fd-editor=true] .fd-color-studio button.fd-color-preset::before,html body aside[data-fd-editor=true] .fd-color-studio button.fd-color-preset::after{content:none!important;display:none!important}
+html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip{display:inline-flex!important;align-items:center!important;width:auto!important;height:auto!important;min-height:0!important;padding:3px 9px 3px 4px!important;margin:0!important;border-radius:999px!important;flex:0 0 auto!important;background:color-mix(in srgb,var(--fd-ui-card) 65%,transparent)!important}
+html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=color]{width:20px!important;min-width:20px!important;max-width:20px!important;height:20px!important;min-height:20px!important;max-height:20px!important;padding:0!important;margin:0!important;border-radius:50%!important;flex:none!important;background:transparent!important}
+html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=color]::-webkit-color-swatch-wrapper{padding:0!important;margin:0!important}
+html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=color]::-webkit-color-swatch{border:0!important;border-radius:50%!important}
 `;
     (D.head || D.documentElement).appendChild(extraStyleEl);
     return extraStyleEl;
