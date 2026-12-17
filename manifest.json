@@ -1,0 +1,16 @@
+{
+  "display_name": "浮屿 · 悬浮收纳",
+  "loading_order": 100,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "author": "克制",
+  "version": "50.9.0",
+  "homePage": "https://github.com/zxrstxzm/ST-FuYu",
+  "auto_update": false,
+  "hooks": {
+    "enable": "enable",
+    "disable": "disable",
+    "delete": "dispose"
+  }
+}
