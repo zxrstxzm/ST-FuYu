@@ -1,7 +1,7 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
-const __FUYU_EXT_VERSION = '50.9.1';
+const __FUYU_EXT_VERSION = '50.9.2';
 const __FUYU_MANIFEST_RAW_URL = 'https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json';
 const __FUYU_UPDATE_CACHE_KEY = 'fuyu-ext-update-check-v1';
 
@@ -13711,15 +13711,54 @@ aside[data-fd-editor=true] .fd-media-del-btn:disabled{opacity:.42!important;curs
     };
     const isAlert = kind === 'err' || kind === 'warn';
     const isBootNoise = !isAlert && ((Date.now() - islandBootAt < 8000) || /已加载|已启动|已初始化|加载完成|初始化完成|loaded|initialized/i.test(clean));
+    let mergedSilent = false;
     if (!isBootNoise) {
-      islandToastHistory.unshift({
-        kind: islandActiveToast.kind,
-        text: islandActiveToast.text,
-        time,
-        actionFn: islandActiveToast.actionFn || null,
-        actionLabel: islandActiveToast.actionLabel || ''
-      });
-      if (islandToastHistory.length > 8) islandToastHistory.pop();
+      const baseText = islandActiveToast.text;
+      const existIdx = islandToastHistory.findIndex(h => (h.baseText || h.text) === baseText && h.kind === islandActiveToast.kind);
+      if (existIdx !== -1) {
+        const prev = islandToastHistory[existIdx];
+        const nextCount = (prev.count || 1) + 1;
+        const displayText = baseText + ' ×' + nextCount;
+        prev.baseText = baseText;
+        prev.count = nextCount;
+        prev.text = displayText;
+        prev.time = time;
+        prev.lastTs = Date.now();
+        if (islandActiveToast.actionFn) {
+          prev.actionFn = islandActiveToast.actionFn;
+          prev.actionLabel = islandActiveToast.actionLabel;
+        }
+        if (existIdx > 0) {
+          islandToastHistory.splice(existIdx, 1);
+          islandToastHistory.unshift(prev);
+        }
+        islandActiveToast.text = displayText;
+        if (opts?.mergeSilent && !isAlert) {
+          mergedSilent = true;
+        }
+      } else {
+        islandToastHistory.unshift({
+          kind: islandActiveToast.kind,
+          baseText,
+          count: 1,
+          text: baseText,
+          time,
+          lastTs: Date.now(),
+          actionFn: islandActiveToast.actionFn || null,
+          actionLabel: islandActiveToast.actionLabel || ''
+        });
+        if (islandToastHistory.length > 8) islandToastHistory.pop();
+      }
+    }
+    if (mergedSilent) {
+      if (islandExpanded) {
+        renderLiquidIsland(false);
+      } else if (islandActiveToast && islandToastTimer) {
+        renderLiquidIsland(false);
+      } else {
+        islandActiveToast = null;
+      }
+      return;
     }
     W.clearTimeout(islandToastTimer);
     renderLiquidIsland(true);
@@ -14336,6 +14375,7 @@ aside[data-fd-editor=true] .fd-media-del-btn:disabled{opacity:.42!important;curs
     if (/novelai|\/sdapi\/|txt2img|img2img|comfy|runninghub|flux|chatu8|\/images?\/gen/i.test(u)) return '后台生图请求';
     if (/chat\/completions|\/completions|openai|anthropic|gemini|deepseek|siliconflow|openrouter|\/v1\/messages/i.test(u)) return '后台 AI 请求';
     if (/translate|deepl/i.test(u)) return '后台翻译请求';
+    if (/zxrstxzm\/ST-FuYu/i.test(u) || /\/api\/extensions\/update/i.test(u)) return '';
     if (String(method || 'GET').toUpperCase() === 'POST' && (/\/api\/plugins\//i.test(u) || /^https?:\/\//i.test(u) && !u.startsWith(W.location.origin))) return '插件后台请求';
     return '';
   }
@@ -14344,7 +14384,7 @@ aside[data-fd-editor=true] .fd-media-del-btn:disabled{opacity:.42!important;curs
     let source = '';
     try {
       const stack = String(new Error().stack || '');
-      const extMatch = stack.match(/\/scripts\/extensions\/(?:third-party\/)?([^/?#:\s]+)/i);
+      const extMatch = [...stack.matchAll(/\/scripts\/extensions\/(?:third-party\/)?([^/?#:\s]+)/gi)].find(m => m[1] && !/^st[-_]?fuyu$/i.test(decodeURIComponent(m[1]))) || null;
       if (extMatch && extMatch[1]) {
         const dir = decodeURIComponent(extMatch[1]);
         const extMap = [
@@ -14484,7 +14524,7 @@ aside[data-fd-editor=true] .fd-media-del-btn:disabled{opacity:.42!important;curs
         islandNetActive.delete(reqId);
         refreshIslandNetStatus();
         if (wasShown && !state.destroyed && loadEnhPrefs().islandNetMonitorEnabled) {
-          if (ok) pushIslandToast('ok', label + ' 已完成');
+          if (ok) pushIslandToast('ok', label + ' 已完成', { mergeSilent: true });
           else if (errText) pushIslandToast('err', label + ' ' + errText);
         }
       };
