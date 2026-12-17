@@ -1353,6 +1353,7 @@ function floatingDockV50() {
   }
 
   function scanDocuments() {
+    try { if (D.documentElement.getAttribute('data-fd-dock-disabled') === '1') return; } catch {}
     if (state.destroyed || (state.recordsLoading && !state.savedItems.length)) return;
     for (const [doc, record] of [...state.documents]) {
       if (doc === D) continue;
@@ -5954,6 +5955,7 @@ function floatingDockV50() {
     }
   }
   function reconnectLearned() {
+    try { if (D.documentElement.getAttribute('data-fd-dock-disabled') === '1') return; } catch {}
     if(state.recordsLoading && !state.savedItems.length)return;
     for (const record of state.savedItems) {
       if (record.kind !== LEARNED_KIND || (!record.verified && !record.quick)) continue;
