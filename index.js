@@ -1,6 +1,9 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
+const __FUYU_EXT_VERSION = '50.9.1';
+const __FUYU_MANIFEST_RAW_URL = 'https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json';
+const __FUYU_UPDATE_CACHE_KEY = 'fuyu-ext-update-check-v1';
 
 function floatingDockV50() {
   const SELF = window;
@@ -9,6 +12,15 @@ function floatingDockV50() {
   const HOST_FRAME = SELF === W ? null : SELF.frameElement;
   try {
     const _earlyEnh = JSON.parse(W.localStorage.getItem('floating-dock-enh-v1') || 'null');
+    if (_earlyEnh && _earlyEnh.dockModuleDisabled) {
+      D.documentElement.setAttribute('data-fd-dock-disabled', '1');
+    }
+    if (!D.getElementById('fd-dock-module-toggle-style')) {
+      const _ds = D.createElement('style');
+      _ds.id = 'fd-dock-module-toggle-style';
+      _ds.textContent = 'html[data-fd-dock-disabled="1"] #floating-dock-native,html[data-fd-dock-disabled="1"] #fd-bookmark-host{display:none!important;visibility:hidden!important;pointer-events:none!important}';
+      (D.head || D.documentElement).appendChild(_ds);
+    }
     if (_earlyEnh && _earlyEnh.islandToastEnabled) {
       D.documentElement.setAttribute('data-fd-island-toast-on', '1');
       if (!D.getElementById('fd-island-early-hide')) {
@@ -737,6 +749,7 @@ function floatingDockV50() {
   }
 
   function hideNode(node) {
+    try { if (D.documentElement.getAttribute('data-fd-dock-disabled') === '1') return; } catch {}
     node.setAttribute('data-floating-dock-hidden', 'true');
     if (node.matches?.('.ih-floating-ball')) node.style.setProperty('visibility', 'hidden', 'important');
     if (node.id === 'stpd-ball' && (node.style.getPropertyValue('display') !== 'none' || node.style.getPropertyPriority('display') !== 'important')) {
@@ -18888,8 +18901,141 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     delete W.__floatingDockNative;
   };
   installCompatInterface();
+  state.__pluginApi = {
+    getStates() {
+      const ep = loadEnhPrefs();
+      return {
+        dockEnabled: !ep.dockModuleDisabled,
+        selectionEnabled: !!ep.selectionTidy,
+        pianoEnabled: !!ep.pianoEnabled,
+        islandEnabled: !!(ep.islandToastEnabled || ep.islandSwitchEnabled || ep.islandChatu8Enabled || ep.islandNetMonitorEnabled),
+        autoCheckUpdate: ep.extAutoCheckUpdate !== false,
+        savedCount: Array.isArray(state.savedItems) ? state.savedItems.length : 0,
+        isDark: root.dataset.theme === 'dark'
+      };
+    },
+    setDockEnabled(enabled) {
+      const ep = loadEnhPrefs();
+      const disabled = !enabled;
+      ep.dockModuleDisabled = disabled;
+      saveEnhPrefs();
+      if (disabled) {
+        D.documentElement.setAttribute('data-fd-dock-disabled', '1');
+        try {
+          for (const item of state.items) {
+            item.specialObserver?.disconnect?.();
+            item.specialObserver = null;
+            showTree(item.node);
+            if (item.twins) for (const twin of item.twins) showTree(twin);
+          }
+        } catch {}
+      } else {
+        D.documentElement.removeAttribute('data-fd-dock-disabled');
+        try {
+          for (const item of state.items) {
+            if (item.node) hideNode(item.node);
+            if (item.twins) for (const twin of item.twins) hideNode(twin);
+            watchSpecialSuppression(item);
+          }
+          if (state.savedItems.length) { scanDocuments(); reconnectLearned(); syncOrganization(); }
+          if (typeof syncBookmarkDock === 'function') syncBookmarkDock();
+        } catch {}
+      }
+      return this.getStates();
+    },
+    setSelectionEnabled(enabled) {
+      const ep = loadEnhPrefs();
+      ep.selectionTidy = !!enabled;
+      saveEnhPrefs();
+      try {
+        if (typeof syncSelectionTidyRootAttr === 'function') syncSelectionTidyRootAttr();
+        if (!ep.selectionTidy && typeof restoreAllSelectionPopups === 'function') restoreAllSelectionPopups(true);
+      } catch {}
+      return this.getStates();
+    },
+    setPianoEnabled(enabled) {
+      const ep = loadEnhPrefs();
+      ep.pianoEnabled = !!enabled;
+      saveEnhPrefs();
+      try {
+        if (typeof syncPianoDock === 'function') syncPianoDock();
+      } catch {}
+      return this.getStates();
+    },
+    setIslandEnabled(enabled) {
+      const ep = loadEnhPrefs();
+      if (enabled) {
+        const prev = ep._extIslandPrev;
+        if (prev && typeof prev === 'object' && (prev.toast || prev.sw || prev.c8 || prev.net)) {
+          ep.islandToastEnabled = !!prev.toast;
+          ep.islandSwitchEnabled = !!prev.sw;
+          ep.islandChatu8Enabled = !!prev.c8;
+          ep.islandNetMonitorEnabled = !!prev.net;
+        } else {
+          ep.islandToastEnabled = true;
+        }
+      } else {
+        ep._extIslandPrev = {
+          toast: !!ep.islandToastEnabled,
+          sw: !!ep.islandSwitchEnabled,
+          c8: !!ep.islandChatu8Enabled,
+          net: !!ep.islandNetMonitorEnabled
+        };
+        ep.islandToastEnabled = false;
+        ep.islandSwitchEnabled = false;
+        ep.islandChatu8Enabled = false;
+        ep.islandNetMonitorEnabled = false;
+      }
+      saveEnhPrefs();
+      try {
+        if (typeof syncLiquidIsland === 'function') syncLiquidIsland();
+        if (ep.islandToastEnabled && typeof bindIslandToastObserver === 'function') bindIslandToastObserver();
+      } catch {}
+      return this.getStates();
+    },
+    setAutoCheckUpdate(enabled) {
+      const ep = loadEnhPrefs();
+      ep.extAutoCheckUpdate = !!enabled;
+      saveEnhPrefs();
+      return this.getStates();
+    },
+    openOrganizer() {
+      try { openOrganizer(); } catch (e) { console.error('[ST-FuYu] openOrganizer failed:', e); }
+    },
+    openSelectionTidy() {
+      try { openSelectionTidyManager(() => closeEditor()); } catch (e) { console.error('[ST-FuYu] openSelectionTidy failed:', e); }
+    },
+    openSizeEditor(tab = 'dock') {
+      try { openSizeEditor(tab); } catch (e) { console.error('[ST-FuYu] openSizeEditor failed:', e); }
+    },
+    openBackup() {
+      try { openDockBackup(() => closeEditor()); } catch (e) { console.error('[ST-FuYu] openBackup failed:', e); }
+    },
+    openWhatsNew() {
+      try { openWhatsNewModal(true); } catch (e) { console.error('[ST-FuYu] openWhatsNew failed:', e); }
+    },
+    rescan() {
+      try {
+        if (!loadEnhPrefs().dockModuleDisabled) {
+          scanDocuments();
+          reconnectLearned();
+          syncOrganization();
+        }
+        if (typeof syncSelectionTidyRootAttr === 'function') syncSelectionTidyRootAttr();
+        if (typeof syncLiquidIsland === 'function') syncLiquidIsland();
+        if (typeof syncPianoDock === 'function') syncPianoDock();
+        if (typeof syncBookmarkDock === 'function') syncBookmarkDock();
+      } catch (e) { console.error('[ST-FuYu] rescan failed:', e); }
+      return this.getStates();
+    }
+  };
   W.__floatingDockNative = state;
   initGuardPetTidy();
+  try {
+    if (loadEnhPrefs().dockModuleDisabled) {
+      D.documentElement.setAttribute('data-fd-dock-disabled', '1');
+    }
+  } catch {}
   if (state.savedItems.length) { scanDocuments(); reconnectLearned(); syncOrganization(); }
   SELF.addEventListener('pagehide', state.destroy, { once: true });
   SELF.addEventListener('unload', state.destroy, { once: true });
@@ -18900,13 +19046,843 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
   }
 }
 
+let __fuyuSettingsTimer = null;
+let __fuyuAutoCheckTimer = null;
+let __fuyuUpdateState = { checking: false, updating: false, hasUpdate: false, remoteVersion: '', message: '' };
+
+function compareSemver(a, b) {
+  const pa = String(a || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+  const pb = String(b || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const da = pa[i] || 0;
+    const db = pb[i] || 0;
+    if (da !== db) return da > db ? 1 : -1;
+  }
+  return 0;
+}
+
+function getExtensionFolderName() {
+  try {
+    const pathname = new URL(__FUYU_PLUGIN_URL).pathname;
+    const m = /\/extensions\/(third-party\/[^/]+)\//i.exec(pathname);
+    if (m && m[1]) return decodeURIComponent(m[1]);
+  } catch {}
+  return 'third-party/ST-FuYu';
+}
+
+function getStRequestHeaders() {
+  try {
+    const ctx = window.SillyTavern?.getContext?.();
+    if (ctx && typeof ctx.getRequestHeaders === 'function') return ctx.getRequestHeaders();
+  } catch {}
+  return { 'Content-Type': 'application/json' };
+}
+
+async function checkFuYuRemoteUpdate(manual = false) {
+  if (__fuyuUpdateState.checking || __fuyuUpdateState.updating) return __fuyuUpdateState;
+  if (!manual) {
+    try {
+      const cached = JSON.parse(localStorage.getItem(__FUYU_UPDATE_CACHE_KEY) || 'null');
+      if (cached && cached.ts && Date.now() - cached.ts < 6 * 60 * 60 * 1000 && cached.remoteVersion) {
+        const hasUpdate = compareSemver(cached.remoteVersion, __FUYU_EXT_VERSION) > 0;
+        __fuyuUpdateState = {
+          ...__fuyuUpdateState,
+          hasUpdate,
+          remoteVersion: cached.remoteVersion,
+          message: hasUpdate ? `发现新版本 v${cached.remoteVersion}` : '当前已是最新版本'
+        };
+        window.__fuyuSyncExtPanel?.();
+        return __fuyuUpdateState;
+      }
+    } catch {}
+  }
+
+  __fuyuUpdateState.checking = true;
+  if (manual) __fuyuUpdateState.message = '正在检查更新…';
+  window.__fuyuSyncExtPanel?.();
+
+  try {
+    const res = await fetch(`${__FUYU_MANIFEST_RAW_URL}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const remoteVer = String(data?.version || '').trim();
+    if (!remoteVer) throw new Error('无效的版本信息');
+    const hasUpdate = compareSemver(remoteVer, __FUYU_EXT_VERSION) > 0;
+    __fuyuUpdateState = {
+      checking: false,
+      updating: false,
+      hasUpdate,
+      remoteVersion: remoteVer,
+      message: hasUpdate ? `发现新版本 v${remoteVer}` : '当前已是最新版本'
+    };
+    try {
+      localStorage.setItem(__FUYU_UPDATE_CACHE_KEY, JSON.stringify({ ts: Date.now(), remoteVersion: remoteVer }));
+    } catch {}
+  } catch (err) {
+    __fuyuUpdateState.checking = false;
+    if (manual) __fuyuUpdateState.message = '检查失败，请确认网络可访问 GitHub';
+  }
+  window.__fuyuSyncExtPanel?.();
+  return __fuyuUpdateState;
+}
+
+async function performFuYuAutoUpdate() {
+  if (__fuyuUpdateState.updating) return;
+  __fuyuUpdateState.updating = true;
+  __fuyuUpdateState.message = '正在拉取最新代码…';
+  window.__fuyuSyncExtPanel?.();
+
+  const extName = getExtensionFolderName();
+  const headers = getStRequestHeaders();
+
+  const tryUpdate = async (globalFlag) => {
+    const res = await fetch('/api/extensions/update', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ extensionName: extName, global: globalFlag })
+    });
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      throw new Error(txt || ('HTTP ' + res.status));
+    }
+    return res.json().catch(() => ({}));
+  };
+
+  try {
+    try {
+      await tryUpdate(false);
+    } catch {
+      await tryUpdate(true);
+    }
+    __fuyuUpdateState.updating = false;
+    __fuyuUpdateState.hasUpdate = false;
+    __fuyuUpdateState.message = '更新完成，即将刷新页面生效…';
+    try { localStorage.removeItem(__FUYU_UPDATE_CACHE_KEY); } catch {}
+    window.__fuyuSyncExtPanel?.();
+    window.setTimeout(() => {
+      window.location.reload();
+    }, 900);
+  } catch (err) {
+    __fuyuUpdateState.updating = false;
+    __fuyuUpdateState.message = '自动更新未成功，请在酒馆「管理扩展」里点击更新';
+    console.warn('[ST-FuYu] 自动更新失败:', err);
+    window.__fuyuSyncExtPanel?.();
+  }
+}
+
+function ensureExtensionSettingsStyle() {
+  if (document.getElementById('fuyu-ext-panel-style')) return;
+  const st = document.createElement('style');
+  st.id = 'fuyu-ext-panel-style';
+  st.textContent = `
+    #fuyu-extension-settings .fy-jelly-panel {
+      --fy-fg: var(--SmartThemeBodyColor, #262933);
+      --fy-muted: color-mix(in srgb, var(--fy-fg) 56%, transparent);
+      --fy-accent: var(--SmartThemeQuoteColor, var(--SmartThemeEmColor, var(--active, #6b7cff)));
+      --fy-base: var(--SmartThemeBlurTintColor, rgba(248, 249, 252, 0.88));
+      --fy-surface: color-mix(in srgb, var(--fy-base) 90%, transparent);
+      --fy-card: color-mix(in srgb, var(--fy-base) 94%, var(--fy-fg) 3%);
+      --fy-card-on: color-mix(in srgb, var(--fy-accent) 11%, var(--fy-base));
+      --fy-border: color-mix(in srgb, var(--fy-fg) 10%, transparent);
+      --fy-border-on: color-mix(in srgb, var(--fy-accent) 40%, transparent);
+      --fy-gloss: rgba(255, 255, 255, 0.70);
+      --fy-shadow: 0 8px 22px -10px color-mix(in srgb, var(--fy-fg) 18%, transparent);
+      --fy-ok: #29b97c;
+
+      background: var(--fy-surface);
+      color: var(--fy-fg);
+      border-radius: 22px;
+      border: 1px solid var(--fy-border);
+      box-shadow: inset 0 1.5px 0 var(--fy-gloss), var(--fy-shadow);
+      padding: 15px 13px 14px;
+      margin: 6px 0 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+    #fuyu-extension-settings .fy-jelly-panel[data-fy-dark="1"] {
+      --fy-gloss: rgba(255, 255, 255, 0.11);
+      --fy-card: color-mix(in srgb, var(--fy-base) 82%, #ffffff 5%);
+      --fy-card-on: color-mix(in srgb, var(--fy-accent) 16%, var(--fy-base));
+      --fy-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.52);
+      --fy-ok: #45dfa0;
+    }
+    #fuyu-extension-settings .fy-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 2px;
+    }
+    #fuyu-extension-settings .fy-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    #fuyu-extension-settings .fy-logo-bubble {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: linear-gradient(145deg,
+        color-mix(in srgb, var(--fy-accent) 24%, var(--fy-card)),
+        color-mix(in srgb, var(--fy-accent) 10%, var(--fy-card))
+      );
+      border: 1px solid color-mix(in srgb, var(--fy-accent) 28%, transparent);
+      box-shadow: inset 0 1.5px 0 var(--fy-gloss), 0 6px 14px -6px color-mix(in srgb, var(--fy-accent) 42%, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--fy-accent);
+      flex-shrink: 0;
+    }
+    #fuyu-extension-settings .fy-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    #fuyu-extension-settings .fy-title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #fuyu-extension-settings .fy-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+    #fuyu-extension-settings .fy-pill-ver {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--fy-accent) 14%, transparent);
+      color: var(--fy-accent);
+      box-shadow: inset 0 1px 0 var(--fy-gloss);
+    }
+    #fuyu-extension-settings .fy-sub {
+      font-size: 11.5px;
+      color: var(--fy-muted);
+      line-height: 1.25;
+    }
+    #fuyu-extension-settings .fy-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    #fuyu-extension-settings .fy-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--fy-card);
+      border: 1px solid var(--fy-border);
+      box-shadow: inset 0 1px 0 var(--fy-gloss);
+      font-size: 11.5px;
+      color: var(--fy-muted);
+      white-space: nowrap;
+    }
+    #fuyu-extension-settings .fy-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--fy-ok);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--fy-ok) 24%, transparent);
+    }
+    #fuyu-extension-settings .fy-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid var(--fy-border);
+      background: var(--fy-card);
+      box-shadow: inset 0 1px 0 var(--fy-gloss);
+      color: var(--fy-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(.34,1.56,.64,1), color 0.16s ease, border-color 0.16s ease;
+    }
+    #fuyu-extension-settings .fy-icon-btn:hover {
+      color: var(--fy-accent);
+      border-color: var(--fy-border-on);
+    }
+    #fuyu-extension-settings .fy-icon-btn:active {
+      transform: scale(0.88) rotate(-25deg);
+    }
+    #fuyu-extension-settings .fy-seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--fy-fg) 6%, transparent);
+      border: 1px solid var(--fy-border);
+    }
+    #fuyu-extension-settings .fy-seg-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: var(--fy-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 6px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease;
+    }
+    #fuyu-extension-settings .fy-seg-btn.is-active {
+      background: var(--fy-card);
+      color: var(--fy-fg);
+      box-shadow: inset 0 1.5px 0 var(--fy-gloss), 0 4px 10px -4px rgba(0, 0, 0, 0.14);
+    }
+    #fuyu-extension-settings .fy-seg-btn:active { transform: scale(0.96); }
+    #fuyu-extension-settings .fy-tab-badge {
+      display: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff5c77;
+      box-shadow: 0 0 0 2px color-mix(in srgb, #ff5c77 25%, transparent);
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+    #fuyu-extension-settings .fy-tab-badge.is-show { display: inline-block; }
+    #fuyu-extension-settings .fy-pane { display: none; flex-direction: column; gap: 9px; }
+    #fuyu-extension-settings .fy-pane.is-active { display: flex; }
+    #fuyu-extension-settings .fy-jelly-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 20px;
+      background: var(--fy-card);
+      border: 1.5px solid var(--fy-border);
+      box-shadow: inset 0 1.5px 0 var(--fy-gloss), 0 5px 14px -8px rgba(0, 0, 0, 0.10);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    #fuyu-extension-settings .fy-jelly-card:active { transform: scale(0.985); }
+    #fuyu-extension-settings .fy-jelly-card.is-on {
+      background: var(--fy-card-on);
+      border-color: var(--fy-border-on);
+      box-shadow: inset 0 1.5px 0 var(--fy-gloss), 0 8px 18px -10px color-mix(in srgb, var(--fy-accent) 44%, transparent);
+    }
+    #fuyu-extension-settings .fy-card-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    #fuyu-extension-settings .fy-ico-bubble {
+      width: 36px;
+      height: 36px;
+      border-radius: 13px;
+      background: color-mix(in srgb, var(--fy-fg) 6%, transparent);
+      color: var(--fy-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 var(--fy-gloss);
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s cubic-bezier(.34,1.56,.64,1);
+    }
+    #fuyu-extension-settings .fy-jelly-card.is-on .fy-ico-bubble {
+      background: color-mix(in srgb, var(--fy-accent) 18%, transparent);
+      color: var(--fy-accent);
+      transform: scale(1.03);
+    }
+    #fuyu-extension-settings .fy-ico-bubble svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    #fuyu-extension-settings .fy-card-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    #fuyu-extension-settings .fy-card-name {
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--fy-fg);
+      line-height: 1.25;
+    }
+    #fuyu-extension-settings .fy-card-desc {
+      font-size: 11.5px;
+      color: var(--fy-muted);
+      line-height: 1.3;
+    }
+    #fuyu-extension-settings .fy-card-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    #fuyu-extension-settings .fy-mini-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--fy-border);
+      background: color-mix(in srgb, var(--fy-surface) 78%, transparent);
+      color: var(--fy-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 var(--fy-gloss);
+      transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
+    }
+    #fuyu-extension-settings .fy-mini-pill:hover {
+      color: var(--fy-accent);
+      border-color: var(--fy-border-on);
+      background: color-mix(in srgb, var(--fy-accent) 12%, var(--fy-card));
+    }
+    #fuyu-extension-settings .fy-mini-pill.is-primary {
+      background: var(--fy-accent);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 12px -4px color-mix(in srgb, var(--fy-accent) 55%, transparent);
+    }
+    #fuyu-extension-settings .fy-mini-pill:active { transform: scale(0.93); }
+    #fuyu-extension-settings .fy-switch {
+      position: relative;
+      width: 40px;
+      height: 23px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--fy-fg) 16%, transparent);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.12);
+      transition: background 0.22s ease;
+      flex-shrink: 0;
+    }
+    #fuyu-extension-settings .fy-switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.20);
+      transition: transform 0.26s cubic-bezier(.34, 1.52, .64, 1);
+    }
+    #fuyu-extension-settings .fy-jelly-card.is-on .fy-switch {
+      background: var(--fy-accent);
+      box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.12), 0 3px 10px -2px color-mix(in srgb, var(--fy-accent) 50%, transparent);
+    }
+    #fuyu-extension-settings .fy-jelly-card.is-on .fy-switch::after {
+      transform: translateX(17px);
+    }
+    #fuyu-extension-settings .fy-soft-note {
+      padding: 9px 12px;
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--fy-accent) 10%, var(--fy-card));
+      border: 1px dashed color-mix(in srgb, var(--fy-accent) 34%, transparent);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--fy-fg);
+      display: none;
+    }
+    #fuyu-extension-settings .fy-soft-note.is-show { display: block; }
+    #fuyu-extension-settings .fy-about-box {
+      padding: 13px;
+      border-radius: 20px;
+      background: var(--fy-card);
+      border: 1.5px solid var(--fy-border);
+      box-shadow: inset 0 1.5px 0 var(--fy-gloss);
+      font-size: 12px;
+      line-height: 1.75;
+      color: var(--fy-muted);
+    }
+    #fuyu-extension-settings .fy-about-box strong { color: var(--fy-fg); }
+    #fuyu-extension-settings .fy-about-box a {
+      color: var(--fy-accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    #fuyu-extension-settings .fy-about-box a:hover { text-decoration: underline; }
+  `;
+  document.head.appendChild(st);
+}
+
+function mountExtensionSettings() {
+  if (document.getElementById('fuyu-extension-settings')) return true;
+  const host = document.getElementById('extensions_settings2') || document.getElementById('extensions_settings');
+  if (!host) return false;
+  ensureExtensionSettingsStyle();
+
+  const wrap = document.createElement('div');
+  wrap.id = 'fuyu-extension-settings';
+  wrap.className = 'fuyu-ext-settings';
+  wrap.innerHTML = `
+    <div class="inline-drawer">
+      <div class="inline-drawer-toggle inline-drawer-header">
+        <b>浮屿 · 悬浮收纳</b>
+        <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
+      </div>
+      <div class="inline-drawer-content">
+        <div class="fy-jelly-panel" data-fy-dark="0">
+          <div class="fy-head">
+            <div class="fy-brand">
+              <div class="fy-logo-bubble">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3c4.5 0 8 3 8 7.5 0 3.5-2.6 6.2-6.2 7.2L12 21l-1.8-3.3C6.6 16.7 4 14 4 10.5 4 6 7.5 3 12 3Z"/>
+                  <circle cx="9.5" cy="10" r="1" fill="currentColor"/>
+                  <circle cx="14.5" cy="10" r="1" fill="currentColor"/>
+                </svg>
+              </div>
+              <div class="fy-title-wrap">
+                <div class="fy-title-line">
+                  <span class="fy-title">浮屿 · FuYu</span>
+                  <span class="fy-pill-ver">v${__FUYU_EXT_VERSION}</span>
+                </div>
+                <div class="fy-sub">by 克制 · 可自由拆开用</div>
+              </div>
+            </div>
+            <div class="fy-head-actions">
+              <span class="fy-status-chip">
+                <span class="fy-dot"></span>
+                <span id="fuyu-ext-status-text">运行中</span>
+              </span>
+              <button type="button" class="fy-icon-btn" id="fuyu-ext-rescan-btn" title="刷新悬浮球与界面状态">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="fy-seg-tabs">
+            <button type="button" class="fy-seg-btn is-active" data-fy-tab="modules">模块总控</button>
+            <button type="button" class="fy-seg-btn" data-fy-tab="tools">工作台</button>
+            <button type="button" class="fy-seg-btn" data-fy-tab="about">关于<span class="fy-tab-badge" id="fuyu-ext-update-dot"></span></button>
+          </div>
+
+          <div class="fy-pane is-active" data-fy-pane="modules">
+            <div class="fy-jelly-card" data-fy-mod="dock" role="switch" tabindex="0" aria-checked="true">
+              <div class="fy-card-left">
+                <div class="fy-ico-bubble">
+                  <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M9 4v16"/><path d="M13 10h4M13 14h4"/></svg>
+                </div>
+                <div class="fy-card-text">
+                  <div class="fy-card-name">悬浮球收纳</div>
+                  <div class="fy-card-desc">含经典把手与实体书签，关闭后还原原球</div>
+                </div>
+              </div>
+              <div class="fy-card-right">
+                <button type="button" class="fy-mini-pill" id="fuyu-ext-open-org">整理</button>
+                <span class="fy-switch"></span>
+              </div>
+            </div>
+
+            <div class="fy-jelly-card" data-fy-mod="selection" role="switch" tabindex="0" aria-checked="true">
+              <div class="fy-card-left">
+                <div class="fy-ico-bubble">
+                  <svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="m14.5 4.5 5 5L9 20H4v-5L14.5 4.5Z"/></svg>
+                </div>
+                <div class="fy-card-text">
+                  <div class="fy-card-name">划线工具收纳</div>
+                  <div class="fy-card-desc">正文划词气泡收纳与整理，关闭即还原</div>
+                </div>
+              </div>
+              <div class="fy-card-right">
+                <button type="button" class="fy-mini-pill" id="fuyu-ext-open-sel">管理</button>
+                <span class="fy-switch"></span>
+              </div>
+            </div>
+
+            <div class="fy-jelly-card" data-fy-mod="piano" role="switch" tabindex="0" aria-checked="false">
+              <div class="fy-card-left">
+                <div class="fy-ico-bubble">
+                  <svg viewBox="0 0 24 24"><path d="M5 16.5V8.5l3.5 2.5h7L19 8.5v8a3.5 3.5 0 0 1-3.5 3.5h-7A3.5 3.5 0 0 1 5 16.5Z"/><circle cx="9.5" cy="14" r="1"/><circle cx="14.5" cy="14" r="1"/></svg>
+                </div>
+                <div class="fy-card-text">
+                  <div class="fy-card-name">猫猫头底栏</div>
+                  <div class="fy-card-desc">底栏输入、悬浮球与 QR 三合一</div>
+                </div>
+              </div>
+              <div class="fy-card-right">
+                <button type="button" class="fy-mini-pill" id="fuyu-ext-open-piano">设置</button>
+                <span class="fy-switch"></span>
+              </div>
+            </div>
+
+            <div class="fy-jelly-card" data-fy-mod="island" role="switch" tabindex="0" aria-checked="false">
+              <div class="fy-card-left">
+                <div class="fy-ico-bubble">
+                  <svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="7.5" rx="3.75"/><circle cx="8.5" cy="9.75" r="1.2"/><path d="M7.5 17.5h9"/></svg>
+                </div>
+                <div class="fy-card-text">
+                  <div class="fy-card-name">液态灵动岛</div>
+                  <div class="fy-card-desc">顶部通知胶囊、公告跳转与沉浸纯读</div>
+                </div>
+              </div>
+              <div class="fy-card-right">
+                <button type="button" class="fy-mini-pill" id="fuyu-ext-open-island">设置</button>
+                <span class="fy-switch"></span>
+              </div>
+            </div>
+
+            <div class="fy-soft-note" id="fuyu-ext-dock-off-note">
+              ✨ 已关闭悬浮球收纳：页面原悬浮球已全部还原，可以安心单独使用灵动岛、猫猫头或划线收纳啦。
+            </div>
+          </div>
+
+          <div class="fy-pane" data-fy-pane="tools">
+            <div class="fy-jelly-card" id="fuyu-ext-open-backup">
+              <div class="fy-card-left">
+                <div class="fy-ico-bubble">
+                  <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                </div>
+                <div class="fy-card-text">
+                  <div class="fy-card-name">配置备份与恢复</div>
+                  <div class="fy-card-desc">一键导出或导入你的收纳规则与个人配色</div>
+                </div>
+              </div>
+              <span class="fy-mini-pill">管理 ›</span>
+            </div>
+
+            <div class="fy-jelly-card" id="fuyu-ext-open-whatsnew">
+              <div class="fy-card-left">
+                <div class="fy-ico-bubble">
+                  <svg viewBox="0 0 24 24"><path d="M12 3 14.5 8.5 20 9.5 16 13.5 17 19 12 16.2 7 19 8 13.5 4 9.5 9.5 8.5 12 3Z"/></svg>
+                </div>
+                <div class="fy-card-text">
+                  <div class="fy-card-name">更新日志与公告</div>
+                  <div class="fy-card-desc">查看近期更新亮点与交互式新手引导</div>
+                </div>
+              </div>
+              <span class="fy-mini-pill">查看 ›</span>
+            </div>
+          </div>
+
+          <div class="fy-pane" data-fy-pane="about">
+            <div class="fy-jelly-card" id="fuyu-ext-update-card">
+              <div class="fy-card-left">
+                <div class="fy-ico-bubble">
+                  <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                </div>
+                <div class="fy-card-text">
+                  <div class="fy-card-name">版本更新</div>
+                  <div class="fy-card-desc" id="fuyu-ext-update-desc">当前版本 v${__FUYU_EXT_VERSION}</div>
+                </div>
+              </div>
+              <button type="button" class="fy-mini-pill" id="fuyu-ext-update-btn">检查更新</button>
+            </div>
+
+            <div class="fy-jelly-card" data-fy-mod="autoUpdate" role="switch" tabindex="0" aria-checked="true">
+              <div class="fy-card-left">
+                <div class="fy-ico-bubble">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                </div>
+                <div class="fy-card-text">
+                  <div class="fy-card-name">启动时自动检查更新</div>
+                  <div class="fy-card-desc">发现新版本时在「关于」亮起红点提示</div>
+                </div>
+              </div>
+              <span class="fy-switch"></span>
+            </div>
+
+            <div class="fy-soft-note is-show">
+              <strong>数据 100% 无缝互通：</strong>与酒馆助手 JSON 版共用同一套本地配置。启用扩展版后关掉旧版脚本即可，收纳与配色自动保留。
+            </div>
+
+            <div class="fy-about-box">
+              <div><strong>插件名称：</strong>浮屿 · 悬浮收纳（ST-FuYu）</div>
+              <div><strong>当前版本：</strong>v${__FUYU_EXT_VERSION}</div>
+              <div><strong>作者署名：</strong>克制</div>
+              <div><strong>项目主页：</strong><a href="https://github.com/zxrstxzm/ST-FuYu" target="_blank" rel="noopener noreferrer">github.com/zxrstxzm/ST-FuYu</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  host.appendChild(wrap);
+
+  const panel = wrap.querySelector('.fy-jelly-panel');
+  const statusText = wrap.querySelector('#fuyu-ext-status-text');
+  const dockOffNote = wrap.querySelector('#fuyu-ext-dock-off-note');
+  const updateDot = wrap.querySelector('#fuyu-ext-update-dot');
+  const updateDesc = wrap.querySelector('#fuyu-ext-update-desc');
+  const updateBtn = wrap.querySelector('#fuyu-ext-update-btn');
+  const updateCard = wrap.querySelector('#fuyu-ext-update-card');
+
+  const modCards = {
+    dock: wrap.querySelector('[data-fy-mod="dock"]'),
+    selection: wrap.querySelector('[data-fy-mod="selection"]'),
+    piano: wrap.querySelector('[data-fy-mod="piano"]'),
+    island: wrap.querySelector('[data-fy-mod="island"]'),
+    autoUpdate: wrap.querySelector('[data-fy-mod="autoUpdate"]')
+  };
+  const getApi = () => window.__floatingDockNative?.__pluginApi;
+
+  const setCardOn = (el, on) => {
+    if (!el) return;
+    el.classList.toggle('is-on', !!on);
+    el.setAttribute('aria-checked', on ? 'true' : 'false');
+  };
+
+  const syncUi = () => {
+    const api = getApi();
+    if (!api) return;
+    const st = api.getStates();
+    if (panel) panel.setAttribute('data-fy-dark', st.isDark ? '1' : '0');
+    setCardOn(modCards.dock, st.dockEnabled);
+    setCardOn(modCards.selection, st.selectionEnabled);
+    setCardOn(modCards.piano, st.pianoEnabled);
+    setCardOn(modCards.island, st.islandEnabled);
+    setCardOn(modCards.autoUpdate, st.autoCheckUpdate);
+    if (dockOffNote) dockOffNote.classList.toggle('is-show', !st.dockEnabled);
+
+    if (statusText) {
+      if (st.dockEnabled) {
+        statusText.textContent = st.savedCount > 0 ? `已收纳 ${st.savedCount} 项` : '运行中';
+      } else if (st.islandEnabled || st.pianoEnabled || st.selectionEnabled) {
+        statusText.textContent = '独立模块运行';
+      } else {
+        statusText.textContent = '静默待机';
+      }
+    }
+
+    if (updateDot) updateDot.classList.toggle('is-show', !!__fuyuUpdateState.hasUpdate);
+    if (updateCard) updateCard.classList.toggle('is-on', !!__fuyuUpdateState.hasUpdate);
+    if (updateDesc) {
+      updateDesc.textContent = __fuyuUpdateState.message || `当前版本 v${__FUYU_EXT_VERSION}`;
+    }
+    if (updateBtn) {
+      if (__fuyuUpdateState.updating) {
+        updateBtn.textContent = '更新中…';
+        updateBtn.classList.add('is-primary');
+      } else if (__fuyuUpdateState.checking) {
+        updateBtn.textContent = '检查中…';
+        updateBtn.classList.remove('is-primary');
+      } else if (__fuyuUpdateState.hasUpdate) {
+        updateBtn.textContent = '立即更新';
+        updateBtn.classList.add('is-primary');
+      } else {
+        updateBtn.textContent = '检查更新';
+        updateBtn.classList.remove('is-primary');
+      }
+    }
+  };
+
+  window.__fuyuSyncExtPanel = syncUi;
+  syncUi();
+
+  wrap.querySelector('.inline-drawer-toggle')?.addEventListener('click', () => {
+    window.setTimeout(syncUi, 35);
+  });
+
+  // Tab switcher
+  wrap.querySelectorAll('.fy-seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-fy-tab');
+      wrap.querySelectorAll('.fy-seg-btn').forEach(t => t.classList.toggle('is-active', t === btn));
+      wrap.querySelectorAll('.fy-pane').forEach(p => p.classList.toggle('is-active', p.getAttribute('data-fy-pane') === target));
+      syncUi();
+    });
+  });
+
+  // Module toggle cards
+  const bindCard = (el, handler) => {
+    if (!el) return;
+    const act = (e) => {
+      if (e?.target?.closest?.('.fy-mini-pill')) return;
+      const api = getApi();
+      if (!api) return;
+      handler(api, !el.classList.contains('is-on'));
+      syncUi();
+    };
+    el.addEventListener('click', act);
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        act();
+      }
+    });
+  };
+  bindCard(modCards.dock, (api, next) => api.setDockEnabled(next));
+  bindCard(modCards.selection, (api, next) => api.setSelectionEnabled(next));
+  bindCard(modCards.piano, (api, next) => api.setPianoEnabled(next));
+  bindCard(modCards.island, (api, next) => api.setIslandEnabled(next));
+  bindCard(modCards.autoUpdate, (api, next) => api.setAutoCheckUpdate(next));
+
+  // Quick action buttons
+  wrap.querySelector('#fuyu-ext-rescan-btn')?.addEventListener('click', () => {
+    getApi()?.rescan();
+    syncUi();
+  });
+  wrap.querySelector('#fuyu-ext-open-org')?.addEventListener('click', e => { e.stopPropagation(); getApi()?.openOrganizer(); });
+  wrap.querySelector('#fuyu-ext-open-sel')?.addEventListener('click', e => { e.stopPropagation(); getApi()?.openSelectionTidy(); });
+  wrap.querySelector('#fuyu-ext-open-piano')?.addEventListener('click', e => { e.stopPropagation(); getApi()?.openSizeEditor('piano'); });
+  wrap.querySelector('#fuyu-ext-open-island')?.addEventListener('click', e => { e.stopPropagation(); getApi()?.openSizeEditor('island'); });
+  wrap.querySelector('#fuyu-ext-open-backup')?.addEventListener('click', () => getApi()?.openBackup());
+  wrap.querySelector('#fuyu-ext-open-whatsnew')?.addEventListener('click', () => getApi()?.openWhatsNew());
+
+  const handleUpdateClick = (e) => {
+    e?.stopPropagation?.();
+    if (__fuyuUpdateState.hasUpdate) {
+      performFuYuAutoUpdate();
+    } else {
+      checkFuYuRemoteUpdate(true);
+    }
+  };
+  updateBtn?.addEventListener('click', handleUpdateClick);
+  updateCard?.addEventListener('click', handleUpdateClick);
+
+  return true;
+}
+
+function scheduleExtensionSettingsMount() {
+  if (mountExtensionSettings()) return;
+  if (__fuyuSettingsTimer) window.clearInterval(__fuyuSettingsTimer);
+  let tries = 0;
+  __fuyuSettingsTimer = window.setInterval(() => {
+    tries += 1;
+    if (mountExtensionSettings() || tries >= 40) {
+      window.clearInterval(__fuyuSettingsTimer);
+      __fuyuSettingsTimer = null;
+    }
+  }, 300);
+}
+
+function scheduleAutoUpdateCheck() {
+  if (__fuyuAutoCheckTimer) window.clearTimeout(__fuyuAutoCheckTimer);
+  __fuyuAutoCheckTimer = window.setTimeout(() => {
+    const api = window.__floatingDockNative?.__pluginApi;
+    if (api && api.getStates().autoCheckUpdate) {
+      checkFuYuRemoteUpdate(false);
+    }
+  }, 4200);
+}
+
 function bootFuYu() {
   try {
-    if (window.__floatingDockNative && window.__floatingDockNative.__fromPlugin) return;
+    if (window.__floatingDockNative && window.__floatingDockNative.__fromPlugin) {
+      scheduleExtensionSettingsMount();
+      return;
+    }
     floatingDockV50();
     if (window.__floatingDockNative) {
       window.__floatingDockNative.__fromPlugin = true;
     }
+    scheduleExtensionSettingsMount();
+    scheduleAutoUpdateCheck();
   } catch (err) {
     console.error('[ST-FuYu] 启动失败:', err);
   }
@@ -18918,6 +19894,19 @@ export function enable() {
 
 export function disable() {
   try {
+    if (__fuyuSettingsTimer) {
+      window.clearInterval(__fuyuSettingsTimer);
+      __fuyuSettingsTimer = null;
+    }
+    if (__fuyuAutoCheckTimer) {
+      window.clearTimeout(__fuyuAutoCheckTimer);
+      __fuyuAutoCheckTimer = null;
+    }
+    delete window.__fuyuSyncExtPanel;
+    document.getElementById('fuyu-extension-settings')?.remove();
+    document.getElementById('fuyu-ext-panel-style')?.remove();
+    document.getElementById('fd-dock-module-toggle-style')?.remove();
+    document.documentElement.removeAttribute('data-fd-dock-disabled');
     window.__floatingDockNative?.destroy?.();
   } catch (err) {
     console.error('[ST-FuYu] 停用清理失败:', err);
