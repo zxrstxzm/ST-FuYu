@@ -1,8 +1,13 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
-const __FUYU_EXT_VERSION = '50.9.2';
-const __FUYU_MANIFEST_RAW_URL = 'https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json';
+const __FUYU_EXT_VERSION = '50.9.3';
+const __FUYU_MANIFEST_URLS = [
+  'https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
+  'https://cdn.jsdelivr.net/gh/zxrstxzm/ST-FuYu@main/manifest.json',
+  'https://fastly.jsdelivr.net/gh/zxrstxzm/ST-FuYu@main/manifest.json',
+  'https://ghproxy.net/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json'
+];
 const __FUYU_UPDATE_CACHE_KEY = 'fuyu-ext-update-check-v1';
 
 function floatingDockV50() {
@@ -19145,11 +19150,21 @@ async function checkFuYuRemoteUpdate(manual = false) {
   window.__fuyuSyncExtPanel?.();
 
   try {
-    const res = await fetch(`${__FUYU_MANIFEST_RAW_URL}?t=${Date.now()}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    const remoteVer = String(data?.version || '').trim();
-    if (!remoteVer) throw new Error('无效的版本信息');
+    const fetchManifestFrom = async (baseUrl) => {
+      const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = ctrl ? window.setTimeout(() => ctrl.abort(), 5000) : 0;
+      try {
+        const res = await fetch(`${baseUrl}?t=${Date.now()}`, { cache: 'no-store', signal: ctrl?.signal });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const remoteVer = String(data?.version || '').trim();
+        if (!remoteVer) throw new Error('无效的版本信息');
+        return remoteVer;
+      } finally {
+        if (timer) window.clearTimeout(timer);
+      }
+    };
+    const remoteVer = await Promise.any(__FUYU_MANIFEST_URLS.map(fetchManifestFrom));
     const hasUpdate = compareSemver(remoteVer, __FUYU_EXT_VERSION) > 0;
     __fuyuUpdateState = {
       checking: false,
@@ -19163,7 +19178,7 @@ async function checkFuYuRemoteUpdate(manual = false) {
     } catch {}
   } catch (err) {
     __fuyuUpdateState.checking = false;
-    if (manual) __fuyuUpdateState.message = '检查失败，请确认网络可访问 GitHub';
+    if (manual) __fuyuUpdateState.message = '检查失败（直连与国内镜像均未连通）';
   }
   window.__fuyuSyncExtPanel?.();
   return __fuyuUpdateState;
