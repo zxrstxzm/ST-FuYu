@@ -1,7 +1,7 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
-const __FUYU_EXT_VERSION = '50.9.3';
+const __FUYU_EXT_VERSION = '50.9.4';
 const __FUYU_MANIFEST_URLS = [
   'https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.jsdelivr.net/gh/zxrstxzm/ST-FuYu@main/manifest.json',
@@ -19131,7 +19131,7 @@ async function checkFuYuRemoteUpdate(manual = false) {
   if (!manual) {
     try {
       const cached = JSON.parse(localStorage.getItem(__FUYU_UPDATE_CACHE_KEY) || 'null');
-      if (cached && cached.ts && Date.now() - cached.ts < 6 * 60 * 60 * 1000 && cached.remoteVersion) {
+      if (cached && cached.ts && Date.now() - cached.ts < 4 * 60 * 60 * 1000 && cached.remoteVersion) {
         const hasUpdate = compareSemver(cached.remoteVersion, __FUYU_EXT_VERSION) > 0;
         __fuyuUpdateState = {
           ...__fuyuUpdateState,
