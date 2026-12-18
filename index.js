@@ -1,7 +1,7 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
-const __FUYU_EXT_VERSION = '50.10.6';
+const __FUYU_EXT_VERSION = '50.10.7';
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://hk.gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -2189,6 +2189,8 @@ function floatingDockV50() {
     const unit = (sizeProfile() === 'desktop' ? 26 : 30) * factor;
     syncHorizontalWrap();
     for (const [key, value] of Object.entries({ unit, glyph:16 * factor, media:unit - 4, visual:22 * factor, gap:4 * factor, pad:4 * factor, length:cfg.length, label:40 * factor, font:14 * factor })) root.style.setProperty('--fd-' + key, value + 'px');
+    if (cfg.itemGap != null) root.style.setProperty('--fd-item-gap', cfg.itemGap + 'px');
+    else root.style.removeProperty('--fd-item-gap');
     if (cfg.verticalWidth != null) root.style.setProperty('--fd-vertical-width', cfg.verticalWidth + 'px');
     else root.style.removeProperty('--fd-vertical-width');
     root.dataset.verticalSized = String(cfg.verticalWidth != null);
@@ -2381,14 +2383,14 @@ function floatingDockV50() {
         sizeSummary.textContent = '面板与图标尺寸调整';
         sizeFold.appendChild(sizeSummary);
         const rows=pc ? [['pcWidth','PC 面板宽度',176,420,4,' px'],['pcCell','PC 格子高度',44,112,2,' px'],['pcIcon','PC 图标大小',20,56,1,' px'],['length','收纳区域高度',120,1000,20,' px'],['scale','工具按钮大小',80,180,5,'%']] : [['scale','整体大小',80,180,5,'%'], ['verticalWidth','竖排栏宽度',38,180,2,' px'], ['length','收纳区域长度',120,1000,20,' px']];
-        rows.unshift(['frameSize','整体外框大小（1:1）',28,160,2,' px']);
+        rows.unshift(['frameSize','整体外框大小（1:1）',28,160,2,' px'], ['itemGap','图标间距',2,24,1,' px']);
         let frameSizeOut = null;
         for (const [key, title, min, max, step, suffix] of rows) {
           const label = D.createElement('label'); label.className = 'fd-size-row';
           const text = D.createElement('span'); text.textContent = title;
           const output = D.createElement('output'); output.textContent = cfg[key]==null?(key==='verticalWidth'?'自适应':'跟随当前布局'):cfg[key] + suffix;
           if (key === 'frameSize') frameSizeOut = output;
-          const defaultVal = key==='verticalWidth' ? Math.min(max, Math.max(min, Math.round((root.dataset.layout==='vertical' && panel.getBoundingClientRect().width) || (parseFloat(W.getComputedStyle(root).getPropertyValue('--fd-unit')) || 34) + 14))) : (pc?cfg.pcCell:Math.round(parseFloat(W.getComputedStyle(root).getPropertyValue('--fd-unit')) || 34));
+          const defaultVal = key==='itemGap' ? (pc ? 8 : 6) : (key==='verticalWidth' ? Math.min(max, Math.max(min, Math.round((root.dataset.layout==='vertical' && panel.getBoundingClientRect().width) || (parseFloat(W.getComputedStyle(root).getPropertyValue('--fd-unit')) || 34) + 14))) : (pc?cfg.pcCell:Math.round(parseFloat(W.getComputedStyle(root).getPropertyValue('--fd-unit')) || 34)));
           const input = D.createElement('input'); input.type = 'range'; input.min = min; input.max = max; input.step = step; input.value = cfg[key] ?? defaultVal; input.setAttribute('aria-label', title);
           input.oninput = () => {
             cfg[key] = Number(input.value);
@@ -7088,6 +7090,7 @@ function floatingDockV50() {
     const ranks = new Map(displayRecords().map((record,index) => [record,index]));
     for (const item of state.items) {
       const record = recordForItem(item), rank = ranks.get(record) ?? ranks.size;
+      if (record?.id) item.entry.dataset.mixedId = 'rec:' + record.id;
       applyEntryIconSize(item);
       if (item.entry.style.order !== String(rank * 2)) item.entry.style.order = String(rank * 2);
       const category = categoryOf(record), name = categoryName(category);
@@ -7133,6 +7136,7 @@ function floatingDockV50() {
     syncEntryFrameLayout();
     syncHorizontalWrap();
     if (wasHidden !== categoryFilter.hidden) applyDockSize();
+    if (coreBootReady && typeof applyMixedDockOrder === 'function') applyMixedDockOrder();
     if (coreBootReady && typeof renderBookmarkItems === 'function') renderBookmarkItems();
     if (coreBootReady && typeof syncPianoDock === 'function' && typeof loadEnhPrefs === 'function') {
       const epSync = loadEnhPrefs();
@@ -9399,6 +9403,13 @@ function floatingDockV50() {
 #floating-dock-native.is-reordering .fd-items > .fd-entry:nth-child(even){animation-delay:.12s!important}
 #floating-dock-native.is-reordering .fd-items > .fd-entry.is-drag-active{animation:none!important;transform:scale(1.14)!important;opacity:.86!important;z-index:10!important;box-shadow:0 8px 22px rgba(0,0,0,.28),0 0 0 2px var(--fd-accent,#677cff)!important;cursor:grabbing!important}
 #floating-dock-native.is-reordering .fd-items > .fd-entry.is-drag-over{box-shadow:0 0 0 2px var(--fd-accent,#677cff) inset!important}
+#floating-dock-native.is-reordering .fd-items > .fd-piano-mirror-entry[data-mixed-reorder="1"]{animation:fdJiggle .28s ease-in-out infinite!important;cursor:grab!important;touch-action:none!important}
+#floating-dock-native.is-reordering .fd-items > .fd-piano-mirror-entry[data-mixed-reorder="1"]:nth-child(even){animation-delay:.12s!important}
+#floating-dock-native.is-reordering .fd-items > .fd-piano-mirror-entry.is-drag-active{animation:none!important;transform:scale(1.14)!important;opacity:.86!important;z-index:10!important;box-shadow:0 8px 22px rgba(0,0,0,.28),0 0 0 2px var(--fd-accent,#677cff)!important;cursor:grabbing!important}
+#floating-dock-native.is-reordering .fd-items > .fd-piano-mirror-entry.is-drag-over{box-shadow:0 0 0 2px var(--fd-accent,#677cff) inset!important}
+#floating-dock-native .fd-items{gap:var(--fd-item-gap,var(--fd-gap,5px))!important}
+#floating-dock-native[data-show-names="true"][data-layout="horizontal"]:not([data-presentation="pc"]) .fd-items{gap:var(--fd-item-gap,14px)!important;padding-inline:8px}
+#floating-dock-native[data-presentation="pc"] .fd-items{gap:var(--fd-item-gap,8px)!important}
 #floating-dock-native .fd-reorder-done{display:none;align-items:center;justify-content:center;gap:4px;padding:3px 9px;border-radius:999px;border:0;background:var(--fd-accent,#677cff);color:#fff;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.22);position:absolute;top:-30px;left:50%;transform:translateX(-50%);z-index:20}
 .fd-hsv-inline-slot{width:100%;margin-top:6px}
 .fd-hsv-box{width:100%;padding:9px;border-radius:12px;background:var(--fd-ui-card,rgba(127,127,127,.08));border:1px solid var(--fd-ui-softline,rgba(127,127,127,.22));display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
@@ -12511,6 +12522,35 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     ui.appendChild(sec);
   }
 
+  function applyMixedDockOrder() {
+    if (!list || state.destroyed) return;
+    const ep = loadEnhPrefs();
+    const isMixed = !!(ep.dockIncludePiano && !ep.dockSplitPiano);
+    const mirrors = [...list.querySelectorAll(':scope > .fd-piano-mirror-entry')];
+    mirrors.forEach(m => {
+      if (isMixed) m.setAttribute('data-mixed-reorder', '1');
+      else { m.removeAttribute('data-mixed-reorder'); m.style.order = '99999'; }
+    });
+    if (!isMixed) return;
+    const orderList = Array.isArray(ep.dockMixedOrder) ? ep.dockMixedOrder : [];
+    const rankMap = new Map(orderList.map((id, idx) => [id, idx]));
+    const allNodes = [...list.querySelectorAll(':scope > .fd-entry, :scope > .fd-piano-mirror-entry')];
+    const itemsWithKey = allNodes.map((el, domIdx) => {
+      let mid = el.dataset.mixedId || '';
+      if (!mid && el.classList.contains('fd-entry')) {
+        const it = state.items.find(x => x && !x.disposed && x.entry === el);
+        const rec = it ? (recordForItem(it) || it.record) : null;
+        if (rec?.id) { mid = 'rec:' + rec.id; el.dataset.mixedId = mid; }
+      }
+      const r = rankMap.has(mid) ? rankMap.get(mid) : (10000 + domIdx);
+      return { el, r };
+    });
+    itemsWithKey.sort((a, b) => a.r - b.r);
+    itemsWithKey.forEach((x, idx) => {
+      x.el.style.order = String(idx * 2);
+    });
+  }
+
   function syncPianoMirrorsInDock() {
     if (!list || state.destroyed) return;
     list.querySelectorAll('.fd-piano-mirror-entry,.fd-piano-mirror-sep').forEach(n => n.remove());
@@ -12525,7 +12565,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
       return;
     }
     const hasNormal = !!list.querySelector('.fd-entry:not([data-category-hidden="true"])');
-    if (hasNormal) {
+    if (hasNormal && ep.dockSplitPiano) {
       const sep = D.createElement('span');
       sep.className = 'fd-piano-mirror-sep';
       sep.setAttribute('aria-hidden', 'true');
@@ -12535,6 +12575,8 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
       const btn = D.createElement('button');
       btn.type = 'button';
       btn.className = 'fd-piano-mirror-entry';
+      btn.dataset.mixedId = 'pm:' + entry.group + ':' + entry.key;
+      if (!ep.dockSplitPiano) btn.setAttribute('data-mixed-reorder', '1');
       btn.title = entry.name;
       btn.setAttribute('aria-label', entry.name);
       const cleanTxt = String(entry.name || '').replace(/\s+/g, ' ').trim();
@@ -12550,6 +12592,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     });
     const empEl = list.querySelector('.fd-empty');
     if (empEl) empEl.style.display = 'none';
+    applyMixedDockOrder();
     if (typeof syncEntryFrameLayout === 'function') syncEntryFrameLayout();
     if (typeof renderBookmarkItems === 'function') renderBookmarkItems();
   }
@@ -13387,6 +13430,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     addSwitch('把已收纳的悬浮球也放进猫猫头', '魔法棒与悬浮球合二为一，全部收进底下猫猫头快启条（适合入口不多）', 'pianoIncludeDock');
     addSwitch('放进猫猫头后隐藏桌面悬浮条', '隐藏桌面悬浮条/书签，猫猫头末尾会自动留一枚「整理」入口随时改设置', 'pianoHideDock');
     addSwitch('把猫猫头按钮放进悬浮球收纳栏 / 书签', '反向融合：把下方钉选的输入栏按钮与 QR 同步收进侧边悬浮条或顶部书签', 'dockIncludePiano');
+    addSwitch('悬浮收纳里与悬浮球分栏显示', '关闭（默认）可与悬浮球自由混排拖拽排序；开启后用分隔线分栏，各自独立排序', 'dockSplitPiano');
     addSwitch('放进悬浮收纳后隐藏底栏猫猫头', '隐藏底部猫猫头，只保留悬浮条/书签里的统一入口（原输入栏与 QR 仍保持隐藏）', 'dockHidePiano');
     addSwitch('把快速回复（QR）也放进猫猫头', '自动扫描输入框上方的快速回复按钮，默认全部收入，下方可随时拉出单个放回桌面', 'pianoIncludeQr');
     addSwitch('手机端显示键帽下方名字', '关闭后手机端只留紧凑图标/字标，不显示下方脚本名字', 'pianoShowLabel');
@@ -17643,14 +17687,14 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
       listEl.appendChild(empty);
       return;
     }
-    for (const item of live) {
+    const buildBmNormalBtn = item => {
       const rec = recordForItem(item);
       const rawName = rec?.label || item.label || '悬浮球';
       const btn = D.createElement('button');
       btn.type = 'button';
       btn.className = 'fd-bm-row';
       btn.title = rawName;
-      if (rec?.id) btn.dataset.bmRecId = rec.id;
+      if (rec?.id) { btn.dataset.bmRecId = rec.id; btn.dataset.mixedId = 'rec:' + rec.id; }
       btn.appendChild(buildBmEntryGlyph(item));
       const nm = D.createElement('span');
       nm.className = 'fd-bm-name';
@@ -17708,35 +17752,56 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
         try { item.entry.click(); } catch {}
         W.setTimeout(() => { if (typeof syncFoldedBgWorking === 'function') syncFoldedBgWorking(); }, 220);
       };
-      listEl.appendChild(btn);
-    }
-    if (pianoMirrors.length) {
-      if (live.length) {
-        const sep = D.createElement('div');
-        sep.className = 'fd-bm-piano-sep';
-        sep.setAttribute('aria-hidden', 'true');
-        listEl.appendChild(sep);
-      }
-      for (const entry of pianoMirrors) {
-        const btn = D.createElement('button');
-        btn.type = 'button';
-        btn.className = 'fd-bm-row fd-bm-piano-row';
-        btn.title = entry.name;
-        const gWrap = D.createElement('span');
-        gWrap.className = 'fd-bm-glyph';
-        gWrap.appendChild(entry.buildIcon());
-        const nm = D.createElement('span');
-        nm.className = 'fd-bm-name';
-        nm.textContent = entry.name;
-        btn.append(gWrap, nm);
-        btn.onclick = ev => {
-          ev.stopPropagation();
-          if (bmHost?.classList.contains('is-reordering')) return;
-          closeBmMore();
-          if (p.autoFold) setBmFolded(true);
-          entry.trigger(ev);
-        };
-        listEl.appendChild(btn);
+      return btn;
+    };
+    const buildBmMirrorBtn = entry => {
+      const btn = D.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fd-bm-row fd-bm-piano-row';
+      btn.dataset.mixedId = 'pm:' + entry.group + ':' + entry.key;
+      btn.title = entry.name;
+      const gWrap = D.createElement('span');
+      gWrap.className = 'fd-bm-glyph';
+      gWrap.appendChild(entry.buildIcon());
+      const nm = D.createElement('span');
+      nm.className = 'fd-bm-name';
+      nm.textContent = entry.name;
+      btn.append(gWrap, nm);
+      btn.onclick = ev => {
+        ev.stopPropagation();
+        if (bmHost?.classList.contains('is-reordering')) return;
+        closeBmMore();
+        if (p.autoFold) setBmFolded(true);
+        entry.trigger(ev);
+      };
+      return btn;
+    };
+    if (pianoMirrors.length && !epBm.dockSplitPiano) {
+      const orderList = Array.isArray(epBm.dockMixedOrder) ? epBm.dockMixedOrder : [];
+      const rankMap = new Map(orderList.map((id, i) => [id, i]));
+      const combined = [
+        ...live.map((item, i) => {
+          const rec = recordForItem(item);
+          const mid = rec?.id ? ('rec:' + rec.id) : ('rec_idx:' + i);
+          return { mid, r: rankMap.has(mid) ? rankMap.get(mid) : (10000 + i), build: () => buildBmNormalBtn(item) };
+        }),
+        ...pianoMirrors.map((entry, i) => {
+          const mid = 'pm:' + entry.group + ':' + entry.key;
+          return { mid, r: rankMap.has(mid) ? rankMap.get(mid) : (20000 + i), build: () => buildBmMirrorBtn(entry) };
+        })
+      ];
+      combined.sort((a, b) => a.r - b.r);
+      for (const c of combined) listEl.appendChild(c.build());
+    } else {
+      for (const item of live) listEl.appendChild(buildBmNormalBtn(item));
+      if (pianoMirrors.length) {
+        if (live.length) {
+          const sep = D.createElement('div');
+          sep.className = 'fd-bm-piano-sep';
+          sep.setAttribute('aria-hidden', 'true');
+          listEl.appendChild(sep);
+        }
+        for (const entry of pianoMirrors) listEl.appendChild(buildBmMirrorBtn(entry));
       }
     }
     syncBookmarkStatus();
@@ -18731,16 +18796,21 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
       if (rDrag?.overEl) rDrag.overEl.classList.remove('is-drag-over');
       rDrag = null;
     };
+    const isDockMixedReorder = () => {
+      const epR = loadEnhPrefs();
+      return !!(epR.dockIncludePiano && !epR.dockSplitPiano);
+    };
     const onDockReorderDown = e => {
       if (state.destroyed || state.folded || state.capture || state.release) return;
       if (e.button !== undefined && e.button !== 0) return;
       if (!reorderActive) return;
-      const entry = e.target?.closest?.('.fd-items > .fd-entry');
+      const mixed = isDockMixedReorder();
+      const entry = e.target?.closest?.(mixed ? '.fd-items > .fd-entry, .fd-items > .fd-piano-mirror-entry' : '.fd-items > .fd-entry');
       if (!entry) return;
-      const item = state.items.find(it => it && !it.disposed && it.entry === entry);
-      if (!item) return;
+      const item = entry.classList.contains('fd-entry') ? state.items.find(it => it && !it.disposed && it.entry === entry) : null;
+      if (entry.classList.contains('fd-entry') && !item) return;
       e.preventDefault();
-      rDrag = { mode: 'dock', el: entry, item, sx: e.clientX, sy: e.clientY, moved: false, overEl: null };
+      rDrag = { mode: 'dock', mixed, el: entry, item, sx: e.clientX, sy: e.clientY, moved: false, overEl: null };
       entry.classList.add('is-drag-active');
       reorderSuppressClickUntil = Date.now() + 600;
     };
@@ -18792,10 +18862,11 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
         }
       }
       if (bmHost && bmHost.contains(e.target)) {
-        const row = e.target.closest?.('.fd-bm-row[data-bm-rec-id]');
+        const mixed = isDockMixedReorder();
+        const row = e.target.closest?.(mixed ? '.fd-bm-row[data-mixed-id]' : '.fd-bm-row[data-bm-rec-id]');
         if (row && reorderActive && !state.release) {
           e.preventDefault();
-          rDrag = { mode: 'bm', el: row, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, moved: false, changed: false, overEl: null };
+          rDrag = { mode: 'bm', mixed, el: row, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, moved: false, changed: false, overEl: null };
           row.classList.add('is-drag-active');
           reorderSuppressClickUntil = Date.now() + 600;
           return;
@@ -18845,7 +18916,7 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
         } else if (dir === 0) {
           stopAutoScroll();
         }
-        const rows = [...listEl.querySelectorAll(':scope > .fd-bm-row[data-bm-rec-id]')];
+        const rows = [...listEl.querySelectorAll(rDrag.mixed ? ':scope > .fd-bm-row[data-mixed-id]' : ':scope > .fd-bm-row[data-bm-rec-id]')];
         const myIdx = rows.indexOf(rDrag.el);
         for (let i = 0; i < rows.length; i++) {
           if (i === myIdx) continue;
@@ -18924,7 +18995,9 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
       }
       const container = rDrag.mode === 'dock' ? list : bmHost?.querySelector('.fd-bm-list');
       if (!container) return;
-      const selector = rDrag.mode === 'dock' ? ':scope > .fd-entry' : ':scope > .fd-bm-row[data-bm-rec-id]';
+      const selector = rDrag.mode === 'dock'
+        ? (rDrag.mixed ? ':scope > .fd-entry, :scope > .fd-piano-mirror-entry' : ':scope > .fd-entry')
+        : (rDrag.mixed ? ':scope > .fd-bm-row[data-mixed-id]' : ':scope > .fd-bm-row[data-bm-rec-id]');
       const nodes = [...container.querySelectorAll(selector)].filter(n => n !== rDrag.el && stylesOf(n).display !== 'none' && n.dataset.categoryHidden !== 'true');
       let best = null, bestDist = Infinity;
       for (const n of nodes) {
@@ -18980,13 +19053,20 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
         const listEl = bmHost.querySelector('.fd-bm-list');
         const savedScrollTop = listEl ? listEl.scrollTop : 0;
         const savedScrollLeft = listEl ? listEl.scrollLeft : 0;
-        const rows = [...bmHost.querySelectorAll('.fd-bm-list > .fd-bm-row[data-bm-rec-id]')];
+        const rows = [...bmHost.querySelectorAll(cur.mixed ? '.fd-bm-list > .fd-bm-row[data-mixed-id]' : '.fd-bm-list > .fd-bm-row[data-bm-rec-id]')];
+        if (cur.mixed) {
+          const epM = loadEnhPrefs();
+          epM.dockMixedOrder = rows.map(r => r.getAttribute('data-mixed-id')).filter(Boolean);
+          saveEnhPrefs();
+        }
         const recs = rows.map(r => {
           const id = r.getAttribute('data-bm-rec-id');
+          if (!id) return null;
           const it = state.items.find(x => x && !x.disposed && (x.record?.id === id || x.selector === id));
           return it ? (recordForItem(it) || it.record) : null;
         }).filter(Boolean);
         await commitOrderFromRecords(recs);
+        if (cur.mixed && typeof applyMixedDockOrder === 'function') applyMixedDockOrder();
         if (bmHost && reorderActive) bmHost.classList.add('is-reordering');
         const lNew = bmHost.querySelector('.fd-bm-list');
         if (lNew) { lNew.scrollTop = savedScrollTop; lNew.scrollLeft = savedScrollLeft; }
@@ -18994,18 +19074,26 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
       }
       if (!cur.overEl || cur.overEl === cur.el) return;
       if (cur.mode === 'dock') {
-        const visibleItems = [...list.querySelectorAll(':scope > .fd-entry')]
+        const sel = cur.mixed ? ':scope > .fd-entry, :scope > .fd-piano-mirror-entry' : ':scope > .fd-entry';
+        const visibleItems = [...list.querySelectorAll(sel)]
           .filter(n => stylesOf(n).display !== 'none' && n.dataset.categoryHidden !== 'true')
           .sort((a, b) => (parseInt(a.style.order || '0', 10) || 0) - (parseInt(b.style.order || '0', 10) || 0));
         const fromIdx = visibleItems.indexOf(cur.el), toIdx = visibleItems.indexOf(cur.overEl);
         if (fromIdx >= 0 && toIdx >= 0 && fromIdx !== toIdx) {
           visibleItems.splice(fromIdx, 1);
           visibleItems.splice(toIdx, 0, cur.el);
+          if (cur.mixed) {
+            const epM = loadEnhPrefs();
+            epM.dockMixedOrder = visibleItems.map(el => el.dataset.mixedId).filter(Boolean);
+            saveEnhPrefs();
+          }
           const recs = visibleItems.map(el => {
+            if (!el.classList.contains('fd-entry')) return null;
             const it = state.items.find(x => x && !x.disposed && x.entry === el);
             return it ? (recordForItem(it) || it.record) : null;
           }).filter(Boolean);
           await commitOrderFromRecords(recs);
+          if (cur.mixed && typeof applyMixedDockOrder === 'function') applyMixedDockOrder();
         }
       } else if (cur.mode === 'bm' && bmHost) {
         const rows = [...bmHost.querySelectorAll('.fd-bm-list > .fd-bm-row[data-bm-rec-id]')];
@@ -19023,7 +19111,7 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
       }
     };
     const onReorderClickShield = e => {
-      if (Date.now() < reorderSuppressClickUntil || (reorderActive && e.target?.closest?.('.fd-items > .fd-entry, .fd-bm-row[data-bm-rec-id], .fd-piano-key[data-piano-group]'))) {
+      if (Date.now() < reorderSuppressClickUntil || (reorderActive && e.target?.closest?.('.fd-items > .fd-entry, .fd-items > .fd-piano-mirror-entry, .fd-bm-row[data-bm-rec-id], .fd-bm-row[data-mixed-id], .fd-piano-key[data-piano-group]'))) {
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation?.();
       }
     };
