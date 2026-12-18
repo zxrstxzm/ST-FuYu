@@ -1,7 +1,7 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
-const __FUYU_EXT_VERSION = '50.10.11';
+const __FUYU_EXT_VERSION = '50.10.12';
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://hk.gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -6276,7 +6276,7 @@ function floatingDockV50() {
   const editorTopLayerToggle = event => {
     const target = event.composedPath?.()[0] || event.target;
     if (!target || own(target)) return;
-    if (target.closest?.('#fd-island-host,#fd-top-toast-host,#fd-zen-exit,#fd-sel-badge-layer,#fd-bookmark-host,#fd-piano-host,#fd-whatsnew-modal,#fd-color-pop')) return;
+    if (target.closest?.('#fd-island-host,#fd-top-toast-host,#fd-zen-exit,#fd-zen-dock,#fd-zen-progress,#fd-zen-filter,#fd-sel-badge-layer,#fd-bookmark-host,#fd-piano-host,#fd-whatsnew-modal,#fd-color-pop')) return;
     if (event.newState === 'open') raiseEditorSurface(target);
   };
   const editorFullscreenChange = () => raiseEditorSurface();
@@ -9952,13 +9952,32 @@ html[data-fd-zen="1"] body.rbt-shell{--rbt-nav-h:0px!important;--rbt-left-w:0px!
 html[data-fd-zen="1"] #fd-piano-host,html[data-fd-zen="1"] #floating-dock-native,html[data-fd-zen="1"] #fd-island-host{opacity:0!important;pointer-events:none!important;visibility:hidden!important}
 html[data-fd-zen="1"] #sheld,html[data-fd-zen="1"] body.rbt-shell #sheld{top:0!important;left:0!important;right:0!important;width:100%!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding-bottom:0!important}
 html[data-fd-zen="1"] #chat{flex:1 1 auto!important;height:100%!important;max-height:100dvh!important;margin:0!important;padding-bottom:56px!important}
-#fd-zen-exit{position:fixed!important;inset:auto!important;margin:0!important;padding:0!important;z-index:2147483647!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;border-radius:50%!important;border:1px solid rgba(255,255,255,.55)!important;background:rgba(255,255,255,.76)!important;color:#2c3531!important;backdrop-filter:blur(16px) saturate(1.8)!important;-webkit-backdrop-filter:blur(16px) saturate(1.8)!important;box-shadow:0 6px 20px rgba(15,23,42,.22),inset 0 1px 0 rgba(255,255,255,.9)!important;display:grid!important;place-items:center!important;overflow:hidden!important;cursor:pointer!important;opacity:var(--fd-zen-op,.72)!important;visibility:visible!important;pointer-events:auto!important;transition:opacity .2s ease,transform .16s ease}
-#fd-zen-exit[data-corner="br"]{right:16px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 28px)!important}
-#fd-zen-exit[data-corner="bl"]{left:16px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 28px)!important}
-#fd-zen-exit[data-corner="tr"]{right:16px!important;top:calc(env(safe-area-inset-top,0px) + 20px)!important}
-#fd-zen-exit[data-corner="tl"]{left:16px!important;top:calc(env(safe-area-inset-top,0px) + 20px)!important}
-#fd-zen-exit:hover,#fd-zen-exit:active{opacity:1!important;transform:scale(1.08)}
+#fd-zen-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:2.5px!important;z-index:2147483646!important;pointer-events:none!important;background:rgba(127,127,127,.1)!important;overflow:hidden!important}
+#fd-zen-progress .fd-zen-prog-bar{height:100%!important;width:0%;border-radius:0 999px 999px 0!important;background:linear-gradient(90deg,rgba(167,139,250,.72),rgba(244,114,182,.78),rgba(56,189,248,.84))!important;box-shadow:0 0 8px rgba(167,139,250,.48)!important;transition:width .12s linear!important}
+#fd-zen-filter{position:fixed!important;inset:0!important;z-index:2147483645!important;pointer-events:none!important;opacity:0;transition:opacity .32s ease,background .32s ease}
+#fd-zen-filter[data-filter="warm"]{opacity:1!important;background:rgba(245,216,162,.16)!important;mix-blend-mode:multiply}
+html[data-fd-dark="1"] #fd-zen-filter[data-filter="warm"]{background:rgba(255,204,128,.08)!important;mix-blend-mode:normal}
+#fd-zen-filter[data-filter="night"]{opacity:1!important;background:rgba(10,14,24,.24)!important}
+#fd-zen-filter[data-filter="vignette"]{opacity:1!important;background:radial-gradient(ellipse at center,transparent 52%,rgba(10,14,24,.36) 100%)!important}
+#fd-zen-dock{position:fixed!important;inset:auto!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;z-index:2147483647!important;display:inline-flex!important;align-items:center!important;gap:6px!important;opacity:var(--fd-zen-op,.72)!important;visibility:visible!important;pointer-events:auto!important;transition:opacity .2s ease!important;overflow:visible!important}
+#fd-zen-dock:hover,#fd-zen-dock.is-open{opacity:1!important}
+#fd-zen-dock[data-corner="br"]{right:16px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 28px)!important;flex-direction:row-reverse!important}
+#fd-zen-dock[data-corner="bl"]{left:16px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 28px)!important;flex-direction:row!important}
+#fd-zen-dock[data-corner="tr"]{right:16px!important;top:calc(env(safe-area-inset-top,0px) + 20px)!important;flex-direction:row-reverse!important}
+#fd-zen-dock[data-corner="tl"]{left:16px!important;top:calc(env(safe-area-inset-top,0px) + 20px)!important;flex-direction:row!important}
+#fd-zen-exit{position:relative!important;inset:auto!important;margin:0!important;padding:0!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;border-radius:50%!important;border:1px solid rgba(255,255,255,.55)!important;background:rgba(255,255,255,.78)!important;color:#2c3531!important;backdrop-filter:blur(16px) saturate(1.8)!important;-webkit-backdrop-filter:blur(16px) saturate(1.8)!important;box-shadow:0 6px 20px rgba(15,23,42,.22),inset 0 1px 0 rgba(255,255,255,.9)!important;display:grid!important;place-items:center!important;overflow:hidden!important;cursor:pointer!important;flex:none!important;transition:transform .16s ease!important}
+#fd-zen-exit:hover,#fd-zen-exit:active{transform:scale(1.07)}
 #fd-zen-exit svg{width:24px!important;height:24px!important;display:block!important;flex:none!important}
+#fd-zen-dock .fd-zen-more-btn{width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;padding:0!important;margin:0!important;border-radius:999px!important;border:1px solid rgba(255,255,255,.45)!important;background:rgba(255,255,255,.68)!important;color:#334155!important;backdrop-filter:blur(14px) saturate(1.6)!important;-webkit-backdrop-filter:blur(14px) saturate(1.6)!important;box-shadow:0 4px 12px rgba(15,23,42,.16)!important;display:grid!important;place-items:center!important;cursor:pointer!important;font:700 11px/1 system-ui!important;flex:none!important;transition:transform .16s ease,background .16s ease!important}
+#fd-zen-dock .fd-zen-more-btn:active{transform:scale(.92)}
+#fd-zen-dock .fd-zen-bar{display:none!important;align-items:center!important;gap:4px!important;padding:4px 6px!important;border-radius:999px!important;border:1px solid rgba(255,255,255,.5)!important;background:rgba(255,255,255,.82)!important;color:#1e293b!important;backdrop-filter:blur(18px) saturate(1.8)!important;-webkit-backdrop-filter:blur(18px) saturate(1.8)!important;box-shadow:0 8px 24px rgba(15,23,42,.2),inset 0 1px 0 rgba(255,255,255,.9)!important;max-width:calc(100vw - 92px)!important;overflow-x:auto!important;scrollbar-width:none!important}
+#fd-zen-dock.is-open .fd-zen-bar{display:inline-flex!important}
+#fd-zen-dock .fd-zen-pill{height:26px!important;min-height:26px!important;padding:0 9px!important;margin:0!important;border-radius:999px!important;border:1px solid rgba(15,23,42,.08)!important;background:rgba(15,23,42,.05)!important;color:#1e293b!important;font:600 11.5px/1 system-ui!important;white-space:nowrap!important;cursor:pointer!important;display:inline-flex!important;align-items:center!important;gap:3px!important;flex:none!important;transition:background .15s ease,color .15s ease,transform .12s ease!important}
+#fd-zen-dock .fd-zen-pill:active{transform:scale(.94)}
+#fd-zen-dock .fd-zen-pill.is-on{background:rgba(99,102,241,.16)!important;border-color:rgba(99,102,241,.38)!important;color:#4f46e5!important}
+html[data-fd-dark="1"] #fd-zen-dock .fd-zen-more-btn,html[data-fd-dark="1"] #fd-zen-dock .fd-zen-bar{background:rgba(24,28,38,.82)!important;border-color:rgba(255,255,255,.16)!important;color:#e2e8f0!important;box-shadow:0 8px 24px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12)!important}
+html[data-fd-dark="1"] #fd-zen-dock .fd-zen-pill{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.1)!important;color:#e2e8f0!important}
+html[data-fd-dark="1"] #fd-zen-dock .fd-zen-pill.is-on{background:rgba(129,140,248,.24)!important;border-color:rgba(165,180,252,.45)!important;color:#c7d2fe!important}
 #floating-dock-native .fd-pbg-layer{display:none;position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
 html[data-fd-has-pbg="true"] #floating-dock-native .fd-pbg-layer{display:block}
 html[data-fd-has-pbg="true"] #floating-dock-native .fd-panel>*:not(.fd-pbg-layer){position:relative;z-index:1}
@@ -10862,7 +10881,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
       ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"/></svg>', '实体书签 / 手账便签 + 通用挂件把手', '内置 4 套日夜自适应底模与 8 款精致挂件/夹子，支持多张底图导入改名、自动裁黑边与自定义字体配色；贴边把手也全面复用挂件与透明底图，后台生成时沿轮廓呼吸发光。'],
       ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19c1-5 3.5-9 6-10 1.5-.5 2.5 1.5 4 2h0c1.5-.5 2.5-2.5 4-2 2.5 1 5 5 6 10"/></svg>', '猫猫头 ↔ 悬浮栏双向互收 + 极简首字键帽', '支持把悬浮球/QR 收进猫猫头，也支持反过来把猫猫头里的魔法棒/QR 放进悬浮球收纳栏（可选分栏或与悬浮球混排拖动，大小 1:1 统一且可在「校准与编辑」里改名/换图/换 Emoji）；猫猫头新增「极简首字/Emoji 键帽」与手机端隐藏下方文字开关。'],
       ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>', '把手直达 + 晃动拖拽自动翻页 + 图标间距与 HSV 调色', '整理收纳可开「把手快捷直达」（按角色卡记忆直开常用球）；长按整理按钮晃动拖动排序，拖到边缘会自动翻页；尺寸面板新增「图标间距」滑块，自定义配色升级为现代 HSV 实时拾色器。'],
-      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.2 4.6 6.5 8.1 6.5 11.2a6.5 6.5 0 1 1-13 0C5.5 11.1 7.8 7.6 12 3Z"/></svg>', '灵动岛增强 & 全环境兼容加固', '灵动岛整合奶龙数据库/烟火气泡、同类请求自动叠加 ×N、透光度支持 100% 且公告支持一键跳转；全面加固 TauriTavern / TLE / RedBird 兼容（潜伏猫猫头自动避让回底按钮、自动载入聊天自动收 QR），修复开机白屏与横条展开菜单后无法收起等问题。']
+      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.2 4.6 6.5 8.1 6.5 11.2a6.5 6.5 0 1 1-13 0C5.5 11.1 7.8 7.6 12 3Z"/></svg>', '灵动岛增强 & 沉浸纯读 2.0 + 全环境兼容加固', '灵动岛整合奶龙数据库/烟火气泡、同类请求叠加 ×N、透光度支持 100% 且公告一键跳转；纯读模式升级 2px 顶部阅读进度丝带与小猫阅读胶囊（长按或点微点展开：护眼暖纸/柔夜/暗角滤镜、3 档自动慢滚看文、一键回顶/回底）；全面加固 TauriTavern / TLE / RedBird 兼容与稳定性。']
     ];
     for (const [ico, title, desc] of list) {
       const box = D.createElement('div'); box.className = 'fd-wn-item';
@@ -14613,7 +14632,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
 
   function tryIngestScriptToast(el) {
     if (!el || el.nodeType !== 1 || !el.isConnected || islandSeenToasts.has(el)) return;
-    if (el.closest?.('#floating-dock-native,#fd-island-host,#fd-piano-host,#fd-top-toast-host,#fd-sel-badge-layer,#fd-whatsnew-modal,#fd-wn-tour,#fd-zen-exit,#toast-container,#chat,#top-bar,#top-settings-holder,#send_form,#form_sheld,aside[data-fd-editor],[data-floating-dock-ignore]')) return;
+    if (el.closest?.('#floating-dock-native,#fd-island-host,#fd-piano-host,#fd-top-toast-host,#fd-sel-badge-layer,#fd-whatsnew-modal,#fd-wn-tour,#fd-zen-exit,#fd-zen-dock,#fd-zen-progress,#fd-zen-filter,#toast-container,#chat,#top-bar,#top-settings-holder,#send_form,#form_sheld,aside[data-fd-editor],[data-floating-dock-ignore]')) return;
     if (/^(?:SCRIPT|STYLE|LINK|META|DIALOG|IFRAME|INPUT|TEXTAREA|SELECT|BUTTON|SVG|IMG|VIDEO|AUDIO)$/.test(el.tagName)) return;
     if (el.querySelector?.('input,textarea,select,iframe,canvas,video,table')) return;
     if ((el.querySelectorAll?.('button')?.length || 0) > 1) return;
@@ -14773,7 +14792,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
 
   function isIslandScanCandidate(el) {
     if (!el || el.nodeType !== 1 || !el.isConnected) return false;
-    if (el.closest?.('#floating-dock-native,#fd-island-host,#fd-piano-host,#fd-top-toast-host,#fd-sel-badge-layer,#fd-whatsnew-modal,#fd-wn-tour,#fd-zen-exit,#toast-container,#chat,#top-bar,#top-settings-holder,#send_form,#form_sheld,aside[data-fd-editor],[data-floating-dock-ignore]')) return false;
+    if (el.closest?.('#floating-dock-native,#fd-island-host,#fd-piano-host,#fd-top-toast-host,#fd-sel-badge-layer,#fd-whatsnew-modal,#fd-wn-tour,#fd-zen-exit,#fd-zen-dock,#fd-zen-progress,#fd-zen-filter,#toast-container,#chat,#top-bar,#top-settings-holder,#send_form,#form_sheld,aside[data-fd-editor],[data-floating-dock-ignore]')) return false;
     if (el.querySelector?.('input,textarea,select')) return false;
     const cs = stylesOf(el);
     if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) <= 0.05) return false;
@@ -14852,7 +14871,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     for (const el of domNodes) {
       if (!el || el.nodeType !== 1) continue;
       if (/^(?:INPUT|TEXTAREA|SELECT|BUTTON|A|LABEL|OPTION|SCRIPT|STYLE|SVG|PATH|LINK|META)$/.test(el.tagName)) continue;
-      if (el.closest?.('#floating-dock-native,#fd-island-host,#fd-piano-host,#fd-top-toast-host,#fd-sel-badge-layer,#fd-whatsnew-modal,#fd-wn-tour,#fd-zen-exit,#toast-container,#chat,#top-bar,#top-settings-holder,#extensions_settings,#extensions_settings2,#send_form,#form_sheld,aside[data-fd-editor],[data-floating-dock-ignore]')) continue;
+      if (el.closest?.('#floating-dock-native,#fd-island-host,#fd-piano-host,#fd-top-toast-host,#fd-sel-badge-layer,#fd-whatsnew-modal,#fd-wn-tour,#fd-zen-exit,#fd-zen-dock,#fd-zen-progress,#fd-zen-filter,#toast-container,#chat,#top-bar,#top-settings-holder,#extensions_settings,#extensions_settings2,#send_form,#form_sheld,aside[data-fd-editor],[data-floating-dock-ignore]')) continue;
       if (el.querySelector?.('input,textarea,select')) continue;
       const idStr = el.id || '';
       const clsStr = typeof el.className === 'string' ? el.className : '';
@@ -15386,11 +15405,27 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     }
   }
 
+  var zenDockWrap = null, zenProgEl = null, zenFilterEl = null, zenScrollCleanup = null, zenAutoRaf = 0, zenAutoSpeed = 0;
+
   function applyZenExitStyle() {
-    if (!zenExitBtn) return;
     const ep = loadEnhPrefs();
-    zenExitBtn.setAttribute('data-corner', ep.zenExitCorner || 'br');
-    zenExitBtn.style.setProperty('--fd-zen-op', String(Math.max(0.2, Math.min(1, (Number(ep.zenExitOpacity) || 68) / 100))));
+    const target = zenDockWrap || zenExitBtn;
+    if (target) {
+      target.setAttribute('data-corner', ep.zenExitCorner || 'br');
+      target.style.setProperty('--fd-zen-op', String(Math.max(0.2, Math.min(1, (Number(ep.zenExitOpacity) || 68) / 100))));
+    }
+    if (zenFilterEl) {
+      const f = ep.zenFilter || 'none';
+      if (f === 'none') zenFilterEl.removeAttribute('data-filter');
+      else zenFilterEl.setAttribute('data-filter', f);
+    }
+  }
+
+  function stopZenAutoScroll() {
+    if (zenAutoRaf) { W.cancelAnimationFrame(zenAutoRaf); zenAutoRaf = 0; }
+    zenAutoSpeed = 0;
+    const btn = zenDockWrap?.querySelector('[data-zen-act="auto"]');
+    if (btn) { btn.classList.remove('is-on'); btn.textContent = '▶ 慢滚'; }
   }
 
   function toggleZenMode(forceOn) {
@@ -15401,31 +15436,190 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     if (next) {
       closeEditor();
       D.documentElement.setAttribute('data-fd-zen', '1');
-      if (!zenExitBtn || !zenExitBtn.isConnected) {
+      if (isDarkTheme()) D.documentElement.setAttribute('data-fd-dark', '1');
+      else D.documentElement.removeAttribute('data-fd-dark');
+
+      if (!zenFilterEl || !zenFilterEl.isConnected) {
+        zenFilterEl = D.createElement('div');
+        zenFilterEl.id = 'fd-zen-filter';
+        zenFilterEl.setAttribute('data-floating-dock-ignore', '1');
+        zenFilterEl.setAttribute('aria-hidden', 'true');
+        (D.body || D.documentElement).appendChild(zenFilterEl);
+      }
+
+      if (!zenProgEl || !zenProgEl.isConnected) {
+        zenProgEl = D.createElement('div');
+        zenProgEl.id = 'fd-zen-progress';
+        zenProgEl.setAttribute('data-floating-dock-ignore', '1');
+        zenProgEl.setAttribute('aria-hidden', 'true');
+        zenProgEl.innerHTML = '<div class="fd-zen-prog-bar"></div>';
+        (D.body || D.documentElement).appendChild(zenProgEl);
+      }
+      const progBar = zenProgEl.querySelector('.fd-zen-prog-bar');
+      const updateProg = () => {
+        const chat = D.getElementById('chat');
+        if (!chat || !progBar) return;
+        const max = Math.max(0, chat.scrollHeight - chat.clientHeight);
+        const pct = max <= 2 ? 100 : Math.max(0, Math.min(100, (chat.scrollTop / max) * 100));
+        progBar.style.width = pct.toFixed(1) + '%';
+      };
+      const chatEl = D.getElementById('chat');
+      const onUserInteract = e => {
+        if (!zenAutoSpeed) return;
+        if (zenDockWrap && e?.target && zenDockWrap.contains(e.target)) return;
+        stopZenAutoScroll();
+      };
+      if (chatEl) chatEl.addEventListener('scroll', updateProg, { passive: true });
+      W.addEventListener('resize', updateProg, { passive: true });
+      W.addEventListener('wheel', onUserInteract, { passive: true });
+      W.addEventListener('touchstart', onUserInteract, { passive: true });
+      W.addEventListener('pointerdown', onUserInteract, { passive: true });
+      zenScrollCleanup = () => {
+        if (chatEl) chatEl.removeEventListener('scroll', updateProg);
+        W.removeEventListener('resize', updateProg);
+        W.removeEventListener('wheel', onUserInteract);
+        W.removeEventListener('touchstart', onUserInteract);
+        W.removeEventListener('pointerdown', onUserInteract);
+      };
+      W.requestAnimationFrame(updateProg);
+
+      if (!zenDockWrap || !zenDockWrap.isConnected) {
+        zenDockWrap = D.createElement('div');
+        zenDockWrap.id = 'fd-zen-dock';
+        zenDockWrap.setAttribute('data-floating-dock-ignore', '1');
+        if (typeof zenDockWrap.showPopover === 'function') zenDockWrap.setAttribute('popover', 'manual');
+
         zenExitBtn = D.createElement('button');
         zenExitBtn.id = 'fd-zen-exit';
         zenExitBtn.type = 'button';
         zenExitBtn.setAttribute('data-floating-dock-ignore', '1');
-        if (typeof zenExitBtn.showPopover === 'function') zenExitBtn.setAttribute('popover', 'manual');
-        zenExitBtn.title = '点小猫退出纯读（Esc）';
+        zenExitBtn.title = '短按退出纯读（Esc），长按展开阅读胶囊';
         zenExitBtn.setAttribute('aria-label', '退出纯读清屏');
         zenExitBtn.innerHTML = '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5.5 13.5 L6.8 6.2 Q7.5 4.4 9.2 5.6 L12.2 8.2 Q14 7.8 15.8 8.2 L18.8 5.6 Q20.5 4.4 21.2 6.2 L22.5 13.5 Q23 21.5 14 22.2 Q5 21.5 5.5 13.5 Z" fill="#fffdf8" stroke="#374151" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.6 10.6 L8.3 7.1 L10.8 9.2 Z" fill="#f3a6be" opacity=".78"/><path d="M20.4 10.6 L19.7 7.1 L17.2 9.2 Z" fill="#f3a6be" opacity=".78"/><circle cx="10.8" cy="14.2" r="1.35" fill="#2c3531"/><circle cx="17.2" cy="14.2" r="1.35" fill="#2c3531"/><ellipse cx="8.4" cy="16.2" rx="1.6" ry=".85" fill="#f3a6be" opacity=".6"/><ellipse cx="19.6" cy="16.2" rx="1.6" ry=".85" fill="#f3a6be" opacity=".6"/><path d="M12.3 16.2 Q13.15 17.5 14 16.2 Q14.85 17.5 15.7 16.2" fill="none" stroke="#2c3531" stroke-width="1.25" stroke-linecap="round"/></svg>';
-        zenExitBtn.onclick = e => { e.stopPropagation(); toggleZenMode(false); };
-        (D.body || D.documentElement).appendChild(zenExitBtn);
+
+        let lpTimer = 0, lpFired = false;
+        zenExitBtn.addEventListener('pointerdown', e => {
+          if (e.button && e.button !== 0) return;
+          lpFired = false;
+          lpTimer = W.setTimeout(() => {
+            lpFired = true;
+            zenDockWrap?.classList.toggle('is-open');
+          }, 380);
+        });
+        const cancelLp = () => { if (lpTimer) { W.clearTimeout(lpTimer); lpTimer = 0; } };
+        zenExitBtn.addEventListener('pointerup', cancelLp);
+        zenExitBtn.addEventListener('pointercancel', cancelLp);
+        zenExitBtn.addEventListener('pointerleave', cancelLp);
+        zenExitBtn.onclick = e => {
+          e.stopPropagation();
+          if (lpFired) { lpFired = false; return; }
+          toggleZenMode(false);
+        };
+
+        const moreBtn = D.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.className = 'fd-zen-more-btn';
+        moreBtn.textContent = '···';
+        moreBtn.title = '展开 / 收起阅读胶囊';
+        moreBtn.setAttribute('aria-label', '展开阅读胶囊');
+        moreBtn.onclick = e => { e.stopPropagation(); zenDockWrap.classList.toggle('is-open'); };
+
+        const bar = D.createElement('div');
+        bar.className = 'fd-zen-bar';
+
+        const filterOrder = ['none', 'warm', 'night', 'vignette'];
+        const filterNames = { none: '原色', warm: '暖纸', night: '柔夜', vignette: '暗角' };
+        const filterBtn = D.createElement('button');
+        filterBtn.type = 'button';
+        filterBtn.className = 'fd-zen-pill';
+        const syncFilterBtn = () => {
+          const curF = loadEnhPrefs().zenFilter || 'none';
+          filterBtn.textContent = '✦ ' + (filterNames[curF] || '原色');
+          filterBtn.classList.toggle('is-on', curF !== 'none');
+        };
+        syncFilterBtn();
+        filterBtn.onclick = e => {
+          e.stopPropagation();
+          const ep = loadEnhPrefs();
+          const idx = filterOrder.indexOf(ep.zenFilter || 'none');
+          ep.zenFilter = filterOrder[(idx + 1) % filterOrder.length];
+          saveEnhPrefs(ep);
+          applyZenExitStyle();
+          syncFilterBtn();
+        };
+
+        const speedLevels = [0, 26, 48, 82];
+        const speedLabels = ['▶ 慢滚', '⏸ 慢', '⏸ 中', '⏸ 快'];
+        const autoBtn = D.createElement('button');
+        autoBtn.type = 'button';
+        autoBtn.className = 'fd-zen-pill';
+        autoBtn.dataset.zenAct = 'auto';
+        autoBtn.textContent = speedLabels[0];
+        autoBtn.onclick = e => {
+          e.stopPropagation();
+          const curIdx = speedLevels.indexOf(zenAutoSpeed);
+          const nextIdx = (curIdx + 1) % speedLevels.length;
+          if (zenAutoRaf) { W.cancelAnimationFrame(zenAutoRaf); zenAutoRaf = 0; }
+          zenAutoSpeed = speedLevels[nextIdx];
+          autoBtn.textContent = speedLabels[nextIdx];
+          autoBtn.classList.toggle('is-on', zenAutoSpeed > 0);
+          if (zenAutoSpeed > 0) {
+            let lastTs = 0, carry = 0;
+            const step = ts => {
+              if (!zenAutoSpeed || D.documentElement.getAttribute('data-fd-zen') !== '1') { stopZenAutoScroll(); return; }
+              const c = D.getElementById('chat');
+              if (!c) { stopZenAutoScroll(); return; }
+              if (lastTs) {
+                const dt = Math.min(0.1, (ts - lastTs) / 1000);
+                carry += zenAutoSpeed * dt;
+                if (carry >= 1) {
+                  const dy = Math.floor(carry);
+                  carry -= dy;
+                  c.scrollTop += dy;
+                  if (c.scrollTop + c.clientHeight >= c.scrollHeight - 2) { stopZenAutoScroll(); return; }
+                }
+              }
+              lastTs = ts;
+              zenAutoRaf = W.requestAnimationFrame(step);
+            };
+            zenAutoRaf = W.requestAnimationFrame(step);
+          }
+        };
+
+        const topBtn = D.createElement('button');
+        topBtn.type = 'button';
+        topBtn.className = 'fd-zen-pill';
+        topBtn.textContent = '↑ 顶';
+        topBtn.onclick = e => { e.stopPropagation(); stopZenAutoScroll(); D.getElementById('chat')?.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+        const botBtn = D.createElement('button');
+        botBtn.type = 'button';
+        botBtn.className = 'fd-zen-pill';
+        botBtn.textContent = '↓ 底';
+        botBtn.onclick = e => { e.stopPropagation(); stopZenAutoScroll(); const c = D.getElementById('chat'); if (c) c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' }); };
+
+        bar.append(filterBtn, autoBtn, topBtn, botBtn);
+        zenDockWrap.append(zenExitBtn, moreBtn, bar);
+        (D.body || D.documentElement).appendChild(zenDockWrap);
       }
       applyZenExitStyle();
-      if (typeof zenExitBtn.showPopover === 'function') { try { zenExitBtn.showPopover(); } catch {} }
+      if (typeof zenDockWrap.showPopover === 'function') { try { zenDockWrap.showPopover(); } catch {} }
       if (!zenKeyHandler) {
         zenKeyHandler = e => { if (e.key === 'Escape' && D.documentElement.getAttribute('data-fd-zen') === '1') toggleZenMode(false); };
         D.addEventListener('keydown', zenKeyHandler, true);
       }
     } else {
+      stopZenAutoScroll();
+      if (zenScrollCleanup) { try { zenScrollCleanup(); } catch {} zenScrollCleanup = null; }
       D.documentElement.removeAttribute('data-fd-zen');
-      if (zenExitBtn) {
-        if (zenExitBtn.matches?.(':popover-open')) { try { zenExitBtn.hidePopover(); } catch {} }
-        zenExitBtn.remove();
+      if (zenDockWrap) {
+        if (zenDockWrap.matches?.(':popover-open')) { try { zenDockWrap.hidePopover(); } catch {} }
+        zenDockWrap.remove();
+        zenDockWrap = null;
         zenExitBtn = null;
       }
+      if (zenProgEl) { zenProgEl.remove(); zenProgEl = null; }
+      if (zenFilterEl) { zenFilterEl.remove(); zenFilterEl = null; }
       if (zenKeyHandler) { D.removeEventListener('keydown', zenKeyHandler, true); zenKeyHandler = null; }
     }
   }
@@ -19736,6 +19930,11 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     state._cleanupHsvPicker?.();
     state._cleanupPeekQuick?.();
     D.documentElement.removeAttribute('data-fd-zen');
+    stopZenAutoScroll();
+    if (zenScrollCleanup) { try { zenScrollCleanup(); } catch {} zenScrollCleanup = null; }
+    zenDockWrap?.remove(); zenDockWrap = null;
+    zenProgEl?.remove(); zenProgEl = null;
+    zenFilterEl?.remove(); zenFilterEl = null;
     zenExitBtn?.remove(); zenExitBtn = null;
     if (zenKeyHandler) { D.removeEventListener('keydown', zenKeyHandler, true); zenKeyHandler = null; }
     for (const item of state.items) { clearAcuDeskPet(item); clearYanHuoStatus(item); clearWnStatusFab(item); }
