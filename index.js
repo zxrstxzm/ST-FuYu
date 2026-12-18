@@ -1,7 +1,7 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
-const __FUYU_EXT_VERSION = '50.10.3';
+const __FUYU_EXT_VERSION = '50.10.4';
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://hk.gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -19470,17 +19470,17 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     },
     notifyUpdate(remoteVer, onUpdate) {
       try {
-        const msg = '浮屿发现新版本 v' + remoteVer;
+        const msg = '🐾 您的浮屿收纳更新至 v' + remoteVer + ' 啦，请前往更新喵~';
         const ep = loadEnhPrefs();
         if (ep.islandToastEnabled && typeof pushIslandToast === 'function') {
-          pushIslandToast('info', msg, { actionLabel: '立即更新', actionFn: onUpdate });
+          pushIslandToast('info', msg, { actionLabel: '去更新喵', actionFn: onUpdate });
           return;
         }
         if (typeof showCaptureToast === 'function') {
-          showCaptureToast({ text: msg, duration: 9000, actionLabel: '立即更新', onAction: onUpdate });
+          showCaptureToast({ text: msg, duration: 9000, actionLabel: '去更新喵', onAction: onUpdate });
           return;
         }
-        W.toastr?.info?.(msg + '（可在扩展面板一键更新）', '浮屿 · FuYu');
+        W.toastr?.info?.(msg, '浮屿 · FuYu');
       } catch (e) { console.warn('[ST-FuYu] notifyUpdate failed:', e); }
     },
     rescan() {
