@@ -9896,6 +9896,10 @@ html[data-fd-island-toast-on="1"] .acu-notice-bubble{display:none!important;opac
 #fd-island-host .fd-isl-pill.is-expanded{border-radius:20px;padding:11px 13px;width:min(324px,calc(100vw - 24px))}
 #fd-island-host .fd-isl-row{display:flex;align-items:center;gap:6px;position:relative;z-index:3;white-space:nowrap}
 #fd-island-host .fd-isl-pill:is(.is-toast,.is-expanded) .fd-isl-row{white-space:normal}
+#fd-island-host .fd-isl-pill.is-two-tier{border-radius:20px!important}
+#fd-island-host .fd-isl-pill.is-two-tier .fd-isl-row{flex-direction:column;align-items:stretch;gap:3px}
+#fd-island-host .fd-isl-main-row{display:flex;align-items:center;gap:6px;width:100%;min-width:0}
+#fd-island-host .fd-isl-subtext{font-size:11px;font-weight:500;line-height:1.45;opacity:.72;padding-left:15px;white-space:normal;word-break:break-word;overflow-wrap:anywhere}
 #fd-island-host .fd-isl-nav{width:18px;height:18px;border-radius:50%;border:0;padding:0;background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;cursor:pointer;opacity:.48;flex:none;transition:opacity .15s ease,background .15s ease}
 #fd-island-host .fd-isl-nav:hover{opacity:1;background:color-mix(in srgb,currentColor 10%,transparent)}
 #fd-island-host .fd-isl-dot{width:7px;height:7px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
@@ -14249,14 +14253,20 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     const drawer = host.querySelector('.fd-isl-drawer');
     applyIslandVisualVars(host, pill);
 
-    pill.className = 'fd-isl-pill ' + (islandExpanded ? 'is-expanded' : ((islandActiveToast || showChatu8 || showBgWork || showNetWork) ? 'is-toast' : 'is-compact'));
+    const hasSub = !!(islandActiveToast && islandActiveToast.subText);
+    pill.className = 'fd-isl-pill ' + (islandExpanded ? 'is-expanded' : ((islandActiveToast || showChatu8 || showBgWork || showNetWork) ? 'is-toast' : 'is-compact')) + (hasSub ? ' is-two-tier' : '');
     row.innerHTML = '';
     if (islandActiveToast) {
+      const targetRow = hasSub ? D.createElement('div') : row;
+      if (hasSub) {
+        targetRow.className = 'fd-isl-main-row';
+        row.appendChild(targetRow);
+      }
       const lead = makeIslandLeadNode(ep, islandActiveToast.kind || 'info');
       const txt = D.createElement('span');
       txt.className = 'fd-isl-text';
       txt.textContent = islandActiveToast.text;
-      row.append(lead, txt);
+      targetRow.append(lead, txt);
       if (islandActiveToast.abortBtn && islandActiveToast.abortBtn.isConnected) {
         const ab = D.createElement('button');
         ab.type = 'button'; ab.className = 'fd-isl-cancel';
@@ -14268,7 +14278,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
           islandActiveToast.abortBtn = null;
           renderLiquidIsland(false);
         };
-        row.appendChild(ab);
+        targetRow.appendChild(ab);
       } else if (typeof islandActiveToast.actionFn === 'function') {
         const actB = D.createElement('button');
         actB.type = 'button'; actB.className = 'fd-isl-act-btn';
@@ -14278,13 +14288,13 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
           e.stopPropagation();
           try { islandActiveToast.actionFn(); } catch {}
         };
-        row.appendChild(actB);
+        targetRow.appendChild(actB);
       }
       if (islandToastHistory.length > 1) {
         const bd = D.createElement('span');
         bd.className = 'fd-isl-badge';
         bd.textContent = '+' + (islandToastHistory.length - 1);
-        row.appendChild(bd);
+        targetRow.appendChild(bd);
       }
       const dismissBtn = D.createElement('button');
       dismissBtn.type = 'button'; dismissBtn.className = 'fd-isl-dismiss';
@@ -14294,7 +14304,13 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
         e.stopPropagation();
         dismissIslandPill(true);
       };
-      row.appendChild(dismissBtn);
+      targetRow.appendChild(dismissBtn);
+      if (hasSub) {
+        const subEl = D.createElement('div');
+        subEl.className = 'fd-isl-subtext';
+        subEl.textContent = islandActiveToast.subText;
+        row.appendChild(subEl);
+      }
     } else if (showChatu8) {
       const lead = makeIslandLeadNode(ep, 'spin');
       const txt = D.createElement('span');
@@ -14457,6 +14473,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     islandActiveToast = {
       kind: kind || 'info',
       text: clean.slice(0, 240),
+      subText: String(opts?.subText || '').replace(/\s+/g, ' ').trim().slice(0, 80),
       time,
       abortBtn: opts?.abortBtn || null,
       abortLabel: opts?.abortLabel || '',
@@ -20159,19 +20176,19 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
       try {
         const rawNote = String(changelog || '').replace(/s+/g, ' ').trim();
         const note = rawNote.length > 30 ? rawNote.slice(0, 29) + '…' : rawNote;
-        const msg = note
-          ? '🐾 您的浮屿收纳更新至 v' + remoteVer + ' 啦，请前往更新喵~ · ' + note
-          : '🐾 您的浮屿收纳更新至 v' + remoteVer + ' 啦，请前往更新喵~';
+        const mainMsg = '🐾 浮屿更新至 v' + remoteVer + ' 啦~';
+        const subMsg = note ? ('✨ ' + note) : '';
         const ep = loadEnhPrefs();
         if (ep.islandToastEnabled && typeof pushIslandToast === 'function') {
-          pushIslandToast('info', msg, { actionLabel: '去更新喵', actionFn: onUpdate, keepHistory: true, duration: 15000 });
+          pushIslandToast('info', mainMsg, { subText: subMsg, actionLabel: '去更新喵', actionFn: onUpdate, keepHistory: true, duration: 15000 });
           return;
         }
+        const fullMsg = subMsg ? (mainMsg + ' ' + subMsg) : mainMsg;
         if (typeof showCaptureToast === 'function') {
-          showCaptureToast({ text: msg, duration: 15000, actionLabel: '去更新喵', onAction: onUpdate });
+          showCaptureToast({ text: fullMsg, duration: 15000, actionLabel: '去更新喵', onAction: onUpdate });
           return;
         }
-        W.toastr?.info?.(msg, '浮屿 · FuYu');
+        W.toastr?.info?.(fullMsg, '浮屿 · FuYu');
       } catch (e) { console.warn('[ST-FuYu] notifyUpdate failed:', e); }
     },
     rescan() {
@@ -20758,19 +20775,39 @@ function ensureExtensionSettingsStyle() {
       color: var(--fy-accent);
       font-weight: 700;
     }
+    #fuyu-extension-settings #fuyu-ext-update-card {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    #fuyu-extension-settings .fy-update-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
     #fuyu-extension-settings .fy-update-note {
-      margin-top: 4px;
-      padding: 3px 8px;
-      border-radius: 9px;
-      background: color-mix(in srgb, var(--fy-accent) 11%, transparent);
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--fy-accent) 9%, transparent);
+      border: 1px solid color-mix(in srgb, var(--fy-accent) 18%, transparent);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    #fuyu-extension-settings .fy-update-note-label {
+      font-size: 10.5px;
+      font-weight: 700;
       color: var(--fy-accent);
-      font-size: 11px;
-      line-height: 1.45;
+      letter-spacing: .02em;
+    }
+    #fuyu-extension-settings .fy-update-note-text {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--fy-fg);
+      opacity: .88;
       word-break: break-word;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
     }
     #fuyu-extension-settings .fy-update-note[hidden] { display: none; }
   `;
@@ -20939,17 +20976,22 @@ function mountExtensionSettings() {
 
           <div class="fy-pane" data-fy-pane="about">
             <div class="fy-jelly-card" id="fuyu-ext-update-card">
-              <div class="fy-card-left">
-                <div class="fy-ico-bubble">
-                  <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              <div class="fy-update-top">
+                <div class="fy-card-left">
+                  <div class="fy-ico-bubble">
+                    <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                  </div>
+                  <div class="fy-card-text">
+                    <div class="fy-card-name">版本更新</div>
+                    <div class="fy-card-desc" id="fuyu-ext-update-desc">当前版本 v${__FUYU_EXT_VERSION}</div>
+                  </div>
                 </div>
-                <div class="fy-card-text">
-                  <div class="fy-card-name">版本更新</div>
-                  <div class="fy-card-desc" id="fuyu-ext-update-desc">当前版本 v${__FUYU_EXT_VERSION}</div>
-                  <div class="fy-update-note" id="fuyu-ext-update-note" hidden></div>
-                </div>
+                <button type="button" class="fy-mini-pill" id="fuyu-ext-update-btn">检查更新</button>
               </div>
-              <button type="button" class="fy-mini-pill" id="fuyu-ext-update-btn">检查更新</button>
+              <div class="fy-update-note" id="fuyu-ext-update-note" hidden>
+                <div class="fy-update-note-label">✨ 本次更新</div>
+                <div class="fy-update-note-text" id="fuyu-ext-update-note-text"></div>
+              </div>
             </div>
 
             <div class="fy-jelly-card" data-fy-mod="autoUpdate" role="switch" tabindex="0" aria-checked="true">
@@ -20988,6 +21030,7 @@ function mountExtensionSettings() {
   const updateDot = wrap.querySelector('#fuyu-ext-update-dot');
   const updateDesc = wrap.querySelector('#fuyu-ext-update-desc');
   const updateNote = wrap.querySelector('#fuyu-ext-update-note');
+  const updateNoteText = wrap.querySelector('#fuyu-ext-update-note-text');
   const updateBtn = wrap.querySelector('#fuyu-ext-update-btn');
   const updateCard = wrap.querySelector('#fuyu-ext-update-card');
   const statDock = wrap.querySelector('#fuyu-stat-dock');
@@ -21038,7 +21081,7 @@ function mountExtensionSettings() {
     }
     if (updateNote) {
       const note = (__fuyuUpdateState.hasUpdate && __fuyuUpdateState.changelog) ? clipUpdateNote(__fuyuUpdateState.changelog) : '';
-      updateNote.textContent = note ? `✨ ${note}` : '';
+      if (updateNoteText) updateNoteText.textContent = note;
       updateNote.hidden = !note;
     }
     if (typeof api.getStats === 'function') {
