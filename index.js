@@ -7529,7 +7529,8 @@ function floatingDockV50() {
     { id:'wn-status-terminal', name:'状态栏', entry:'#wn-status-fab', target:'#wn-status-fab', launcher:'#wn-status-fab', panel:'.status-terminal-overlay', close:'.status-terminal-window .close-btn', strategy:'pointer', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['打开状态栏','状态栏'] },
     { id:'sidebar-studio', name:'通用美化侧边栏', entry:'#usb-edge-handle,.usb-edge-btn', target:'.usb-edge-btn', launcher:'#usb-edge-handle', panel:'#usb-drawer.is-open', close:'#usb-drawer .usb-head-actions button[title="收起侧边栏"],#usb-scrim', strategy:'native', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['打开通用美化侧边栏（按住可上下拖动位置）','打开通用美化侧边栏'] },
     { id:'myriad-knots', name:'千千结', host:'#qqj-fab-host', entry:'#qqj-fab-host,button[aria-label="打开千千结"]', target:'button', launcher:'#qqj-fab-host', panel:'#qqj-panel-host', panelInDoc:true, close:'.close', strategy:'native', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['打开千千结','千千结'] },
-    { id:'st-iphonie', name:'iPhonie', entry:'#sttts-floating,#sttts-open,#sttts-wand-entry', target:'#sttts-floating .orb,#sttts-open,#sttts-wand-entry', launcher:'#sttts-floating', panel:'#sttts-panel[open]', strategy:'native', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['打开小手机，可拖动','展开 ST-iPhonie 悬浮球','展开 ST-iPhonie 悬浮条','ST-iPhonie'] }
+    { id:'st-iphonie', name:'iPhonie', entry:'#sttts-floating,#sttts-open,#sttts-wand-entry', target:'#sttts-floating .orb,#sttts-open,#sttts-wand-entry', launcher:'#sttts-floating', panel:'#sttts-panel[open]', strategy:'native', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['打开小手机，可拖动','展开 ST-iPhonie 悬浮球','展开 ST-iPhonie 悬浮条','ST-iPhonie'] },
+    { id:'transam-console', name:'TRANS-AM 控制台', entry:'.ta-fab-pod,.ta-fab-orb,.ta-fab-tier,.ta-edge-tab', target:'.ta-fab-orb', launcher:'.ta-fab-pod', panel:'.ta-console-shell', close:'[data-panel-close],.ta-foot-close', strategy:'native', api:'__TA_REQUEST_VARIATION_V1__', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['TRANS-AM 看板娘','按住拖拽（靠边 0.9s 收为书签条），点击打开完整控制台','TRANS-AM 控制台'] }
   ];
   var clipStyles = new Map();
   var introCleanups = new Map();
@@ -7544,7 +7545,7 @@ function floatingDockV50() {
     if (!profile) return null;
     record.compatProfile = profile.id;
     if (profile.target) {
-      const actual = node.closest(profile.target) || node.querySelector(profile.target);
+      const actual = node.closest(profile.target) || node.querySelector(profile.target) || (profile.launcher ? node.closest(profile.launcher)?.querySelector(profile.target) : null);
       if (actual) record.target = locate(actual) || record.target;
     }
     if(profile.launcher){const launcher=node.closest(profile.launcher);if(launcher)record.launcher=locate(launcher) || record.launcher}
@@ -7687,6 +7688,7 @@ function floatingDockV50() {
     if (profile.id === 'myriad-knots') return !panel.hidden && panel.getAttribute('aria-hidden') !== 'true';
     if (profile.id === 'yuzi-phone') return panel.classList.contains('visible');
     if (profile.id === 'catgod-oracle') return panel.classList.contains('is-open');
+    if (profile.id === 'transam-console') return !panel.hidden && stylesOf(panel).display !== 'none';
     if (profile.id === 'wn-status-terminal') return panel.isConnected && stylesOf(panel).display !== 'none' && panel.getClientRects().length > 0;
     if (panel.id === 'st-chatu8-ai-dialog' || panel.id === 'st-chatu8-settings-panel') return panel.classList.contains('active');
     if (panel.id === 'ch-settings-modal') return panel.style.display !== 'none' && stylesOf(panel).display !== 'none';
@@ -7728,6 +7730,7 @@ function floatingDockV50() {
     // The original release opens the logs tab when a failed generation needs attention.
     const open = typeof twinAPI?.openPanel === 'function' && item.node.dataset.alert !== '1' ? () => twinAPI.openPanel()
       : profile.api && typeof view[profile.api]?.open === 'function' ? () => view[profile.api].open()
+      : profile.api && typeof view[profile.api]?.openPanel === 'function' ? () => view[profile.api].openPanel()
       : profile.id === 'wn-status-terminal' && typeof view.HTMLStatusTerminal?.openTerminal === 'function' ? () => view.HTMLStatusTerminal.openTerminal()
       : profile.id === 'chatu8' && typeof view.showChatuSettingsPanel === 'function' && doc.getElementById('ch-settings-modal') ? () => {
         const modal = doc.getElementById('ch-settings-modal');
