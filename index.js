@@ -1,7 +1,7 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
-const __FUYU_EXT_VERSION = '50.9.7';
+const __FUYU_EXT_VERSION = '50.9.8';
 const __FUYU_MANIFEST_URLS = [
   'https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.jsdelivr.net/gh/zxrstxzm/ST-FuYu@main/manifest.json',
@@ -7074,8 +7074,8 @@ function floatingDockV50() {
     syncEntryFrameLayout();
     syncHorizontalWrap();
     if (wasHidden !== categoryFilter.hidden) applyDockSize();
-    if (typeof renderBookmarkItems === 'function') renderBookmarkItems();
-    if (typeof syncPianoDock === 'function' && typeof loadEnhPrefs === 'function') {
+    if (coreBootReady && typeof renderBookmarkItems === 'function') renderBookmarkItems();
+    if (coreBootReady && typeof syncPianoDock === 'function' && typeof loadEnhPrefs === 'function') {
       const epSync = loadEnhPrefs();
       if (epSync.pianoEnabled && epSync.pianoIncludeDock) syncPianoDock();
     }
@@ -11678,6 +11678,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
   }
 
   function restorePianoHiddenOriginals() {
+    if (!pianoHiddenOriginals) { pianoHiddenOriginals = new Map(); return; }
     for (const [el, saved] of pianoHiddenOriginals.entries()) {
       if (!el || !el.style) continue;
       el.removeAttribute('data-fd-piano-clip');
@@ -11690,6 +11691,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
   }
 
   function syncPianoHiddenOriginals() {
+    if (!pianoHiddenOriginals) pianoHiddenOriginals = new Map();
     restorePianoHiddenOriginals();
     const ep = loadEnhPrefs();
     if (!ep.pianoEnabled || !ep.pianoHideOriginal) return;
@@ -12109,6 +12111,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
 
   function syncPianoDock() {
     if (state.destroyed) { teardownPianoDock(); return; }
+    if (!coreBootReady) return;
     const ep = loadEnhPrefs();
     const items = Array.isArray(ep.pianoItems) ? ep.pianoItems : [];
     const dockItems = ep.pianoIncludeDock
