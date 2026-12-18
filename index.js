@@ -2,6 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.10.12';
+const __FUYU_EXT_BUILD = 202612180519;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://hk.gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -20319,32 +20320,39 @@ async function checkFuYuRemoteUpdate(manual = false) {
         const data = await res.json();
         const remoteVer = String(data?.version || '').trim();
         if (!remoteVer) throw new Error('无效的版本信息');
+        const remoteBuild = Number(data?.build) || 0;
         const changelog = clipUpdateNote(data?.changelog || '');
-        return { version: remoteVer, changelog };
+        return { version: remoteVer, build: remoteBuild, changelog };
       } finally {
         if (timer) window.clearTimeout(timer);
       }
     };
-    let remoteInfo = { version: '', changelog: '' };
+    let remoteInfo = { version: '', build: 0, changelog: '' };
     try {
       remoteInfo = await Promise.any(__FUYU_MANIFEST_LIVE_URLS.map(fetchManifestFrom));
     } catch {
       remoteInfo = await Promise.any(__FUYU_MANIFEST_FALLBACK_URLS.map(fetchManifestFrom));
     }
     const remoteVer = remoteInfo.version;
+    const remoteBuild = Number(remoteInfo.build) || 0;
     const remoteChangelog = remoteInfo.changelog || '';
-    const hasUpdate = compareSemver(remoteVer, __FUYU_EXT_VERSION) > 0;
+    const verCmp = compareSemver(remoteVer, __FUYU_EXT_VERSION);
+    const hasVerUpdate = verCmp > 0;
+    const hasPatchUpdate = verCmp === 0 && remoteBuild > __FUYU_EXT_BUILD;
+    const hasUpdate = hasVerUpdate || hasPatchUpdate;
     __fuyuUpdateState = {
       checking: false,
       updating: false,
       hasUpdate,
       remoteVersion: remoteVer,
-      changelog: remoteChangelog,
-      message: hasUpdate ? `发现新版本 v${remoteVer}` : '当前已是最新版本'
+      changelog: hasVerUpdate ? remoteChangelog : (hasPatchUpdate ? '修复 bug' : ''),
+      message: hasVerUpdate
+        ? `发现新版本 v${remoteVer}`
+        : (hasPatchUpdate ? `发现修复补丁（v${remoteVer}）` : '当前已是最新版本')
     };
     try {
-      localStorage.setItem(__FUYU_UPDATE_CACHE_KEY, JSON.stringify({ ts: Date.now(), remoteVersion: remoteVer, changelog: remoteChangelog }));
-      if (hasUpdate && !manual && __fuyuNotifiedVerSession !== remoteVer) {
+      localStorage.setItem(__FUYU_UPDATE_CACHE_KEY, JSON.stringify({ ts: Date.now(), remoteVersion: remoteVer, build: remoteBuild, changelog: remoteChangelog }));
+      if (hasVerUpdate && !manual && __fuyuNotifiedVerSession !== remoteVer) {
         deliverUpdateToastWhenQuiet(remoteVer, remoteChangelog);
       }
     } catch {}
