@@ -1,7 +1,7 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
-const __FUYU_EXT_VERSION = '50.10.4';
+const __FUYU_EXT_VERSION = '50.10.5';
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://hk.gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -4887,6 +4887,7 @@ function floatingDockV50() {
     idleRow.appendChild(idle);
     ui.refreshManagerCollection = managerCollection(ui, overview);
     ui.refreshManagerCollection();
+    if (typeof appendPianoMirrorManagerSection === 'function') appendPianoMirrorManagerSection(ui);
     if (message) paragraph(ui, message, 'fd-notice');
     const tools = D.createElement('details'); tools.className = 'fd-section fd-more'; ui.appendChild(tools);
     const summary = D.createElement('summary'); summary.textContent = '更多设置'; tools.appendChild(summary);
@@ -9595,15 +9596,18 @@ html[data-fd-dock-hide-piano="1"] #fd-piano-host{display:none!important;pointer-
 #floating-dock-native .fd-piano-mirror-sep{flex:none;width:16px;height:1px;margin:2px auto;background:currentColor;opacity:.18;order:99998}
 #floating-dock-native[data-layout="horizontal"] .fd-piano-mirror-sep{width:1px;height:16px;margin:auto 2px}
 #floating-dock-native[data-presentation="pc"] .fd-piano-mirror-sep{grid-column:1 / -1;width:100%;height:1px;margin:2px 0}
-#floating-dock-native .fd-piano-mirror-entry{order:99999;position:relative;flex:none;width:var(--fd-entry-frame-width,var(--fd-unit,34px));height:var(--fd-entry-frame-height,var(--fd-unit,34px));min-width:0;min-height:0;padding:0!important;margin:0!important;border:1px solid color-mix(in srgb,var(--fd-border,rgba(127,127,127,.22)) 85%,transparent);border-radius:10px;background:color-mix(in srgb,var(--fd-bg,rgba(32,38,52,.85)) 72%,transparent);color:var(--fd-text,inherit);display:inline-flex!important;align-items:center!important;justify-content:center!important;cursor:pointer;box-sizing:border-box!important;transition:transform .12s ease,border-color .16s ease,background-color .16s ease}
-#floating-dock-native[data-presentation="pc"] .fd-items>.fd-piano-mirror-entry{display:flex!important;flex-direction:column;justify-content:center;align-items:center;justify-self:center;width:var(--fd-entry-frame-width,100%)!important;max-width:100%!important;height:var(--fd-entry-frame-height,var(--fd-pc-cell,64px))!important;border-radius:14px;padding:6px!important}
+#floating-dock-native .fd-piano-mirror-entry{order:99999;position:relative;flex:none;width:var(--fd-entry-frame-width,var(--fd-unit,34px));height:var(--fd-entry-frame-height,var(--fd-unit,34px));min-width:0;min-height:0;padding:0!important;margin:0!important;border:1px solid color-mix(in srgb,var(--fd-text,rgba(255,255,255,.8)) 14%,transparent);border-radius:50%!important;background:color-mix(in srgb,var(--fd-bg,rgba(32,38,52,.85)) 78%,var(--fd-spec-soft,rgba(255,255,255,.08)));color:var(--fd-text,inherit);box-shadow:inset 0 1px 0 var(--fd-spec-soft,rgba(255,255,255,.12)),0 2px 8px color-mix(in srgb,var(--fd-shadow,rgba(0,0,0,.35)) 60%,transparent);display:inline-flex!important;align-items:center!important;justify-content:center!important;cursor:pointer;box-sizing:border-box!important;overflow:hidden;transition:transform .12s ease,border-color .16s ease,background-color .16s ease,box-shadow .16s ease}
+#floating-dock-native[data-presentation="pc"] .fd-items>.fd-piano-mirror-entry{display:flex!important;flex-direction:column;justify-content:center;align-items:center;justify-self:center;width:var(--fd-entry-frame-width,var(--fd-pc-cell,52px))!important;max-width:100%!important;height:var(--fd-entry-frame-height,var(--fd-pc-cell,52px))!important;aspect-ratio:1/1;padding:6px!important}
+#floating-dock-native[data-dock-surface="keycap"] .fd-piano-mirror-entry{border-radius:14px!important;background-color:color-mix(in srgb,var(--fd-bg) 84%,var(--fd-spec-strong,rgba(255,255,255,.14)))!important;background-image:linear-gradient(180deg,var(--fd-spec-soft,rgba(255,255,255,.1)),transparent 72%);border:1px solid color-mix(in srgb,var(--fd-text) 9%,var(--fd-spec-strong,rgba(255,255,255,.14)))!important;box-shadow:inset 0 1.5px 1px var(--fd-spec-strong,rgba(255,255,255,.14)),inset 0 -2px 3px color-mix(in srgb,var(--fd-text) 6.5%,transparent),0 3px 8px -1px var(--fd-key-shadow,rgba(0,0,0,.25))!important}
 #floating-dock-native .fd-piano-mirror-entry:active{transform:scale(.93)}
-#floating-dock-native .fd-piano-mirror-entry svg,#floating-dock-native .fd-piano-mirror-entry img{width:16px!important;height:16px!important;max-width:16px!important;max-height:16px!important;object-fit:contain!important;display:block!important;pointer-events:none}
-#floating-dock-native[data-presentation="pc"] .fd-piano-mirror-entry svg,#floating-dock-native[data-presentation="pc"] .fd-piano-mirror-entry img{width:var(--fd-pc-icon,28px)!important;height:var(--fd-pc-icon,28px)!important;max-width:var(--fd-pc-icon,28px)!important;max-height:var(--fd-pc-icon,28px)!important}
+#floating-dock-native .fd-piano-mirror-entry .fd-pm-vis{display:inline-flex;align-items:center;justify-content:center;width:100%;height:100%;transform:scale(var(--fd-pm-scale,1));pointer-events:none}
+#floating-dock-native .fd-piano-mirror-entry svg,#floating-dock-native .fd-piano-mirror-entry img{width:17px!important;height:17px!important;max-width:17px!important;max-height:17px!important;object-fit:contain!important;display:block!important;pointer-events:none}
+#floating-dock-native .fd-piano-mirror-entry img.fd-pm-custom-img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;border-radius:inherit}
+#floating-dock-native[data-presentation="pc"] .fd-piano-mirror-entry svg,#floating-dock-native[data-presentation="pc"] .fd-piano-mirror-entry img:not(.fd-pm-custom-img){width:calc(var(--fd-pc-icon,28px) * .76)!important;height:calc(var(--fd-pc-icon,28px) * .76)!important;max-width:calc(var(--fd-pc-icon,28px) * .76)!important;max-height:calc(var(--fd-pc-icon,28px) * .76)!important}
 #floating-dock-native .fd-piano-mirror-entry i{font-size:14px;line-height:1;pointer-events:none}
-#floating-dock-native[data-presentation="pc"] .fd-piano-mirror-entry i{font-size:calc(var(--fd-pc-icon,28px) * .72)!important}
+#floating-dock-native[data-presentation="pc"] .fd-piano-mirror-entry i{font-size:calc(var(--fd-pc-icon,28px) * .64)!important;line-height:1!important}
 #floating-dock-native .fd-piano-mirror-entry .fd-piano-char{font-size:13px;font-weight:700;line-height:1;pointer-events:none}
-#floating-dock-native[data-presentation="pc"] .fd-piano-mirror-entry .fd-piano-char{font-size:calc(var(--fd-pc-icon,28px) * .68)!important}
+#floating-dock-native[data-presentation="pc"] .fd-piano-mirror-entry .fd-piano-char{font-size:calc(var(--fd-pc-icon,28px) * .64)!important}
 #floating-dock-native .fd-piano-mirror-entry::after{display:none;content:none}
 #floating-dock-native[data-show-names=true][data-presentation] .fd-items>.fd-piano-mirror-entry{margin-bottom:calc(var(--fd-name-height,15px) + 6px)!important;overflow:visible!important}
 #floating-dock-native[data-show-names=true] .fd-piano-mirror-entry::after{content:attr(data-wrapped-label);display:block;position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 4px);width:4.2em;height:var(--fd-name-height,15px);white-space:pre;overflow:visible;text-overflow:clip;font:500 min(11px,var(--fd-name-font,11px))/15px system-ui;color:color-mix(in srgb,var(--fd-text) 84%,transparent);text-align:center;pointer-events:none}
@@ -12182,6 +12186,31 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     return span;
   }
 
+  function buildPianoCustomVisual(group, key, name, fallbackFn, ep) {
+    const mapKey = group + ':' + key;
+    const customIcons = (ep && ep.pianoCustomIcons && typeof ep.pianoCustomIcons === 'object') ? ep.pianoCustomIcons : {};
+    const initials = (ep && ep.pianoInitials && typeof ep.pianoInitials === 'object') ? ep.pianoInitials : {};
+    const scales = (ep && ep.pianoIconScales && typeof ep.pianoIconScales === 'object') ? ep.pianoIconScales : {};
+    const wrap = D.createElement('span');
+    wrap.className = 'fd-pm-vis';
+    const sc = Number(scales[mapKey]);
+    if (Number.isFinite(sc) && sc >= 60 && sc <= 140 && sc !== 100) {
+      wrap.style.setProperty('--fd-pm-scale', String(sc / 100));
+    }
+    if (customIcons[mapKey]) {
+      const img = D.createElement('img');
+      img.className = 'fd-pm-custom-img';
+      img.src = customIcons[mapKey];
+      img.alt = '';
+      wrap.appendChild(img);
+    } else if (ep?.pianoUseInitial || initials[mapKey]) {
+      wrap.appendChild(makePianoInitialNode(group, key, name, ep));
+    } else {
+      wrap.appendChild(fallbackFn());
+    }
+    return wrap;
+  }
+
   function collectPianoMirrorEntries(ep) {
     if (!ep || !ep.dockIncludePiano) return [];
     const out = [];
@@ -12193,9 +12222,12 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
       const key = rec.key || rec.id || rec.selector || String(idx);
       out.push({
         group: 'item',
+        sourceLabel: '来自猫猫头 · 输入栏',
+        rec,
+        recIdx: idx,
         key,
         name,
-        buildIcon: () => ep.pianoUseInitial ? makePianoInitialNode('item', key, name, ep) : clonePianoIconNode(targetEl, name),
+        buildIcon: () => buildPianoCustomVisual('item', key, name, () => clonePianoIconNode(targetEl, name), ep),
         trigger: ev => triggerPianoItem(rec, ev, 1)
       });
     });
@@ -12204,14 +12236,251 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
       scanQrButtons().filter(q => !qrExcl.has(q.key)).forEach(q => {
         out.push({
           group: 'qr',
+          sourceLabel: '来自猫猫头 · QR',
+          qr: q,
           key: q.key,
           name: q.label || 'QR',
-          buildIcon: () => ep.pianoUseInitial ? makePianoInitialNode('qr', q.key, q.label, ep) : clonePianoIconNode(q.el, q.label),
+          buildIcon: () => buildPianoCustomVisual('qr', q.key, q.label || 'QR', () => clonePianoIconNode(q.el, q.label), ep),
           trigger: () => { try { q.el.click(); } catch {} }
         });
       });
     }
     return out;
+  }
+
+  function openPianoMirrorAppearanceEditor(entry) {
+    const ep = loadEnhPrefs();
+    const mapKey = entry.group + ':' + entry.key;
+    if (!ep.pianoCustomIcons || typeof ep.pianoCustomIcons !== 'object') ep.pianoCustomIcons = {};
+    if (!ep.pianoInitials || typeof ep.pianoInitials !== 'object') ep.pianoInitials = {};
+    if (!ep.pianoIconScales || typeof ep.pianoIconScales !== 'object') ep.pianoIconScales = {};
+
+    const ui = editor('图标外观', entry.name + ' · ' + entry.sourceLabel);
+    ui.dataset.panel = 'item';
+
+    const previewCard = D.createElement('div');
+    previewCard.className = 'fd-section';
+    previewCard.style.cssText = 'display:flex;align-items:center;gap:12px;padding:12px';
+    const previewBox = D.createElement('div');
+    previewBox.style.cssText = 'width:48px;height:48px;border-radius:50%;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.22));background:var(--fd-ui-control,rgba(127,127,127,.12));display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none';
+    const previewMeta = D.createElement('div');
+    previewMeta.style.cssText = 'flex:1;min-width:0';
+    previewMeta.innerHTML = '<div style="font-weight:700;font-size:13.5px">' + entry.name + '</div><div style="font-size:11.5px;opacity:.72;margin-top:2px">' + entry.sourceLabel + '</div>';
+    const refreshPreview = () => {
+      previewBox.innerHTML = '';
+      const curEp = loadEnhPrefs();
+      const entries = collectPianoMirrorEntries(curEp);
+      const cur = entries.find(x => x.group === entry.group && x.key === entry.key) || entry;
+      const node = cur.buildIcon();
+      node.style.cssText = 'display:flex;align-items:center;justify-content:center;width:100%;height:100%';
+      previewBox.appendChild(node);
+    };
+    refreshPreview();
+    previewCard.append(previewBox, previewMeta);
+    ui.appendChild(previewCard);
+
+    const sec = D.createElement('div');
+    sec.className = 'fd-section';
+    sec.style.cssText = 'display:flex;flex-direction:column;gap:10px;padding:12px';
+
+    // 1. Custom image icon upload
+    const imgRow = D.createElement('div');
+    imgRow.className = 'fd-guard-row';
+    imgRow.innerHTML = '<span><strong>自定义图片图标</strong><small>上传本地图片替换图标（自动轻量化压缩）</small></span>';
+    const imgBtns = D.createElement('span');
+    imgBtns.style.cssText = 'display:inline-flex;gap:6px';
+    const upBtn = D.createElement('button');
+    upBtn.type = 'button'; upBtn.className = 'fd-piano-mood-btn'; upBtn.textContent = '换图标';
+    const fileInp = D.createElement('input');
+    fileInp.type = 'file'; fileInp.accept = 'image/*'; fileInp.style.display = 'none';
+    upBtn.onclick = () => fileInp.click();
+    fileInp.onchange = () => {
+      const f = fileInp.files?.[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          try {
+            const c = D.createElement('canvas');
+            const sz = 128;
+            c.width = sz; c.height = sz;
+            const ctx = c.getContext('2d');
+            const side = Math.min(im.width, im.height);
+            const sx = (im.width - side) / 2, sy = (im.height - side) / 2;
+            ctx.drawImage(im, sx, sy, side, side, 0, 0, sz, sz);
+            const dataUrl = c.toDataURL('image/webp', 0.86);
+            ep.pianoCustomIcons[mapKey] = dataUrl;
+            delete ep.pianoInitials[mapKey];
+            saveEnhPrefs();
+            syncPianoDock();
+            refreshPreview();
+          } catch {}
+        };
+        im.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(f);
+    };
+    const rstBtn = D.createElement('button');
+    rstBtn.type = 'button'; rstBtn.className = 'fd-piano-mood-btn'; rstBtn.textContent = '恢复原样';
+    rstBtn.onclick = () => {
+      delete ep.pianoCustomIcons[mapKey];
+      delete ep.pianoInitials[mapKey];
+      delete ep.pianoIconScales[mapKey];
+      saveEnhPrefs();
+      syncPianoDock();
+      openPianoMirrorAppearanceEditor(entry);
+    };
+    imgBtns.append(upBtn, rstBtn, fileInp);
+    imgRow.appendChild(imgBtns);
+    sec.appendChild(imgRow);
+
+    // 2. Custom initial / emoji
+    const charRow = D.createElement('div');
+    charRow.className = 'fd-guard-row';
+    charRow.innerHTML = '<span><strong>文字 / Emoji 图标</strong><small>输入 1~2 字或 Emoji 替代图标，留空用默认</small></span>';
+    const charInp = D.createElement('input');
+    charInp.type = 'text';
+    charInp.className = 'fd-sel-name-input';
+    charInp.style.cssText = 'width:68px!important;flex:none!important;text-align:center;font-weight:700';
+    charInp.maxLength = 4;
+    charInp.value = ep.pianoInitials[mapKey] || '';
+    charInp.placeholder = getPianoDefaultInitial(entry.name);
+    charInp.oninput = () => {
+      const v = charInp.value.trim();
+      if (v) {
+        ep.pianoInitials[mapKey] = Array.from(v).slice(0, 2).join('');
+        delete ep.pianoCustomIcons[mapKey];
+      } else {
+        delete ep.pianoInitials[mapKey];
+      }
+      saveEnhPrefs();
+      syncPianoDock();
+      refreshPreview();
+    };
+    charRow.appendChild(charInp);
+    sec.appendChild(charRow);
+
+    // 3. Icon scale slider
+    const scRow = D.createElement('div');
+    scRow.className = 'fd-guard-row';
+    const curSc = Number(ep.pianoIconScales[mapKey]) || 100;
+    scRow.innerHTML = '<span><strong>图标尺寸微调</strong><small>单独调整该图标大小（60% - 140%）</small></span>';
+    const scWrap = D.createElement('span');
+    scWrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px';
+    const scVal = D.createElement('span');
+    scVal.style.cssText = 'font-size:12px;min-width:38px;text-align:right;opacity:.75';
+    scVal.textContent = curSc + '%';
+    const scRange = D.createElement('input');
+    scRange.type = 'range'; scRange.min = '60'; scRange.max = '140'; scRange.step = '5'; scRange.value = String(curSc);
+    scRange.style.width = '90px';
+    scRange.oninput = () => {
+      const nv = Number(scRange.value);
+      scVal.textContent = nv + '%';
+      if (nv === 100) delete ep.pianoIconScales[mapKey];
+      else ep.pianoIconScales[mapKey] = nv;
+      saveEnhPrefs();
+      syncPianoDock();
+      refreshPreview();
+    };
+    scWrap.append(scRange, scVal);
+    scRow.appendChild(scWrap);
+    sec.appendChild(scRow);
+
+    ui.appendChild(sec);
+    const foot = D.createElement('div');
+    foot.className = 'fd-actions';
+    foot.style.marginTop = '10px';
+    action(foot, '← 返回校准与编辑', () => openManager(), true);
+    ui.appendChild(foot);
+  }
+
+  function appendPianoMirrorManagerSection(ui) {
+    const ep = loadEnhPrefs();
+    if (!ep.dockIncludePiano) return;
+    const entries = collectPianoMirrorEntries(ep);
+    if (!entries.length) return;
+
+    const sec = D.createElement('div');
+    sec.className = 'fd-section';
+    const head = D.createElement('div');
+    head.className = 'fd-section-head';
+    head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:8px';
+    head.innerHTML = '<strong style="font-size:13px">来自猫猫头（输入栏 / QR）</strong><span style="font-size:11.5px;opacity:.68">' + entries.length + '</span>';
+    sec.appendChild(head);
+
+    const listEl = D.createElement('div');
+    listEl.className = 'fd-collection-list';
+    entries.forEach(entry => {
+      const row = D.createElement('div');
+      row.className = 'fd-row';
+      row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--fd-ui-card,rgba(127,127,127,.07));margin-bottom:6px';
+
+      const ico = D.createElement('div');
+      ico.style.cssText = 'width:34px;height:34px;border-radius:50%;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.2));background:var(--fd-ui-control,rgba(127,127,127,.12));display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none';
+      const vis = entry.buildIcon();
+      vis.style.cssText = 'display:flex;align-items:center;justify-content:center;width:100%;height:100%';
+      ico.appendChild(vis);
+
+      const meta = D.createElement('div');
+      meta.style.cssText = 'flex:1;min-width:0';
+      const nm = D.createElement('div');
+      nm.style.cssText = 'font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+      nm.textContent = entry.name;
+      const src = D.createElement('div');
+      src.style.cssText = 'font-size:11px;opacity:.68;margin-top:2px';
+      src.textContent = '● ' + entry.sourceLabel;
+      meta.append(nm, src);
+
+      const acts = D.createElement('div');
+      acts.className = 'fd-row-actions';
+      acts.style.cssText = 'display:flex;align-items:center;gap:6px;flex:none';
+
+      const renameBtn = D.createElement('button');
+      renameBtn.type = 'button'; renameBtn.className = 'fd-icon-action'; renameBtn.title = '改名';
+      renameBtn.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+      renameBtn.onclick = () => {
+        const nextName = W.prompt('修改显示名称（留空恢复默认）', entry.name);
+        if (nextName === null) return;
+        const nv = nextName.trim();
+        if (entry.group === 'item' && entry.rec) {
+          entry.rec.customName = nv;
+        } else if (entry.group === 'qr') {
+          if (!ep.pianoQrNames || typeof ep.pianoQrNames !== 'object') ep.pianoQrNames = {};
+          if (nv && nv !== entry.qr?.rawLabel) ep.pianoQrNames[entry.key] = nv;
+          else delete ep.pianoQrNames[entry.key];
+        }
+        saveEnhPrefs();
+        syncPianoDock();
+        openManager();
+      };
+
+      const editBtn = D.createElement('button');
+      editBtn.type = 'button'; editBtn.className = 'fd-icon-action'; editBtn.title = '图标外观';
+      editBtn.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>';
+      editBtn.onclick = () => openPianoMirrorAppearanceEditor(entry);
+
+      const delBtn = D.createElement('button');
+      delBtn.type = 'button'; delBtn.className = 'fd-icon-action'; delBtn.title = '移出收纳';
+      delBtn.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/></svg>';
+      delBtn.onclick = () => {
+        if (entry.group === 'item') {
+          ep.pianoItems.splice(entry.recIdx, 1);
+        } else if (entry.group === 'qr') {
+          if (!Array.isArray(ep.pianoQrExcluded)) ep.pianoQrExcluded = [];
+          if (!ep.pianoQrExcluded.includes(entry.key)) ep.pianoQrExcluded.push(entry.key);
+        }
+        saveEnhPrefs();
+        syncPianoDock();
+        openManager();
+      };
+
+      acts.append(renameBtn, editBtn, delBtn);
+      row.append(ico, meta, acts);
+      listEl.appendChild(row);
+    });
+    sec.appendChild(listEl);
+    ui.appendChild(sec);
   }
 
   function syncPianoMirrorsInDock() {
