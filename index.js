@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.10.12';
-const __FUYU_EXT_BUILD = 202612180546;
+const __FUYU_EXT_BUILD = 202612180553;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -9965,7 +9965,8 @@ html[data-fd-zen="1"] #chat{flex:1 1 auto!important;height:100%!important;max-he
 #fd-zen-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:2.5px!important;z-index:2147483646!important;pointer-events:none!important;background:rgba(127,127,127,.1)!important;overflow:hidden!important}
 #fd-zen-progress .fd-zen-prog-bar{height:100%!important;width:100%!important;transform:scaleX(0);transform-origin:left center!important;will-change:transform!important;border-radius:0 999px 999px 0!important;background:linear-gradient(90deg,rgba(167,139,250,.72),rgba(244,114,182,.78),rgba(56,189,248,.84))!important;box-shadow:0 0 8px rgba(167,139,250,.48)!important}
 html[data-fd-zen-auto="1"] #chat{scroll-behavior:auto!important}
-#fd-zen-filter{position:fixed!important;inset:0!important;z-index:2147483645!important;pointer-events:none!important;opacity:0;transition:opacity .28s ease,background .28s ease}
+#fd-zen-filter{position:fixed!important;inset:0!important;top:0!important;left:0!important;width:100vw!important;height:100dvh!important;margin:0!important;padding:0!important;border:0!important;display:block!important;z-index:2147483645!important;pointer-events:none!important;background:transparent!important;opacity:0;transition:opacity .28s ease,background .28s ease}
+#fd-zen-filter::backdrop{display:none!important;background:transparent!important}
 #fd-zen-filter[data-filter="warm"]{opacity:1!important;background:rgba(235,186,102,.24)!important;box-shadow:inset 0 0 110px rgba(214,152,64,.22)!important}
 html[data-fd-dark="1"] #fd-zen-filter[data-filter="warm"]{background:rgba(255,182,86,.16)!important;box-shadow:inset 0 0 110px rgba(255,158,64,.16)!important}
 #fd-zen-filter[data-filter="night"]{opacity:1!important;background:rgba(8,12,24,.42)!important}
@@ -15440,17 +15441,35 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     }
     if (zenFilterEl) {
       const f = ep.zenFilter || 'none';
-      if (f === 'none') zenFilterEl.removeAttribute('data-filter');
-      else zenFilterEl.setAttribute('data-filter', f);
+      const dark = D.documentElement.getAttribute('data-fd-dark') === '1';
+      if (f === 'none') {
+        zenFilterEl.removeAttribute('data-filter');
+        zenFilterEl.style.setProperty('opacity', '0', 'important');
+        zenFilterEl.style.setProperty('background', 'transparent', 'important');
+        zenFilterEl.style.removeProperty('box-shadow');
+      } else {
+        zenFilterEl.setAttribute('data-filter', f);
+        zenFilterEl.style.setProperty('opacity', '1', 'important');
+        if (f === 'warm') {
+          zenFilterEl.style.setProperty('background', dark ? 'rgba(255,182,86,.16)' : 'rgba(235,186,102,.24)', 'important');
+          zenFilterEl.style.setProperty('box-shadow', dark ? 'inset 0 0 110px rgba(255,158,64,.18)' : 'inset 0 0 110px rgba(214,152,64,.24)', 'important');
+        } else if (f === 'night') {
+          zenFilterEl.style.setProperty('background', 'rgba(8,12,24,.42)', 'important');
+          zenFilterEl.style.removeProperty('box-shadow');
+        } else if (f === 'vignette') {
+          zenFilterEl.style.setProperty('background', 'radial-gradient(ellipse at center,transparent 36%,rgba(6,10,18,.58) 100%)', 'important');
+          zenFilterEl.style.setProperty('box-shadow', 'inset 0 0 88px rgba(0,0,0,.38)', 'important');
+        }
+      }
     }
   }
 
   function stopZenAutoScroll() {
-    if (zenAutoRaf) { W.cancelAnimationFrame(zenAutoRaf); zenAutoRaf = 0; }
+    if (zenAutoRaf) { W.clearInterval(zenAutoRaf); W.cancelAnimationFrame(zenAutoRaf); zenAutoRaf = 0; }
     zenAutoSpeed = 0;
     D.documentElement.removeAttribute('data-fd-zen-auto');
     const btn = zenDockWrap?.querySelector('[data-zen-act="auto"]');
-    if (btn) { btn.classList.remove('is-on'); btn.textContent = '▶ 慢滚'; }
+    if (btn) { btn.classList.remove('is-on'); btn.textContent = '▶ 翻页'; }
   }
 
   function toggleZenMode(forceOn) {
@@ -15471,8 +15490,11 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
         zenFilterEl.id = 'fd-zen-filter';
         zenFilterEl.setAttribute('data-floating-dock-ignore', '1');
         zenFilterEl.setAttribute('aria-hidden', 'true');
+        if (typeof zenFilterEl.showPopover === 'function') zenFilterEl.setAttribute('popover', 'manual');
+        zenFilterEl.innerHTML = '<span style="display:none">.</span>';
         (D.body || D.documentElement).appendChild(zenFilterEl);
       }
+      if (typeof zenFilterEl.showPopover === 'function') { try { zenFilterEl.showPopover(); } catch {} }
 
       if (!zenProgEl || !zenProgEl.isConnected) {
         zenProgEl = D.createElement('div');
@@ -15579,48 +15601,32 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
           syncFilterBtn();
         };
 
-        const speedLevels = [0, 26, 48, 82];
-        const speedLabels = ['▶ 慢滚', '⏸ 慢', '⏸ 中', '⏸ 快'];
+        const pageIntervals = [0, 6000, 10000, 15000];
+        const pageLabels = ['▶ 翻页', '⏸ 6秒', '⏸ 10秒', '⏸ 15秒'];
         const autoBtn = D.createElement('button');
         autoBtn.type = 'button';
         autoBtn.className = 'fd-zen-pill';
         autoBtn.dataset.zenAct = 'auto';
-        autoBtn.textContent = speedLabels[0];
+        autoBtn.textContent = pageLabels[0];
         autoBtn.onclick = e => {
           e.stopPropagation();
-          const curIdx = speedLevels.indexOf(zenAutoSpeed);
-          const nextIdx = (curIdx + 1) % speedLevels.length;
-          if (zenAutoRaf) { W.cancelAnimationFrame(zenAutoRaf); zenAutoRaf = 0; }
-          zenAutoSpeed = speedLevels[nextIdx];
-          autoBtn.textContent = speedLabels[nextIdx];
+          const curIdx = pageIntervals.indexOf(zenAutoSpeed);
+          const nextIdx = (curIdx + 1) % pageIntervals.length;
+          if (zenAutoRaf) { W.clearInterval(zenAutoRaf); W.cancelAnimationFrame(zenAutoRaf); zenAutoRaf = 0; }
+          zenAutoSpeed = pageIntervals[nextIdx];
+          autoBtn.textContent = pageLabels[nextIdx];
           autoBtn.classList.toggle('is-on', zenAutoSpeed > 0);
           if (zenAutoSpeed > 0) {
-            D.documentElement.setAttribute('data-fd-zen-auto', '1');
-            const c0 = D.getElementById('chat');
-            let lastTs = 0, exactY = c0 ? c0.scrollTop : 0;
-            const step = ts => {
+            const turnPage = () => {
               if (!zenAutoSpeed || D.documentElement.getAttribute('data-fd-zen') !== '1') { stopZenAutoScroll(); return; }
               const c = D.getElementById('chat');
               if (!c) { stopZenAutoScroll(); return; }
-              if (lastTs) {
-                const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
-                exactY += zenAutoSpeed * dt;
-                const maxY = Math.max(0, c.scrollHeight - c.clientHeight);
-                if (exactY >= maxY - 1) {
-                  c.scrollTop = maxY;
-                  stopZenAutoScroll();
-                  return;
-                }
-                c.scrollTop = exactY;
-              } else {
-                exactY = c.scrollTop;
-              }
-              lastTs = ts;
-              zenAutoRaf = W.requestAnimationFrame(step);
+              const maxY = Math.max(0, c.scrollHeight - c.clientHeight);
+              if (c.scrollTop >= maxY - 4) { stopZenAutoScroll(); return; }
+              const stepPx = Math.max(180, Math.round(c.clientHeight * 0.62));
+              c.scrollTo({ top: Math.min(maxY, c.scrollTop + stepPx), behavior: 'smooth' });
             };
-            zenAutoRaf = W.requestAnimationFrame(step);
-          } else {
-            D.documentElement.removeAttribute('data-fd-zen-auto');
+            zenAutoRaf = W.setInterval(turnPage, zenAutoSpeed);
           }
         };
 
@@ -15657,7 +15663,11 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
         zenExitBtn = null;
       }
       if (zenProgEl) { zenProgEl.remove(); zenProgEl = null; }
-      if (zenFilterEl) { zenFilterEl.remove(); zenFilterEl = null; }
+      if (zenFilterEl) {
+        if (zenFilterEl.matches?.(':popover-open')) { try { zenFilterEl.hidePopover(); } catch {} }
+        zenFilterEl.remove();
+        zenFilterEl = null;
+      }
       if (zenKeyHandler) { D.removeEventListener('keydown', zenKeyHandler, true); zenKeyHandler = null; }
     }
   }
