@@ -1,7 +1,7 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
-const __FUYU_EXT_VERSION = '50.10.8';
+const __FUYU_EXT_VERSION = '50.10.9';
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://hk.gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -173,7 +173,7 @@ function floatingDockV50() {
 #floating-dock-native .fd-fold-style{font-size:11px}
 
 
-#floating-dock-native.is-folded .fd-panel{display:none}
+#floating-dock-native.is-folded .fd-panel{display:none!important}
 #floating-dock-native.is-folded .fd-peek{display:grid}
 #floating-dock-native[data-edge="left"] .fd-peek{border-radius:0 9px 9px 0;border-left:0}
 #floating-dock-native[data-edge="right"] .fd-peek{border-radius:9px 0 0 9px;border-right:0}
@@ -8453,7 +8453,7 @@ function floatingDockV50() {
     #floating-dock-native[data-presentation=phone]:not([data-layout=vertical]) .fd-items{
       width:auto!important;min-width:0!important;max-width:min(58vw,var(--fd-length))!important;flex:0 1 auto!important;
     }
-    #floating-dock-native[data-presentation=phone]:not([data-layout=vertical])[data-tools-expanded=true][data-size-wrap=true] .fd-panel{
+    #floating-dock-native[data-presentation=phone]:not([data-layout=vertical]):not(.is-folded)[data-tools-expanded=true][data-size-wrap=true] .fd-panel{
       display:grid!important;
       grid-template-columns:auto minmax(0,1fr) repeat(4,auto);
       align-items:center;justify-items:center;
