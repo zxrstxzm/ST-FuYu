@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.10.12';
-const __FUYU_EXT_BUILD = 202612180553;
+const __FUYU_EXT_BUILD = 202612180616;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -14657,7 +14657,8 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
 
   function tryIngestScriptToast(el) {
     if (!el || el.nodeType !== 1 || !el.isConnected || islandSeenToasts.has(el)) return;
-    if (el.closest?.('#floating-dock-native,#fd-island-host,#fd-piano-host,#fd-top-toast-host,#fd-sel-badge-layer,#fd-whatsnew-modal,#fd-wn-tour,#fd-zen-exit,#fd-zen-dock,#fd-zen-progress,#fd-zen-filter,#toast-container,#chat,#top-bar,#top-settings-holder,#send_form,#form_sheld,aside[data-fd-editor],[data-floating-dock-ignore]')) return;
+    if (el.closest?.('#floating-dock-native,#fd-island-host,#fd-piano-host,#fd-top-toast-host,#fd-sel-badge-layer,#fd-whatsnew-modal,#fd-wn-tour,#fd-zen-exit,#fd-zen-dock,#fd-zen-progress,#fd-zen-filter,#lq-ly,#llj-side-pill,#toast-container,#chat,#top-bar,#top-settings-holder,#send_form,#form_sheld,aside[data-fd-editor],[data-floating-dock-ignore]')) return;
+    if (/(?:^|[-_\s])(?:lrc|lyric|lyrics|subtitle)(?:$|[-_\s])/i.test((el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : ''))) return;
     if (/^(?:SCRIPT|STYLE|LINK|META|DIALOG|IFRAME|INPUT|TEXTAREA|SELECT|BUTTON|SVG|IMG|VIDEO|AUDIO)$/.test(el.tagName)) return;
     if (el.querySelector?.('input,textarea,select,iframe,canvas,video,table')) return;
     if ((el.querySelectorAll?.('button')?.length || 0) > 1) return;
@@ -14817,7 +14818,8 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
 
   function isIslandScanCandidate(el) {
     if (!el || el.nodeType !== 1 || !el.isConnected) return false;
-    if (el.closest?.('#floating-dock-native,#fd-island-host,#fd-piano-host,#fd-top-toast-host,#fd-sel-badge-layer,#fd-whatsnew-modal,#fd-wn-tour,#fd-zen-exit,#fd-zen-dock,#fd-zen-progress,#fd-zen-filter,#toast-container,#chat,#top-bar,#top-settings-holder,#send_form,#form_sheld,aside[data-fd-editor],[data-floating-dock-ignore]')) return false;
+    if (el.closest?.('#floating-dock-native,#fd-island-host,#fd-piano-host,#fd-top-toast-host,#fd-sel-badge-layer,#fd-whatsnew-modal,#fd-wn-tour,#fd-zen-exit,#fd-zen-dock,#fd-zen-progress,#fd-zen-filter,#lq-ly,#llj-side-pill,#toast-container,#chat,#top-bar,#top-settings-holder,#send_form,#form_sheld,aside[data-fd-editor],[data-floating-dock-ignore]')) return false;
+    if (/(?:^|[-_\s])(?:lrc|lyric|lyrics|subtitle)(?:$|[-_\s])/i.test((el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : ''))) return false;
     if (el.querySelector?.('input,textarea,select')) return false;
     const cs = stylesOf(el);
     if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) <= 0.05) return false;
@@ -14896,7 +14898,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     for (const el of domNodes) {
       if (!el || el.nodeType !== 1) continue;
       if (/^(?:INPUT|TEXTAREA|SELECT|BUTTON|A|LABEL|OPTION|SCRIPT|STYLE|SVG|PATH|LINK|META)$/.test(el.tagName)) continue;
-      if (el.closest?.('#floating-dock-native,#fd-island-host,#fd-piano-host,#fd-top-toast-host,#fd-sel-badge-layer,#fd-whatsnew-modal,#fd-wn-tour,#fd-zen-exit,#fd-zen-dock,#fd-zen-progress,#fd-zen-filter,#toast-container,#chat,#top-bar,#top-settings-holder,#extensions_settings,#extensions_settings2,#send_form,#form_sheld,aside[data-fd-editor],[data-floating-dock-ignore]')) continue;
+      if (el.closest?.('#floating-dock-native,#fd-island-host,#fd-piano-host,#fd-top-toast-host,#fd-sel-badge-layer,#fd-whatsnew-modal,#fd-wn-tour,#fd-zen-exit,#fd-zen-dock,#fd-zen-progress,#fd-zen-filter,#lq-ly,#llj-side-pill,#toast-container,#chat,#top-bar,#top-settings-holder,#extensions_settings,#extensions_settings2,#send_form,#form_sheld,aside[data-fd-editor],[data-floating-dock-ignore]')) continue;
       if (el.querySelector?.('input,textarea,select')) continue;
       const idStr = el.id || '';
       const clsStr = typeof el.className === 'string' ? el.className : '';
