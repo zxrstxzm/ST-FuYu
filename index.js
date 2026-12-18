@@ -1,7 +1,7 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
-const __FUYU_EXT_VERSION = '50.10.2';
+const __FUYU_EXT_VERSION = '50.10.3';
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://hk.gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -12,6 +12,7 @@ const __FUYU_MANIFEST_FALLBACK_URLS = [
   'https://fastly.jsdelivr.net/gh/zxrstxzm/ST-FuYu@main/manifest.json'
 ];
 const __FUYU_UPDATE_CACHE_KEY = 'fuyu-ext-update-check-v1';
+const __FUYU_NOTIFIED_VER_KEY = 'fuyu-ext-notified-ver-v1';
 
 function floatingDockV50() {
   const SELF = window;
@@ -19467,6 +19468,21 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     openWhatsNew() {
       try { openWhatsNewModal(true); } catch (e) { console.error('[ST-FuYu] openWhatsNew failed:', e); }
     },
+    notifyUpdate(remoteVer, onUpdate) {
+      try {
+        const msg = '浮屿发现新版本 v' + remoteVer;
+        const ep = loadEnhPrefs();
+        if (ep.islandToastEnabled && typeof pushIslandToast === 'function') {
+          pushIslandToast('info', msg, { actionLabel: '立即更新', actionFn: onUpdate });
+          return;
+        }
+        if (typeof showCaptureToast === 'function') {
+          showCaptureToast({ text: msg, duration: 9000, actionLabel: '立即更新', onAction: onUpdate });
+          return;
+        }
+        W.toastr?.info?.(msg + '（可在扩展面板一键更新）', '浮屿 · FuYu');
+      } catch (e) { console.warn('[ST-FuYu] notifyUpdate failed:', e); }
+    },
     rescan() {
       try {
         if (!loadEnhPrefs().dockModuleDisabled) {
@@ -19556,6 +19572,14 @@ async function checkFuYuRemoteUpdate(manual = false) {
           message: hasUpdate ? `发现新版本 v${cached.remoteVersion}` : '当前已是最新版本'
         };
         window.__fuyuSyncExtPanel?.();
+        if (hasUpdate) {
+          try {
+            if (localStorage.getItem(__FUYU_NOTIFIED_VER_KEY) !== cached.remoteVersion) {
+              localStorage.setItem(__FUYU_NOTIFIED_VER_KEY, cached.remoteVersion);
+              window.__floatingDockNative?.__pluginApi?.notifyUpdate?.(cached.remoteVersion, performFuYuAutoUpdate);
+            }
+          } catch {}
+        }
         return __fuyuUpdateState;
       }
     } catch {}
@@ -19596,6 +19620,10 @@ async function checkFuYuRemoteUpdate(manual = false) {
     };
     try {
       localStorage.setItem(__FUYU_UPDATE_CACHE_KEY, JSON.stringify({ ts: Date.now(), remoteVersion: remoteVer }));
+      if (hasUpdate && !manual && localStorage.getItem(__FUYU_NOTIFIED_VER_KEY) !== remoteVer) {
+        localStorage.setItem(__FUYU_NOTIFIED_VER_KEY, remoteVer);
+        window.__floatingDockNative?.__pluginApi?.notifyUpdate?.(remoteVer, performFuYuAutoUpdate);
+      }
     } catch {}
   } catch (err) {
     __fuyuUpdateState.checking = false;
