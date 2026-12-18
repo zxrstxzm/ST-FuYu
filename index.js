@@ -1,7 +1,7 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
-const __FUYU_EXT_VERSION = '50.10.9';
+const __FUYU_EXT_VERSION = '50.10.10';
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://hk.gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -14405,7 +14405,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
       actionLabel: opts?.actionLabel || ''
     };
     const isAlert = kind === 'err' || kind === 'warn';
-    const isBootNoise = !isAlert && ((Date.now() - islandBootAt < 8000) || /已加载|已启动|已初始化|加载完成|初始化完成|loaded|initialized/i.test(clean));
+    const isBootNoise = !isAlert && !opts?.keepHistory && ((Date.now() - islandBootAt < 8000) || /已加载|已启动|已初始化|加载完成|初始化完成|loaded|initialized/i.test(clean));
     let mergedSilent = false;
     if (!isBootNoise) {
       const baseText = islandActiveToast.text;
@@ -19886,12 +19886,17 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     openWhatsNew() {
       try { openWhatsNewModal(true); } catch (e) { console.error('[ST-FuYu] openWhatsNew failed:', e); }
     },
+    isIslandBusy() {
+      try {
+        return !!(typeof islandActiveToast !== 'undefined' && islandActiveToast);
+      } catch { return false; }
+    },
     notifyUpdate(remoteVer, onUpdate) {
       try {
         const msg = '🐾 您的浮屿收纳更新至 v' + remoteVer + ' 啦，请前往更新喵~';
         const ep = loadEnhPrefs();
         if (ep.islandToastEnabled && typeof pushIslandToast === 'function') {
-          pushIslandToast('info', msg, { actionLabel: '去更新喵', actionFn: onUpdate });
+          pushIslandToast('info', msg, { actionLabel: '去更新喵', actionFn: onUpdate, keepHistory: true });
           return;
         }
         if (typeof showCaptureToast === 'function') {
@@ -19945,7 +19950,35 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
 
 let __fuyuSettingsTimer = null;
 let __fuyuAutoCheckTimer = null;
+let __fuyuPendingNotifyTimer = null;
+let __fuyuBootAt = Date.now();
+let __fuyuNotifiedVerSession = '';
 let __fuyuUpdateState = { checking: false, updating: false, hasUpdate: false, remoteVersion: '', message: '' };
+
+function deliverUpdateToastWhenQuiet(remoteVer) {
+  if (!remoteVer || __fuyuNotifiedVerSession === remoteVer) return;
+  if (__fuyuPendingNotifyTimer) {
+    window.clearTimeout(__fuyuPendingNotifyTimer);
+    __fuyuPendingNotifyTimer = null;
+  }
+  const startedAt = Date.now();
+  const tryDeliver = () => {
+    __fuyuPendingNotifyTimer = null;
+    if (__fuyuNotifiedVerSession === remoteVer) return;
+    const api = window.__floatingDockNative?.__pluginApi;
+    if (!api) return;
+    const sinceBoot = Date.now() - __fuyuBootAt;
+    const waited = Date.now() - startedAt;
+    const busy = !!api.isIslandBusy?.();
+    if ((sinceBoot < 6500 || busy) && waited < 16000) {
+      __fuyuPendingNotifyTimer = window.setTimeout(tryDeliver, busy ? 1100 : Math.max(700, 6500 - sinceBoot));
+      return;
+    }
+    __fuyuNotifiedVerSession = remoteVer;
+    api.notifyUpdate?.(remoteVer, performFuYuAutoUpdate);
+  };
+  tryDeliver();
+}
 
 function compareSemver(a, b) {
   const pa = String(a || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
@@ -20014,9 +20047,8 @@ async function checkFuYuRemoteUpdate(manual = false) {
     };
     try {
       localStorage.setItem(__FUYU_UPDATE_CACHE_KEY, JSON.stringify({ ts: Date.now(), remoteVersion: remoteVer }));
-      if (hasUpdate && !manual && localStorage.getItem(__FUYU_NOTIFIED_VER_KEY) !== remoteVer) {
-        localStorage.setItem(__FUYU_NOTIFIED_VER_KEY, remoteVer);
-        window.__floatingDockNative?.__pluginApi?.notifyUpdate?.(remoteVer, performFuYuAutoUpdate);
+      if (hasUpdate && !manual && __fuyuNotifiedVerSession !== remoteVer) {
+        deliverUpdateToastWhenQuiet(remoteVer);
       }
     } catch {}
   } catch (err) {
@@ -20777,6 +20809,8 @@ function scheduleAutoUpdateCheck() {
 
 function bootFuYu() {
   try {
+    __fuyuBootAt = Date.now();
+    __fuyuNotifiedVerSession = '';
     if (window.__floatingDockNative && window.__floatingDockNative.__fromPlugin) {
       scheduleExtensionSettingsMount();
       return;
@@ -20809,6 +20843,10 @@ export function disable() {
     if (__fuyuAutoCheckInterval) {
       window.clearInterval(__fuyuAutoCheckInterval);
       __fuyuAutoCheckInterval = null;
+    }
+    if (__fuyuPendingNotifyTimer) {
+      window.clearTimeout(__fuyuPendingNotifyTimer);
+      __fuyuPendingNotifyTimer = null;
     }
     delete window.__fuyuSyncExtPanel;
     document.getElementById('fuyu-extension-settings')?.remove();
