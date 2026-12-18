@@ -16,10 +16,10 @@
      ```
    - **国内镜像源**（直连免梯子，二选一）：
      ```text
-     https://gh-proxy.com/https://github.com/zxrstxzm/ST-FuYu.git
+     https://gh-proxy.org/https://github.com/zxrstxzm/ST-FuYu.git
      ```
      ```text
-     https://hk.gh-proxy.com/https://github.com/zxrstxzm/ST-FuYu.git
+     https://hk.gh-proxy.org/https://github.com/zxrstxzm/ST-FuYu.git
      ```
 4. 安装完成后刷新页面即可生效。以后有新版本开机自动提醒，点「去更新喵」或在扩展面板「关于」页一键升级！
 

@@ -2,10 +2,12 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.10.12';
-const __FUYU_EXT_BUILD = 202612180535;
+const __FUYU_EXT_BUILD = 202612180541;
 const __FUYU_MANIFEST_LIVE_URLS = [
-  'https://gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
-  'https://hk.gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
+  'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
+  'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
+  'https://edgeone.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
+  'https://gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json'
 ];
 const __FUYU_MANIFEST_FALLBACK_URLS = [
@@ -20315,7 +20317,7 @@ async function checkFuYuRemoteUpdate(manual = false) {
   try {
     const fetchManifestFrom = async (baseUrl) => {
       const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-      const timer = ctrl ? window.setTimeout(() => ctrl.abort(), 5000) : 0;
+      const timer = ctrl ? window.setTimeout(() => ctrl.abort(), 7000) : 0;
       try {
         const res = await fetch(`${baseUrl}?t=${Date.now()}`, { cache: 'no-store', signal: ctrl?.signal });
         if (!res.ok) throw new Error('HTTP ' + res.status);
