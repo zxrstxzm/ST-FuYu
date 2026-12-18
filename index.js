@@ -1,7 +1,7 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
-const __FUYU_EXT_VERSION = '50.10.10';
+const __FUYU_EXT_VERSION = '50.10.11';
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://hk.gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -7243,6 +7243,19 @@ function floatingDockV50() {
       if (!await saveOrganization()) organization.showNames = previous;
       namesCheck.checked = organization.showNames === true; namesCheck.disabled = false; syncOrganization(); restoreSavedPosition();
     };
+    const titleRow = D.createElement('label'); titleRow.className = 'fd-grid-label-toggle'; titleRow.style.gap = '8px';
+    const titleLab = D.createElement('span'); titleLab.textContent = '收纳栏标题'; titleLab.style.flex = 'none';
+    const titleInp = D.createElement('input'); titleInp.type = 'text'; titleInp.maxLength = 16; titleInp.placeholder = '默认：我的收纳';
+    titleInp.value = String(loadEnhPrefs().dockTitle || '');
+    titleInp.style.cssText = 'flex:1;min-width:0;padding:4px 8px;border-radius:8px;border:1px solid var(--fd-border);background:color-mix(in srgb,var(--fd-bg) 70%,transparent);color:var(--fd-text);font:inherit;font-size:12px;';
+    titleInp.setAttribute('aria-label', '自定义收纳栏与书签标题');
+    titleInp.oninput = () => {
+      const ep = loadEnhPrefs();
+      ep.dockTitle = titleInp.value.trim().slice(0, 16);
+      saveEnhPrefs(ep);
+      if (typeof syncDockTitle === 'function') syncDockTitle();
+    };
+    titleRow.append(titleLab, titleInp); ui.appendChild(titleRow);
     const ordered = displayRecords();
     const section = editorSection(ui,'收纳顺序',String(ordered.length));
     const select = D.createElement('select'); select.setAttribute('aria-label','整理分类筛选');
@@ -8079,6 +8092,14 @@ function floatingDockV50() {
   presentationButton.type = 'button'; presentationButton.className = 'fd-control fd-presentation';
   toolsGroup.append(presentationButton);
   const pcTitle = D.createElement('span'); pcTitle.className = 'fd-pc-title'; pcTitle.textContent = '我的收纳';
+  function syncDockTitle() {
+    try {
+      const custom = String(loadEnhPrefs().dockTitle || '').trim();
+      pcTitle.textContent = custom || '我的收纳';
+      if (typeof syncBookmarkTheme === 'function') syncBookmarkTheme();
+    } catch {}
+  }
+  W.setTimeout(syncDockTitle, 0);
   panel.prepend(pcTitle);
   const presentationStyle = D.createElement('style');
   presentationStyle.textContent = `
@@ -17923,7 +17944,8 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
       bgEl.style.backgroundPosition = p.bgAlign === 'top' ? 'center top' : p.bgAlign === 'bottom' ? 'center bottom' : 'center center';
     }
     if (sealEl) sealEl.textContent = (p.seal || '藏').slice(0, 1);
-    if (titleEl) titleEl.textContent = p.title || (p.preset === 'note' ? 'MEMO · 收纳便签' : '浮屿书签');
+    const customDockTitle = String(loadEnhPrefs().dockTitle || '').trim();
+    if (titleEl) titleEl.textContent = p.title || customDockTitle || (p.preset === 'note' ? 'MEMO · 收纳便签' : '浮屿书签');
     W.requestAnimationFrame(fitBmLabels);
     } catch (e) { try { console.warn('[FD bookmark theme]', e); } catch {} }
   }
@@ -19886,14 +19908,41 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     openWhatsNew() {
       try { openWhatsNewModal(true); } catch (e) { console.error('[ST-FuYu] openWhatsNew failed:', e); }
     },
+    getStats() {
+      try {
+        const ep = loadEnhPrefs();
+        const dockCount = Array.isArray(state.items) ? state.items.length : 0;
+        const pianoCount = Array.isArray(ep.pianoItems) ? ep.pianoItems.length : 0;
+        const mediaCount = typeof scanImportedMedia === 'function' ? scanImportedMedia().length : 0;
+        return { dockCount, pianoCount, mediaCount };
+      } catch {
+        return { dockCount: 0, pianoCount: 0, mediaCount: 0 };
+      }
+    },
+    openMediaCleanup() {
+      try {
+        openOrganizer();
+        W.setTimeout(() => {
+          const det = learning.ui?.querySelector('.fd-media-details');
+          if (det) {
+            det.open = true;
+            det.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }, 90);
+      } catch (e) { console.error('[ST-FuYu] openMediaCleanup failed:', e); }
+    },
     isIslandBusy() {
       try {
         return !!(typeof islandActiveToast !== 'undefined' && islandActiveToast);
       } catch { return false; }
     },
-    notifyUpdate(remoteVer, onUpdate) {
+    notifyUpdate(remoteVer, onUpdate, changelog = '') {
       try {
-        const msg = '🐾 您的浮屿收纳更新至 v' + remoteVer + ' 啦，请前往更新喵~';
+        const rawNote = String(changelog || '').replace(/s+/g, ' ').trim();
+        const note = rawNote.length > 30 ? rawNote.slice(0, 29) + '…' : rawNote;
+        const msg = note
+          ? '🐾 您的浮屿收纳更新至 v' + remoteVer + ' 啦，请前往更新喵~ · ' + note
+          : '🐾 您的浮屿收纳更新至 v' + remoteVer + ' 啦，请前往更新喵~';
         const ep = loadEnhPrefs();
         if (ep.islandToastEnabled && typeof pushIslandToast === 'function') {
           pushIslandToast('info', msg, { actionLabel: '去更新喵', actionFn: onUpdate, keepHistory: true });
@@ -19953,9 +20002,14 @@ let __fuyuAutoCheckTimer = null;
 let __fuyuPendingNotifyTimer = null;
 let __fuyuBootAt = Date.now();
 let __fuyuNotifiedVerSession = '';
-let __fuyuUpdateState = { checking: false, updating: false, hasUpdate: false, remoteVersion: '', message: '' };
+let __fuyuUpdateState = { checking: false, updating: false, hasUpdate: false, remoteVersion: '', changelog: '', message: '' };
 
-function deliverUpdateToastWhenQuiet(remoteVer) {
+function clipUpdateNote(raw) {
+  const s = String(raw || '').replace(/s+/g, ' ').trim();
+  return s.length > 30 ? s.slice(0, 29) + '…' : s;
+}
+
+function deliverUpdateToastWhenQuiet(remoteVer, changelog = '') {
   if (!remoteVer || __fuyuNotifiedVerSession === remoteVer) return;
   if (__fuyuPendingNotifyTimer) {
     window.clearTimeout(__fuyuPendingNotifyTimer);
@@ -19975,7 +20029,7 @@ function deliverUpdateToastWhenQuiet(remoteVer) {
       return;
     }
     __fuyuNotifiedVerSession = remoteVer;
-    api.notifyUpdate?.(remoteVer, performFuYuAutoUpdate);
+    api.notifyUpdate?.(remoteVer, performFuYuAutoUpdate, changelog);
   };
   tryDeliver();
 }
@@ -20026,29 +20080,33 @@ async function checkFuYuRemoteUpdate(manual = false) {
         const data = await res.json();
         const remoteVer = String(data?.version || '').trim();
         if (!remoteVer) throw new Error('无效的版本信息');
-        return remoteVer;
+        const changelog = clipUpdateNote(data?.changelog || '');
+        return { version: remoteVer, changelog };
       } finally {
         if (timer) window.clearTimeout(timer);
       }
     };
-    let remoteVer = '';
+    let remoteInfo = { version: '', changelog: '' };
     try {
-      remoteVer = await Promise.any(__FUYU_MANIFEST_LIVE_URLS.map(fetchManifestFrom));
+      remoteInfo = await Promise.any(__FUYU_MANIFEST_LIVE_URLS.map(fetchManifestFrom));
     } catch {
-      remoteVer = await Promise.any(__FUYU_MANIFEST_FALLBACK_URLS.map(fetchManifestFrom));
+      remoteInfo = await Promise.any(__FUYU_MANIFEST_FALLBACK_URLS.map(fetchManifestFrom));
     }
+    const remoteVer = remoteInfo.version;
+    const remoteChangelog = remoteInfo.changelog || '';
     const hasUpdate = compareSemver(remoteVer, __FUYU_EXT_VERSION) > 0;
     __fuyuUpdateState = {
       checking: false,
       updating: false,
       hasUpdate,
       remoteVersion: remoteVer,
+      changelog: remoteChangelog,
       message: hasUpdate ? `发现新版本 v${remoteVer}` : '当前已是最新版本'
     };
     try {
-      localStorage.setItem(__FUYU_UPDATE_CACHE_KEY, JSON.stringify({ ts: Date.now(), remoteVersion: remoteVer }));
+      localStorage.setItem(__FUYU_UPDATE_CACHE_KEY, JSON.stringify({ ts: Date.now(), remoteVersion: remoteVer, changelog: remoteChangelog }));
       if (hasUpdate && !manual && __fuyuNotifiedVerSession !== remoteVer) {
-        deliverUpdateToastWhenQuiet(remoteVer);
+        deliverUpdateToastWhenQuiet(remoteVer, remoteChangelog);
       }
     } catch {}
   } catch (err) {
@@ -20447,6 +20505,55 @@ function ensureExtensionSettingsStyle() {
       font-weight: 600;
     }
     #fuyu-extension-settings .fy-about-box a:hover { text-decoration: underline; }
+    #fuyu-extension-settings .fy-stats-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: var(--fy-card);
+      border: 1.5px solid var(--fy-border);
+      box-shadow: inset 0 1.5px 0 var(--fy-gloss);
+    }
+    #fuyu-extension-settings .fy-stats-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    #fuyu-extension-settings .fy-stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--fy-accent) 10%, transparent);
+      color: var(--fy-muted);
+      font-size: 11.5px;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    #fuyu-extension-settings .fy-stat-chip b {
+      color: var(--fy-accent);
+      font-weight: 700;
+    }
+    #fuyu-extension-settings .fy-update-note {
+      margin-top: 4px;
+      padding: 3px 8px;
+      border-radius: 9px;
+      background: color-mix(in srgb, var(--fy-accent) 11%, transparent);
+      color: var(--fy-accent);
+      font-size: 11px;
+      line-height: 1.45;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    #fuyu-extension-settings .fy-update-note[hidden] { display: none; }
   `;
   document.head.appendChild(st);
 }
@@ -20575,6 +20682,15 @@ function mountExtensionSettings() {
           </div>
 
           <div class="fy-pane" data-fy-pane="tools">
+            <div class="fy-stats-bar" id="fuyu-ext-stats-bar">
+              <div class="fy-stats-chips">
+                <span class="fy-stat-chip">悬浮球 <b id="fuyu-stat-dock">0</b></span>
+                <span class="fy-stat-chip">猫猫头 <b id="fuyu-stat-piano">0</b></span>
+                <span class="fy-stat-chip">本地图 <b id="fuyu-stat-media">0</b></span>
+              </div>
+              <button type="button" class="fy-mini-pill" id="fuyu-ext-open-media">清理 ›</button>
+            </div>
+
             <div class="fy-jelly-card" id="fuyu-ext-open-backup">
               <div class="fy-card-left">
                 <div class="fy-ico-bubble">
@@ -20611,6 +20727,7 @@ function mountExtensionSettings() {
                 <div class="fy-card-text">
                   <div class="fy-card-name">版本更新</div>
                   <div class="fy-card-desc" id="fuyu-ext-update-desc">当前版本 v${__FUYU_EXT_VERSION}</div>
+                  <div class="fy-update-note" id="fuyu-ext-update-note" hidden></div>
                 </div>
               </div>
               <button type="button" class="fy-mini-pill" id="fuyu-ext-update-btn">检查更新</button>
@@ -20651,8 +20768,12 @@ function mountExtensionSettings() {
   const dockOffNote = wrap.querySelector('#fuyu-ext-dock-off-note');
   const updateDot = wrap.querySelector('#fuyu-ext-update-dot');
   const updateDesc = wrap.querySelector('#fuyu-ext-update-desc');
+  const updateNote = wrap.querySelector('#fuyu-ext-update-note');
   const updateBtn = wrap.querySelector('#fuyu-ext-update-btn');
   const updateCard = wrap.querySelector('#fuyu-ext-update-card');
+  const statDock = wrap.querySelector('#fuyu-stat-dock');
+  const statPiano = wrap.querySelector('#fuyu-stat-piano');
+  const statMedia = wrap.querySelector('#fuyu-stat-media');
 
   const modCards = {
     dock: wrap.querySelector('[data-fy-mod="dock"]'),
@@ -20695,6 +20816,17 @@ function mountExtensionSettings() {
     if (updateCard) updateCard.classList.toggle('is-on', !!__fuyuUpdateState.hasUpdate);
     if (updateDesc) {
       updateDesc.textContent = __fuyuUpdateState.message || `当前版本 v${__FUYU_EXT_VERSION}`;
+    }
+    if (updateNote) {
+      const note = (__fuyuUpdateState.hasUpdate && __fuyuUpdateState.changelog) ? clipUpdateNote(__fuyuUpdateState.changelog) : '';
+      updateNote.textContent = note ? `✨ ${note}` : '';
+      updateNote.hidden = !note;
+    }
+    if (typeof api.getStats === 'function') {
+      const stats = api.getStats();
+      if (statDock) statDock.textContent = String(stats.dockCount || 0);
+      if (statPiano) statPiano.textContent = String(stats.pianoCount || 0);
+      if (statMedia) statMedia.textContent = String(stats.mediaCount || 0);
     }
     if (updateBtn) {
       if (__fuyuUpdateState.updating) {
@@ -20763,6 +20895,7 @@ function mountExtensionSettings() {
   wrap.querySelector('#fuyu-ext-open-sel')?.addEventListener('click', e => { e.stopPropagation(); getApi()?.openSelectionTidy(); });
   wrap.querySelector('#fuyu-ext-open-piano')?.addEventListener('click', e => { e.stopPropagation(); getApi()?.openSizeEditor('piano'); });
   wrap.querySelector('#fuyu-ext-open-island')?.addEventListener('click', e => { e.stopPropagation(); getApi()?.openSizeEditor('island'); });
+  wrap.querySelector('#fuyu-ext-open-media')?.addEventListener('click', () => getApi()?.openMediaCleanup());
   wrap.querySelector('#fuyu-ext-open-backup')?.addEventListener('click', () => getApi()?.openBackup());
   wrap.querySelector('#fuyu-ext-open-whatsnew')?.addEventListener('click', () => getApi()?.openWhatsNew());
 

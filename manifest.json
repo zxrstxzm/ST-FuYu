@@ -5,7 +5,8 @@
   "optional": [],
   "js": "index.js",
   "author": "克制",
-  "version": "50.10.10",
+  "version": "50.10.11",
+  "changelog": "新增自定义标题、收纳小统计与更新摘要显示",
   "homePage": "https://github.com/zxrstxzm/ST-FuYu",
   "auto_update": false,
   "hooks": {
