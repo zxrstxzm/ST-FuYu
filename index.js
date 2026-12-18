@@ -6682,19 +6682,26 @@ function floatingDockV50() {
     if(target && learning.ui?.contains(target))target.scrollIntoView({block:'nearest',inline:'nearest'});
     ui.querySelector('.fd-tour-progress').textContent = '小向导  ·  ' + (tour.index+1) + ' / ' + activeTourSteps.length;
     ui.querySelector('h3').textContent = step.title; ui.querySelector('p').textContent = step.text;
-    const check = ui.querySelector('input'); check.checked = tour.dismissed;
+    const check = ui.querySelector('input'); check.checked = true;
     check.onchange = () => {
       tour.dismissed = check.checked;
       if (!saveTourPreference()) { const note = ui.querySelector('p'); note.textContent = step.text + ' 当前浏览器未允许保存设置，下次可能还会显示教程。'; }
     };
+    const finishTour = () => {
+      if (check.checked && !tour.dismissed) {
+        tour.dismissed = true;
+        saveTourPreference();
+      }
+      endDockTour();
+    };
     const actions = ui.querySelector('.fd-tour-actions');
     const button = (text, fn, className) => { const b = D.createElement('button'); b.type='button'; b.textContent=text; b.className=className || ''; b.onclick=fn; actions.appendChild(b); return b; };
-    button('跳过', endDockTour, 'fd-tour-skip');
+    button('跳过', finishTour, 'fd-tour-skip');
     if (tour.index > 0) button('上一步', () => { tour.index--; renderDockTour(); });
-    const next = button(tour.index === activeTourSteps.length-1 ? '开始使用' : '下一步', () => { if (++tour.index >= activeTourSteps.length) endDockTour(); else renderDockTour(); }, 'fd-tour-next');
+    const next = button(tour.index === activeTourSteps.length-1 ? '开始使用' : '下一步', () => { if (++tour.index >= activeTourSteps.length) finishTour(); else renderDockTour(); }, 'fd-tour-next');
     for (const type of ['pointerdown','pointerup','mousedown','mouseup','click','touchstart','touchend']) ui.addEventListener(type,e=>e.stopPropagation());
     ui.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { e.preventDefault(); endDockTour(); }
+      if (e.key === 'Escape') { e.preventDefault(); finishTour(); }
       if (e.key === 'Tab') {
         const controls = [...ui.querySelectorAll('button,input')], first = controls[0], last = controls.at(-1);
         if (e.shiftKey && D.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -6727,6 +6734,18 @@ function floatingDockV50() {
     W.removeEventListener('resize',scheduleEditorLayout);W.visualViewport?.removeEventListener('resize',scheduleEditorLayout);W.visualViewport?.removeEventListener('scroll',scheduleEditorLayout);
   }
   tour.timer = W.setTimeout(() => {
+    let isReturningUser = false;
+    try {
+      isReturningUser = !!(
+        (state.savedItems && state.savedItems.length > 0) ||
+        W.localStorage.getItem(WHATSNEW_KEY || 'floating-dock-whatsnew-seen-v1') ||
+        W.localStorage.getItem(ENH_KEY || 'floating-dock-enh-v1')
+      );
+    } catch {}
+    if (isReturningUser && !tour.dismissed) {
+      tour.dismissed = true;
+      saveTourPreference();
+    }
     if (!state.destroyed && !tour.dismissed && !learning.ui && !learning.session && !state.capture && !state.release) startDockTour();
   }, 900);
 
@@ -14481,7 +14500,8 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     const baseDur = Math.max(1500, Number(ep.islandDuration) || 3400);
     const hasAbort = !!(opts?.abortBtn && opts.abortBtn.isConnected);
     const hasAction = typeof opts?.actionFn === 'function';
-    const dur = hasAbort ? Math.max(baseDur, 18000) : (hasAction ? Math.max(baseDur, 7000) : (((kind === 'err' || kind === 'warn') && ep.islandLongWarn !== false) ? Math.max(baseDur, 5600) : baseDur));
+    const customDur = Number(opts?.duration) > 0 ? Number(opts.duration) : 0;
+    const dur = customDur ? Math.max(baseDur, customDur) : (hasAbort ? Math.max(baseDur, 18000) : (hasAction ? Math.max(baseDur, 7000) : (((kind === 'err' || kind === 'warn') && ep.islandLongWarn !== false) ? Math.max(baseDur, 5600) : baseDur)));
     islandToastTimer = W.setTimeout(() => {
       if (!islandExpanded) { islandActiveToast = null; renderLiquidIsland(false); }
     }, dur);
@@ -19945,11 +19965,11 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
           : '🐾 您的浮屿收纳更新至 v' + remoteVer + ' 啦，请前往更新喵~';
         const ep = loadEnhPrefs();
         if (ep.islandToastEnabled && typeof pushIslandToast === 'function') {
-          pushIslandToast('info', msg, { actionLabel: '去更新喵', actionFn: onUpdate, keepHistory: true });
+          pushIslandToast('info', msg, { actionLabel: '去更新喵', actionFn: onUpdate, keepHistory: true, duration: 15000 });
           return;
         }
         if (typeof showCaptureToast === 'function') {
-          showCaptureToast({ text: msg, duration: 9000, actionLabel: '去更新喵', onAction: onUpdate });
+          showCaptureToast({ text: msg, duration: 15000, actionLabel: '去更新喵', onAction: onUpdate });
           return;
         }
         W.toastr?.info?.(msg, '浮屿 · FuYu');
