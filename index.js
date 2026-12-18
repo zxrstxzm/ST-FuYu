@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.10.12';
-const __FUYU_EXT_BUILD = 202612180541;
+const __FUYU_EXT_BUILD = 202612180546;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -9963,12 +9963,13 @@ html[data-fd-zen="1"] #fd-piano-host,html[data-fd-zen="1"] #floating-dock-native
 html[data-fd-zen="1"] #sheld,html[data-fd-zen="1"] body.rbt-shell #sheld{top:0!important;left:0!important;right:0!important;width:100%!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding-bottom:0!important}
 html[data-fd-zen="1"] #chat{flex:1 1 auto!important;height:100%!important;max-height:100dvh!important;margin:0!important;padding-bottom:56px!important}
 #fd-zen-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:2.5px!important;z-index:2147483646!important;pointer-events:none!important;background:rgba(127,127,127,.1)!important;overflow:hidden!important}
-#fd-zen-progress .fd-zen-prog-bar{height:100%!important;width:0%;border-radius:0 999px 999px 0!important;background:linear-gradient(90deg,rgba(167,139,250,.72),rgba(244,114,182,.78),rgba(56,189,248,.84))!important;box-shadow:0 0 8px rgba(167,139,250,.48)!important;transition:width .12s linear!important}
-#fd-zen-filter{position:fixed!important;inset:0!important;z-index:2147483645!important;pointer-events:none!important;opacity:0;transition:opacity .32s ease,background .32s ease}
-#fd-zen-filter[data-filter="warm"]{opacity:1!important;background:rgba(245,216,162,.16)!important;mix-blend-mode:multiply}
-html[data-fd-dark="1"] #fd-zen-filter[data-filter="warm"]{background:rgba(255,204,128,.08)!important;mix-blend-mode:normal}
-#fd-zen-filter[data-filter="night"]{opacity:1!important;background:rgba(10,14,24,.24)!important}
-#fd-zen-filter[data-filter="vignette"]{opacity:1!important;background:radial-gradient(ellipse at center,transparent 52%,rgba(10,14,24,.36) 100%)!important}
+#fd-zen-progress .fd-zen-prog-bar{height:100%!important;width:100%!important;transform:scaleX(0);transform-origin:left center!important;will-change:transform!important;border-radius:0 999px 999px 0!important;background:linear-gradient(90deg,rgba(167,139,250,.72),rgba(244,114,182,.78),rgba(56,189,248,.84))!important;box-shadow:0 0 8px rgba(167,139,250,.48)!important}
+html[data-fd-zen-auto="1"] #chat{scroll-behavior:auto!important}
+#fd-zen-filter{position:fixed!important;inset:0!important;z-index:2147483645!important;pointer-events:none!important;opacity:0;transition:opacity .28s ease,background .28s ease}
+#fd-zen-filter[data-filter="warm"]{opacity:1!important;background:rgba(235,186,102,.24)!important;box-shadow:inset 0 0 110px rgba(214,152,64,.22)!important}
+html[data-fd-dark="1"] #fd-zen-filter[data-filter="warm"]{background:rgba(255,182,86,.16)!important;box-shadow:inset 0 0 110px rgba(255,158,64,.16)!important}
+#fd-zen-filter[data-filter="night"]{opacity:1!important;background:rgba(8,12,24,.42)!important}
+#fd-zen-filter[data-filter="vignette"]{opacity:1!important;background:radial-gradient(ellipse at center,transparent 36%,rgba(6,10,18,.58) 100%)!important;box-shadow:inset 0 0 88px rgba(0,0,0,.38)!important}
 #fd-zen-dock{position:fixed!important;inset:auto!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;z-index:2147483647!important;display:inline-flex!important;align-items:center!important;gap:6px!important;opacity:var(--fd-zen-op,.72)!important;visibility:visible!important;pointer-events:auto!important;transition:opacity .2s ease!important;overflow:visible!important}
 #fd-zen-dock:hover,#fd-zen-dock.is-open{opacity:1!important}
 #fd-zen-dock[data-corner="br"]{right:16px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 28px)!important;flex-direction:row-reverse!important}
@@ -15447,6 +15448,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
   function stopZenAutoScroll() {
     if (zenAutoRaf) { W.cancelAnimationFrame(zenAutoRaf); zenAutoRaf = 0; }
     zenAutoSpeed = 0;
+    D.documentElement.removeAttribute('data-fd-zen-auto');
     const btn = zenDockWrap?.querySelector('[data-zen-act="auto"]');
     if (btn) { btn.classList.remove('is-on'); btn.textContent = '▶ 慢滚'; }
   }
@@ -15481,32 +15483,36 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
         (D.body || D.documentElement).appendChild(zenProgEl);
       }
       const progBar = zenProgEl.querySelector('.fd-zen-prog-bar');
+      let progRaf = 0;
       const updateProg = () => {
+        progRaf = 0;
         const chat = D.getElementById('chat');
         if (!chat || !progBar) return;
         const max = Math.max(0, chat.scrollHeight - chat.clientHeight);
-        const pct = max <= 2 ? 100 : Math.max(0, Math.min(100, (chat.scrollTop / max) * 100));
-        progBar.style.width = pct.toFixed(1) + '%';
+        const ratio = max <= 2 ? 1 : Math.max(0, Math.min(1, chat.scrollTop / max));
+        progBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
       };
+      const scheduleProg = () => { if (!progRaf) progRaf = W.requestAnimationFrame(updateProg); };
       const chatEl = D.getElementById('chat');
       const onUserInteract = e => {
         if (!zenAutoSpeed) return;
         if (zenDockWrap && e?.target && zenDockWrap.contains(e.target)) return;
         stopZenAutoScroll();
       };
-      if (chatEl) chatEl.addEventListener('scroll', updateProg, { passive: true });
-      W.addEventListener('resize', updateProg, { passive: true });
+      if (chatEl) chatEl.addEventListener('scroll', scheduleProg, { passive: true });
+      W.addEventListener('resize', scheduleProg, { passive: true });
       W.addEventListener('wheel', onUserInteract, { passive: true });
       W.addEventListener('touchstart', onUserInteract, { passive: true });
       W.addEventListener('pointerdown', onUserInteract, { passive: true });
       zenScrollCleanup = () => {
-        if (chatEl) chatEl.removeEventListener('scroll', updateProg);
-        W.removeEventListener('resize', updateProg);
+        if (progRaf) { W.cancelAnimationFrame(progRaf); progRaf = 0; }
+        if (chatEl) chatEl.removeEventListener('scroll', scheduleProg);
+        W.removeEventListener('resize', scheduleProg);
         W.removeEventListener('wheel', onUserInteract);
         W.removeEventListener('touchstart', onUserInteract);
         W.removeEventListener('pointerdown', onUserInteract);
       };
-      W.requestAnimationFrame(updateProg);
+      scheduleProg();
 
       if (!zenDockWrap || !zenDockWrap.isConnected) {
         zenDockWrap = D.createElement('div');
@@ -15589,25 +15595,32 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
           autoBtn.textContent = speedLabels[nextIdx];
           autoBtn.classList.toggle('is-on', zenAutoSpeed > 0);
           if (zenAutoSpeed > 0) {
-            let lastTs = 0, carry = 0;
+            D.documentElement.setAttribute('data-fd-zen-auto', '1');
+            const c0 = D.getElementById('chat');
+            let lastTs = 0, exactY = c0 ? c0.scrollTop : 0;
             const step = ts => {
               if (!zenAutoSpeed || D.documentElement.getAttribute('data-fd-zen') !== '1') { stopZenAutoScroll(); return; }
               const c = D.getElementById('chat');
               if (!c) { stopZenAutoScroll(); return; }
               if (lastTs) {
-                const dt = Math.min(0.1, (ts - lastTs) / 1000);
-                carry += zenAutoSpeed * dt;
-                if (carry >= 1) {
-                  const dy = Math.floor(carry);
-                  carry -= dy;
-                  c.scrollTop += dy;
-                  if (c.scrollTop + c.clientHeight >= c.scrollHeight - 2) { stopZenAutoScroll(); return; }
+                const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+                exactY += zenAutoSpeed * dt;
+                const maxY = Math.max(0, c.scrollHeight - c.clientHeight);
+                if (exactY >= maxY - 1) {
+                  c.scrollTop = maxY;
+                  stopZenAutoScroll();
+                  return;
                 }
+                c.scrollTop = exactY;
+              } else {
+                exactY = c.scrollTop;
               }
               lastTs = ts;
               zenAutoRaf = W.requestAnimationFrame(step);
             };
             zenAutoRaf = W.requestAnimationFrame(step);
+          } else {
+            D.documentElement.removeAttribute('data-fd-zen-auto');
           }
         };
 
