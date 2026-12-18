@@ -1,7 +1,7 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
-const __FUYU_EXT_VERSION = '50.10.1';
+const __FUYU_EXT_VERSION = '50.10.2';
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://hk.gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -9593,11 +9593,20 @@ aside[data-fd-editor=true] input[type=range]:active::-webkit-slider-thumb{transf
 html[data-fd-dock-hide-piano="1"] #fd-piano-host{display:none!important;pointer-events:none!important}
 #floating-dock-native .fd-piano-mirror-sep{flex:none;width:16px;height:1px;margin:2px auto;background:currentColor;opacity:.18;order:99998}
 #floating-dock-native[data-layout="horizontal"] .fd-piano-mirror-sep{width:1px;height:16px;margin:auto 2px}
-#floating-dock-native .fd-piano-mirror-entry{order:99999;position:relative;flex:none;width:var(--fd-unit,34px);height:var(--fd-unit,34px);min-width:var(--fd-unit,34px);min-height:var(--fd-unit,34px);padding:0!important;margin:0!important;border:1px solid color-mix(in srgb,var(--fd-border,rgba(127,127,127,.22)) 85%,transparent);border-radius:10px;background:color-mix(in srgb,var(--fd-bg,rgba(32,38,52,.85)) 72%,transparent);color:var(--fd-text,inherit);display:inline-flex!important;align-items:center!important;justify-content:center!important;cursor:pointer;box-sizing:border-box!important;transition:transform .12s ease,border-color .16s ease,background-color .16s ease}
+#floating-dock-native[data-presentation="pc"] .fd-piano-mirror-sep{grid-column:1 / -1;width:100%;height:1px;margin:2px 0}
+#floating-dock-native .fd-piano-mirror-entry{order:99999;position:relative;flex:none;width:var(--fd-entry-frame-width,var(--fd-unit,34px));height:var(--fd-entry-frame-height,var(--fd-unit,34px));min-width:0;min-height:0;padding:0!important;margin:0!important;border:1px solid color-mix(in srgb,var(--fd-border,rgba(127,127,127,.22)) 85%,transparent);border-radius:10px;background:color-mix(in srgb,var(--fd-bg,rgba(32,38,52,.85)) 72%,transparent);color:var(--fd-text,inherit);display:inline-flex!important;align-items:center!important;justify-content:center!important;cursor:pointer;box-sizing:border-box!important;transition:transform .12s ease,border-color .16s ease,background-color .16s ease}
+#floating-dock-native[data-presentation="pc"] .fd-items>.fd-piano-mirror-entry{display:flex!important;flex-direction:column;justify-content:center;align-items:center;justify-self:center;width:var(--fd-entry-frame-width,100%)!important;max-width:100%!important;height:var(--fd-entry-frame-height,var(--fd-pc-cell,64px))!important;border-radius:14px;padding:6px!important}
 #floating-dock-native .fd-piano-mirror-entry:active{transform:scale(.93)}
 #floating-dock-native .fd-piano-mirror-entry svg,#floating-dock-native .fd-piano-mirror-entry img{width:16px!important;height:16px!important;max-width:16px!important;max-height:16px!important;object-fit:contain!important;display:block!important;pointer-events:none}
+#floating-dock-native[data-presentation="pc"] .fd-piano-mirror-entry svg,#floating-dock-native[data-presentation="pc"] .fd-piano-mirror-entry img{width:var(--fd-pc-icon,28px)!important;height:var(--fd-pc-icon,28px)!important;max-width:var(--fd-pc-icon,28px)!important;max-height:var(--fd-pc-icon,28px)!important}
 #floating-dock-native .fd-piano-mirror-entry i{font-size:14px;line-height:1;pointer-events:none}
+#floating-dock-native[data-presentation="pc"] .fd-piano-mirror-entry i{font-size:calc(var(--fd-pc-icon,28px) * .72)!important}
 #floating-dock-native .fd-piano-mirror-entry .fd-piano-char{font-size:13px;font-weight:700;line-height:1;pointer-events:none}
+#floating-dock-native[data-presentation="pc"] .fd-piano-mirror-entry .fd-piano-char{font-size:calc(var(--fd-pc-icon,28px) * .68)!important}
+#floating-dock-native .fd-piano-mirror-entry::after{display:none;content:none}
+#floating-dock-native[data-show-names=true][data-presentation] .fd-items>.fd-piano-mirror-entry{margin-bottom:calc(var(--fd-name-height,15px) + 6px)!important;overflow:visible!important}
+#floating-dock-native[data-show-names=true] .fd-piano-mirror-entry::after{content:attr(data-wrapped-label);display:block;position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 4px);width:4.2em;height:var(--fd-name-height,15px);white-space:pre;overflow:visible;text-overflow:clip;font:500 min(11px,var(--fd-name-font,11px))/15px system-ui;color:color-mix(in srgb,var(--fd-text) 84%,transparent);text-align:center;pointer-events:none}
+#floating-dock-native[data-presentation=pc]:not([data-show-names=true]) .fd-piano-mirror-entry::after{display:none;content:none}
 #fd-bookmark-host .fd-bm-piano-sep{width:80%;height:1px;margin:4px auto;background:currentColor;opacity:.16;flex:none}
 #fd-bookmark-host .fd-bm-card[data-vert="1"] .fd-bm-piano-sep{width:1px;height:70%;margin:auto 4px}
 #fd-piano-host .fd-piano-lbl{display:none;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;line-height:1.15;font-weight:600;opacity:.88;pointer-events:none}
@@ -12230,6 +12239,10 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
       btn.className = 'fd-piano-mirror-entry';
       btn.title = entry.name;
       btn.setAttribute('aria-label', entry.name);
+      const cleanTxt = String(entry.name || '').replace(/\s+/g, ' ').trim();
+      const letters = nameSegmenter ? [...nameSegmenter.segment(cleanTxt)].map(s => s.segment) : Array.from(cleanTxt);
+      btn.dataset.wrappedLabel = Array.from({ length: Math.max(1, Math.ceil(letters.length / 4)) }, (_, i) => letters.slice(i * 4, i * 4 + 4).join('')).join('\n');
+      btn.style.setProperty('--fd-name-height', Math.max(1, Math.ceil(letters.length / 4)) * 15 + 'px');
       btn.appendChild(entry.buildIcon());
       btn.addEventListener('click', ev => {
         ev.stopPropagation();
