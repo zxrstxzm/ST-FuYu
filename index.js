@@ -1,12 +1,15 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
-const __FUYU_EXT_VERSION = '50.9.8';
-const __FUYU_MANIFEST_URLS = [
-  'https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
+const __FUYU_EXT_VERSION = '50.9.9';
+const __FUYU_MANIFEST_LIVE_URLS = [
+  'https://gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
+  'https://hk.gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
+  'https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json'
+];
+const __FUYU_MANIFEST_FALLBACK_URLS = [
   'https://cdn.jsdelivr.net/gh/zxrstxzm/ST-FuYu@main/manifest.json',
-  'https://fastly.jsdelivr.net/gh/zxrstxzm/ST-FuYu@main/manifest.json',
-  'https://ghproxy.net/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json'
+  'https://fastly.jsdelivr.net/gh/zxrstxzm/ST-FuYu@main/manifest.json'
 ];
 const __FUYU_UPDATE_CACHE_KEY = 'fuyu-ext-update-check-v1';
 
@@ -19267,7 +19270,12 @@ async function checkFuYuRemoteUpdate(manual = false) {
         if (timer) window.clearTimeout(timer);
       }
     };
-    const remoteVer = await Promise.any(__FUYU_MANIFEST_URLS.map(fetchManifestFrom));
+    let remoteVer = '';
+    try {
+      remoteVer = await Promise.any(__FUYU_MANIFEST_LIVE_URLS.map(fetchManifestFrom));
+    } catch {
+      remoteVer = await Promise.any(__FUYU_MANIFEST_FALLBACK_URLS.map(fetchManifestFrom));
+    }
     const hasUpdate = compareSemver(remoteVer, __FUYU_EXT_VERSION) > 0;
     __fuyuUpdateState = {
       checking: false,
