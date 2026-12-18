@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.10.12';
-const __FUYU_EXT_BUILD = 202612180519;
+const __FUYU_EXT_BUILD = 202612180535;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://hk.gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -15457,8 +15457,10 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     if (next) {
       closeEditor();
       D.documentElement.setAttribute('data-fd-zen', '1');
-      if (isDarkTheme()) D.documentElement.setAttribute('data-fd-dark', '1');
-      else D.documentElement.removeAttribute('data-fd-dark');
+      try {
+        if (typeof isBmDarkTheme === 'function' && isBmDarkTheme()) D.documentElement.setAttribute('data-fd-dark', '1');
+        else D.documentElement.removeAttribute('data-fd-dark');
+      } catch {}
 
       if (!zenFilterEl || !zenFilterEl.isConnected) {
         zenFilterEl = D.createElement('div');
