@@ -1,7 +1,7 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
-const __FUYU_EXT_VERSION = '50.9.5';
+const __FUYU_EXT_VERSION = '50.9.6';
 const __FUYU_MANIFEST_URLS = [
   'https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.jsdelivr.net/gh/zxrstxzm/ST-FuYu@main/manifest.json',
@@ -15,6 +15,7 @@ function floatingDockV50() {
   const W = window.parent || window;
   const D = W.document;
   const HOST_FRAME = SELF === W ? null : SELF.frameElement;
+  var coreBootReady = false, pendingRecordHydrate = false;
   try {
     const _earlyEnh = JSON.parse(W.localStorage.getItem('floating-dock-enh-v1') || 'null');
     if (_earlyEnh && _earlyEnh.dockModuleDisabled) {
@@ -1359,7 +1360,7 @@ function floatingDockV50() {
 
   function scanDocuments() {
     try { if (D.documentElement.getAttribute('data-fd-dock-disabled') === '1') return; } catch {}
-    if (state.destroyed || (state.recordsLoading && !state.savedItems.length)) return;
+    if (state.destroyed || !coreBootReady || (state.recordsLoading && !state.savedItems.length)) return;
     for (const [doc, record] of [...state.documents]) {
       if (doc === D) continue;
       let current = null;
@@ -1416,6 +1417,7 @@ function floatingDockV50() {
         if (state.destroyed) {request.result.close();return reject(new Error('脚本已重新加载。'))}
         recordDatabase = request.result;
         recordDatabase.onversionchange = () => {recordDatabase.close();recordDatabase=null;recordDatabaseOpening=null};
+        recordDatabase.onclose = () => {recordDatabase=null;recordDatabaseOpening=null};
         resolve(recordDatabase);
       };
     }).catch(error=>{recordDatabaseOpening=null;throw error});
@@ -1433,6 +1435,7 @@ function floatingDockV50() {
   }).catch(error=>{state.recordStorageReadError=error}).then(()=>{
     if(state.destroyed)return;
     state.recordsLoading=false;
+    if(!coreBootReady){pendingRecordHydrate=true;return;}
     syncHasItemsHint();
     if(recordDatabaseActive)refreshLearned();
     scanDocuments();reconnectLearned();syncOrganization();
@@ -1571,6 +1574,7 @@ function floatingDockV50() {
         if (state.destroyed) { request.result.close(); reject(new Error('脚本已重新加载，请重新打开设置。')); return; }
         iconDatabase = request.result;
         iconDatabase.onversionchange = () => { iconDatabase.close(); iconDatabase = null; iconDatabasePromise = null; };
+        iconDatabase.onclose = () => { iconDatabase = null; iconDatabasePromise = null; };
         resolve(iconDatabase);
       };
     }).catch(error => { iconDatabasePromise = null; throw error; });
@@ -5961,7 +5965,7 @@ function floatingDockV50() {
   }
   function reconnectLearned() {
     try { if (D.documentElement.getAttribute('data-fd-dock-disabled') === '1') return; } catch {}
-    if(state.recordsLoading && !state.savedItems.length)return;
+    if(!coreBootReady || (state.recordsLoading && !state.savedItems.length))return;
     for (const record of state.savedItems) {
       if (record.kind !== LEARNED_KIND || (!record.verified && !record.quick)) continue;
       const existing = state.items.find(item => item.learned && item.record.id === record.id);
@@ -6014,7 +6018,7 @@ function floatingDockV50() {
     removeRuntimeItem(item, false, true);
   }
   learning.runtimeTimer = W.setInterval(() => {
-    if (state.destroyed || D.hidden) return;
+    if (state.destroyed || D.hidden || !coreBootReady) return;
     const hasOpenOrTracked = learning.ui?.isConnected || dockLayerOwned || state.items.some(item => item.open || item.busy || item.panelPositions?.size);
     for (const item of [...state.items]) {
       if (item.paused || item.record?.restored || learning.session?.original === item) continue;
@@ -7406,10 +7410,10 @@ function floatingDockV50() {
   function destroyRecovery() { recoveryObserver?.disconnect(); W.cancelAnimationFrame(recoveryFrame); recoveryButton?.remove(); }
 
   // Rules are evaluated only for an entrance the user has collected or selected.
-  const twintailLaunchers = ['unicode-floor-interceptor-launcher','twintail-floating-fab'];
-  const twintailEntrance = twintailLaunchers.map(id => '#'+id).join(',');
-  const twintailMenu = '#twintail-floating-fab-menu';
-  const selectedProfiles = [
+  var twintailLaunchers = ['unicode-floor-interceptor-launcher','twintail-floating-fab'];
+  var twintailEntrance = twintailLaunchers.map(id => '#'+id).join(',');
+  var twintailMenu = '#twintail-floating-fab-menu';
+  var selectedProfiles = [
     { id:'peccadex-hub', name:'克制牌主控', entry:'#peccadex-hub-dock-v1', target:'#peccadex-hub-dock-v1', panel:'#peccadex-hub-v1.is-open', close:'[data-act="close"]', strategy:'pointer', api:'PeccadexHub', topLayer:false },
     { id:'workshop', name:'创意工坊', entry:'#wxhl-cygf-ball', panel:'#wxhl-cygf-panel', close:'.wxhl-cygf-close', strategy:'pointer' },
     { id:'outfit', name:'穿搭管理器', entry:'#om-fab-main,#om-fab-main-btn', target:'#om-fab-main-btn', panel:'.om-overlay', close:'#om-x', strategy:'click' },
@@ -7432,9 +7436,9 @@ function floatingDockV50() {
     { id:'myriad-knots', name:'千千结', host:'#qqj-fab-host', entry:'#qqj-fab-host,button[aria-label="打开千千结"]', target:'button', launcher:'#qqj-fab-host', panel:'#qqj-panel-host', panelInDoc:true, close:'.close', strategy:'native', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['打开千千结','千千结'] },
     { id:'st-iphonie', name:'iPhonie', entry:'#sttts-floating,#sttts-open,#sttts-wand-entry', target:'#sttts-floating .orb,#sttts-open,#sttts-wand-entry', launcher:'#sttts-floating', panel:'#sttts-panel[open]', strategy:'native', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['打开小手机，可拖动','展开 ST-iPhonie 悬浮球','展开 ST-iPhonie 悬浮条','ST-iPhonie'] }
   ];
-  const clipStyles = new Map();
-  const introCleanups = new Map();
-  let compatSaveQueued = false, dockLayerOwned = false, dockLayerPanels = [];
+  var clipStyles = new Map();
+  var introCleanups = new Map();
+  var compatSaveQueued = false, dockLayerOwned = false, dockLayerPanels = [];
   function selectedProfile(node) {
     const host = node?.getRootNode?.()?.host;
     return selectedProfiles.find(profile => (!profile.host || host?.matches?.(profile.host) || node?.matches?.(profile.host)) && node?.closest?.(profile.entry)) || null;
@@ -10003,7 +10007,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
       }
     }
     if (prefs.guardRedBird) {
-      if (node.matches?.('[id^="rbt_"],[id^="rbt-"],[class*="rbt-"]') || node.closest?.('[id^="rbt_"],[id^="rbt-"],[class*="rbt-set"],[class*="rbt-shell"],[class*="rbt-bar"],[class*="rbt-dock"]')) {
+      if (node.matches?.('[id^="rbt_"],[id^="rbt-"],[class*="rbt-"],[id^="redbird-"],[class*="redbird-"]') || node.closest?.('[id^="rbt_"],[id^="rbt-"],[id^="redbird-"],[class*="rbt-set"],[class*="rbt-shell"],[class*="rbt-bar"],[class*="rbt-dock"],[class*="redbird-"]')) {
         return { code: 'guardRedBird', reason: 'RedBird 工具箱界面已开启防误收纳保护' };
       }
     }
@@ -10013,8 +10017,8 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
       }
     }
     if (prefs.coreUi) {
-      if (node.matches?.('#send_form,#send_textarea,#top-bar,#top-settings-holder,#sheld,#form_sheld,#left-nav-panel,#right-nav-panel,.drawer-content') || (node.closest?.('#send_form,#top-bar,#top-settings-holder,#left-nav-panel,#right-nav-panel') && !isSmallFixedFloating(node))) {
-        return { code: 'coreUi', reason: '酒馆核心交互区已开启防误收纳保护' };
+      if (node.matches?.('#send_form,#send_textarea,#top-bar,#top-settings-holder,#sheld,#form_sheld,#left-nav-panel,#right-nav-panel,.drawer-content,#tle-bootstrap-retry-progress,#tle-bootstrap-failure-dialog,[id^="tle-"]') || (node.closest?.('#send_form,#top-bar,#top-settings-holder,#left-nav-panel,#right-nav-panel,#tle-bootstrap-failure-dialog,[id^="tle-"]') && !isSmallFixedFloating(node))) {
+        return { code: 'coreUi', reason: '酒馆核心交互区与布局引擎已开启防误收纳保护' };
       }
     }
     if (prefs.oversized && !options.panelOnly) {
@@ -17934,7 +17938,39 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     misCaptureCheckTimer = W.setTimeout(() => scanMisCapturedChatItems(false), 1600);
     whatsNewTimer = W.setTimeout(() => openWhatsNewModal(false), 1400);
     selTidyPreTimer = W.setTimeout(() => { if (!selTidyActive) selTidyPreFixed = snapshotPreSelectionFixed(); }, 400);
-    if (loadEnhPrefs().pianoEnabled) { W.setTimeout(syncPianoDock, 260); W.setTimeout(syncPianoDock, 1200); }
+    if (loadEnhPrefs().pianoEnabled) {
+      W.setTimeout(syncPianoDock, 260);
+      W.setTimeout(syncPianoDock, 1200);
+      W.setTimeout(syncPianoDock, 2800);
+      W.setTimeout(syncPianoDock, 5500);
+    }
+    var stChatEvCleanup = null;
+    try {
+      const ctx = W.SillyTavern?.getContext?.();
+      const evSrc = ctx?.eventSource;
+      const evTypes = ctx?.event_types || ctx?.eventTypes || {};
+      if (evSrc && typeof evSrc.on === 'function') {
+        const onChatOrAppReady = () => {
+          if (state.destroyed || !loadEnhPrefs().pianoEnabled) return;
+          W.setTimeout(() => { if (!state.destroyed && loadEnhPrefs().pianoEnabled) syncPianoDock(); }, 180);
+          W.setTimeout(() => { if (!state.destroyed && loadEnhPrefs().pianoEnabled) syncPianoDock(); }, 850);
+          W.setTimeout(() => { if (!state.destroyed && loadEnhPrefs().pianoEnabled) syncPianoDock(); }, 2200);
+        };
+        const evNames = [evTypes.CHAT_CHANGED || 'chat_id_changed', evTypes.APP_READY || 'app_ready', 'character_edited'];
+        const boundEvs = [];
+        for (const name of [...new Set(evNames)]) {
+          if (!name) continue;
+          try { evSrc.on(name, onChatOrAppReady); boundEvs.push(name); } catch {}
+        }
+        stChatEvCleanup = () => {
+          if (typeof evSrc.removeListener === 'function') {
+            for (const name of boundEvs) { try { evSrc.removeListener(name, onChatOrAppReady); } catch {} }
+          } else if (typeof evSrc.off === 'function') {
+            for (const name of boundEvs) { try { evSrc.off(name, onChatOrAppReady); } catch {} }
+          }
+        };
+      }
+    } catch {}
     const epInit = loadEnhPrefs();
     syncZenButtonVisibility();
     if (epInit.islandToastEnabled || epInit.islandSwitchEnabled || epInit.islandChatu8Enabled || epInit.islandNetMonitorEnabled) {
@@ -17982,6 +18018,7 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
       W.clearTimeout(stDrawerSettle); stDrawerSettle = 0;
       stDrawerObs?.disconnect();
       if (stDrawerClick) D.removeEventListener('click', stDrawerClick, true);
+      try { stChatEvCleanup?.(); } catch {}
       D.documentElement.removeAttribute('data-fd-st-drawer-open');
     };
 
@@ -19099,7 +19136,17 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
       D.documentElement.setAttribute('data-fd-dock-disabled', '1');
     }
   } catch {}
-  if (state.savedItems.length) { scanDocuments(); reconnectLearned(); syncOrganization(); }
+  coreBootReady = true;
+  if (pendingRecordHydrate) {
+    pendingRecordHydrate = false;
+    syncHasItemsHint();
+    if (recordDatabaseActive) refreshLearned();
+    scanDocuments(); reconnectLearned(); syncOrganization();
+    if (state.savedItems.length && !state.userUnfolded && !state.folded) fold();
+    if (recordDeferredSave) { recordDeferredSave = false; saveItems(); }
+  } else if (state.savedItems.length) {
+    scanDocuments(); reconnectLearned(); syncOrganization();
+  }
   SELF.addEventListener('pagehide', state.destroy, { once: true });
   SELF.addEventListener('unload', state.destroy, { once: true });
   if (HOST_FRAME) {
