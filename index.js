@@ -1,7 +1,7 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
-const __FUYU_EXT_VERSION = '50.9.6';
+const __FUYU_EXT_VERSION = '50.9.7';
 const __FUYU_MANIFEST_URLS = [
   'https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.jsdelivr.net/gh/zxrstxzm/ST-FuYu@main/manifest.json',
@@ -9515,10 +9515,10 @@ aside[data-fd-editor=true] input[type=range]:active::-webkit-slider-thumb{transf
 #fd-piano-host{position:fixed;z-index:250;pointer-events:none;box-sizing:border-box;overflow:visible;overscroll-behavior:contain;transition:opacity .16s ease}
 #fd-piano-host[data-hidden="1"]{opacity:0!important;pointer-events:none!important}
 #fd-piano-host .fd-piano-zone{position:relative;height:46px;display:flex;align-items:flex-end;padding:0 8px;pointer-events:auto;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;overflow:visible}
-#fd-piano-host[data-tucked="1"] .fd-piano-zone{height:18px;pointer-events:auto}
-#fd-piano-host .fd-piano-rim-wrap{position:absolute;inset:auto 8px 0 8px;display:flex;align-items:flex-end;pointer-events:none}
+#fd-piano-host[data-tucked="1"] .fd-piano-zone{height:18px;pointer-events:none}
+#fd-piano-host .fd-piano-rim-wrap{position:absolute;inset:auto 8px 0 8px;display:flex;align-items:flex-end;pointer-events:none;transition:transform .22s cubic-bezier(.22,1,.36,1)}
 #fd-piano-host .fd-piano-rim{position:relative;display:inline-flex;align-items:flex-end;justify-content:center;transform-origin:center bottom;pointer-events:auto;touch-action:none;cursor:pointer;transition:opacity .18s ease,transform .18s ease}
-#fd-piano-host[data-tucked="1"] .fd-piano-rim::before{content:'';position:absolute;inset:-18px -24px -6px -24px;pointer-events:auto}
+#fd-piano-host[data-tucked="1"] .fd-piano-rim::before{content:'';position:absolute;inset:-6px -8px -4px -8px;pointer-events:auto}
 #fd-piano-host .fd-piano-rim[data-rim="pill"]{padding-bottom:4px}
 #fd-piano-host .fd-piano-rim[data-rim="pill"] .fd-pr-pill{width:38px;height:3.5px;border-radius:999px;background:var(--fd-pk-rim-tint,var(--fd-pk-fg,#2c3531));opacity:.58;transition:width .18s ease,opacity .18s ease}
 #fd-piano-host .fd-piano-rim[data-rim="cat"]{position:relative;height:19px;margin-bottom:-1px}
@@ -11871,6 +11871,41 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     pianoHost.style.left = Math.round(rect.left) + 'px';
     pianoHost.style.width = Math.round(rect.width) + 'px';
     pianoHost.style.top = Math.round(rect.top - zoneH + offsetY) + 'px';
+    const rimWrap = pianoHost.querySelector('.fd-piano-rim-wrap');
+    const rimEl = pianoHost.querySelector('.fd-piano-rim');
+    if (rimWrap && rimEl) {
+      let dodgeX = 0;
+      if (isTucked) {
+        try {
+          rimWrap.style.transform = '';
+          const rr = rimEl.getBoundingClientRect();
+          if (rr.width > 0 && rr.height > 0) {
+            const btnSel = '[id*="scroll"][id*="bottom" i],[class*="scroll"][class*="bottom" i],[id*="rbt-"][id*="bottom" i],[class*="rbt-"][class*="bottom" i],[id*="tle-"][id*="bottom" i],[class*="tle-"][class*="bottom" i],[class*="to-bottom" i],[class*="back-to-bottom" i],[id*="to-bottom" i],button[title*="回底"],button[title*="底部"],button[aria-label*="回底"],button[aria-label*="底部"]';
+            const cands = D.querySelectorAll(btnSel);
+            for (const el of cands) {
+              if (!el || el.closest('#fd-piano-host,#floating-dock-native')) continue;
+              const cs = stylesOf(el);
+              if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
+              const br = el.getBoundingClientRect();
+              if (br.width < 12 || br.height < 12 || br.width > 180 || br.height > 90) continue;
+              const overlapY = br.bottom >= rr.top - 10 && br.top <= rr.bottom + 14;
+              const overlapX = br.right >= rr.left - 10 && br.left <= rr.right + 10;
+              if (overlapY && overlapX) {
+                const spaceLeft = br.left - rect.left;
+                const spaceRight = rect.right - br.right;
+                const needLeft = Math.round((br.left - 12) - rr.right);
+                const needRight = Math.round((br.right + 12) - rr.left);
+                dodgeX = spaceLeft >= spaceRight ? needLeft : needRight;
+                const maxShift = Math.max(0, Math.round(rect.width * 0.36));
+                dodgeX = Math.max(-maxShift, Math.min(maxShift, dodgeX));
+                break;
+              }
+            }
+          }
+        } catch {}
+      }
+      rimWrap.style.transform = dodgeX ? ('translateX(' + dodgeX + 'px)') : '';
+    }
     samplePianoTheme(form);
   }
 
@@ -12136,6 +12171,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
       };
       zone.addEventListener('pointerenter', e => {
         if (e.pointerType !== 'mouse') return;
+        if (pianoHost.getAttribute('data-tucked') === '1' && !e.target?.closest?.('.fd-piano-rim')) return;
         pianoTouchMode = false;
         W.clearTimeout(pianoHideTimer);
         pianoRevealed = true;
@@ -12173,6 +12209,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
       });
       zone.addEventListener('pointerdown', e => {
         if (e.pointerType !== 'mouse') {
+          if (pianoHost.getAttribute('data-tucked') === '1' && !e.target?.closest?.('.fd-piano-rim')) return;
           W.clearTimeout(pianoHideTimer);
           const curEp = loadEnhPrefs();
           const wasRev = !curEp.pianoAutoHide || pianoRevealed;
