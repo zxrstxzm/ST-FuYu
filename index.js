@@ -6526,7 +6526,7 @@ function floatingDockV50() {
     { target:() => captureButton, title:'＋ 收纳新悬浮球', text:'点一下“＋”，再点页面上任意悬浮球，它就会住进收纳栏里。平时竖条贴左右边、横条贴底边，桌面干干净净。' },
     { target:() => state.items[0]?.entry || list, title:'原球本领全都在', text:'点一下打开、再点一次关闭；双击、右键、手机长按（0.55秒）都会原样转交给原插件，完全不丢功能。' },
     { target:() => root.querySelector('.fd-tools-toggle'), title:'三个点：藏起或展开工具', text:'平时把下面的小工具藏起来更清爽，需要校准、整理、换样式时再点开。' },
-    { target:() => root.querySelector('.fd-organize'), title:'整理收纳（长按可拖动排序！）', text:'短按打开「整理收纳」：分类改名、猫猫头三合一（收悬浮球+快速回复）、把手快捷直达（按角色卡记忆）、灵动岛、划词收纳、空间清理全在这。长按这个按钮 0.4 秒还能让图标晃动直接拖动换位！' },
+    { target:() => root.querySelector('.fd-organize'), title:'整理收纳（长按可拖动排序！）', text:'短按打开「整理收纳」：分类改名、猫猫头与悬浮栏双向互收（含 QR 与极简首字模式）、把手快捷直达（按角色卡记忆）、灵动岛、划词收纳、空间清理全在这。长按这个按钮 0.4 秒进入晃动拖动换位，拖到栏边缘还会像手机桌面一样自动翻页！' },
     { target:() => calibrateButton, title:'校准与修复', text:'哪个球点不开、图标不对、想收独立面板或一键兼容，点这个滑杆图标进来修。' },
     { target:() => layoutButton, title:'一键切横条 / 竖条', text:'点一下就能在竖排和横排之间切换：竖条适合贴左右边，横条适合放底部，电脑端还能切 PC 网格。' },
     { target:() => foldStyleButton, title:'切换收起样式（含实体书签）', text:'点这里在「小球 / 贴边短条 / 长把手 / 实体书签」之间循环切换。后台有插件在生成时，所有把手和挂件都会沿轮廓呼吸发光提醒。' },
@@ -6560,7 +6560,7 @@ function floatingDockV50() {
       { target:() => learning.ui?.querySelector('.fd-surface-switch'), title:'三种收纳栏质感', text:'默认是清透琉璃，也能一键切到微凸的软糯键帽或带流光细边的微光星芒，零持续动画耗电。' },
       { target:() => learning.ui?.querySelector('[aria-label="自动收起等待时间"]'), title:'什么时候自己收起来', text:'可以选点完图标立即收起、5～60 秒无操作自动收起，或者一直不自动收起。' },
       { target:() => learning.ui?.querySelector('.fd-list-section [aria-label="改名"]'), title:'小笔：改名字', text:'给小球取个一眼能认出的名字。' },
-      { target:() => learning.ui?.querySelector('.fd-list-section [aria-label="设置 / 修复"]'), title:'滑杆：设置和修复', text:'打不开、图标不对或者想改点击方式时，点这里。' },
+      { target:() => learning.ui?.querySelector('.fd-list-section [aria-label="设置 / 修复"]'), title:'滑杆：设置和修复', text:'打不开、图标不对或者想改点击方式时点这里；从猫猫头转进悬浮栏的按钮也会单独列在下方「来自猫猫头」一栏，支持改名、删除和自定义图片/文字/Emoji 图标。' },
       { target:() => learning.ui?.querySelector('.fd-list-section [aria-label="删除收纳"]'), title:'垃圾桶：删除收纳', text:'会把原球放回页面，并删除这条收纳记录。确认后才会删除。' },
       { target:() => learning.ui?.querySelector('.fd-inactive-records:not([hidden])>summary'), title:'未启用入口', text:'暂时没加载的小球在这里，展开就能管理它们。原入口加载后，会自动回到“我的收纳”。' },
       { target:() => learning.ui?.querySelector('.fd-more summary'), title:'更多设置 · 保护、桌宠与工具箱', text:'展开后顶部是 5 宫格快捷图标（导出、导入、备份、更新公告、使用教程）；下方有防误收纳保护（含聊天楼层、RedBird 与 ST 伴侣）以及可折叠的「数据库桌宠巡游」设置。' },
@@ -6579,7 +6579,7 @@ function floatingDockV50() {
       { target:() => learning.ui?.querySelector('.fd-organizer-item [aria-label="改名"]'), title:'小笔：改名字', text:'名字太像的时候，在这里改得好认一点。' },
       { target:() => learning.ui?.querySelector('[aria-label="调整图标与外框"]'), title:'对角箭头：图标与外框', text:'外面的框太宽、太高，或里面的图案太小？点这里分开调，收纳栏会一起预览，松手就保存。PC 较宽的框会按需跨格，点“恢复这项默认大小”就能回到自动大小。' },
       { target:() => learning.ui?.querySelector('.fd-sel-details > summary'), title:'划词归纳：改名、放行与清理', text:'展开后可开关「划词浮窗自动列队」，并管理被收纳的划词插件：直接输入改标签名，用 ↑↓ 固定上下顺序；点眼睛图标是单项放行（让它自由留在原位）；点垃圾桶是删除旧记录。' },
-      { target:() => learning.ui?.querySelector('.fd-piano-details > summary'), title:'输入栏琴键（猫猫头三合一）', text:'展开后可开启输入栏顶部的猫猫头弹出栏：不仅能收魔法棒与选项按钮，还能勾选把「悬浮球」和「快速回复 QR」一并收进猫猫头，甚至一键隐藏侧栏只留猫猫头！' },
+      { target:() => learning.ui?.querySelector('.fd-piano-details > summary'), title:'输入栏琴键（猫猫头双向互收）', text:'展开后可开关底栏猫猫头：支持把悬浮球和快速回复（QR）收进猫猫头，也支持反过来把魔法棒/QR 放进悬浮球收纳栏（可选分栏或与悬浮球混排拖动）；还支持隐藏手机端键帽字、开启极简首字/Emoji 键帽并单独改字！' },
       { target:() => learning.ui?.querySelector('.fd-island-details > summary'), title:'灵动岛、插件气泡整合与纯读清屏', text:'展开后可开关液态灵动岛、面板秒切与纯读清屏；开灵动岛会自动把奶龙数据库、烟火气泡整合进岛，透光度支持 100%，更新公告点「看公告 / ↗」能直接弹出原公告。' },
       { target:() => learning.ui?.querySelector('.fd-quick-details > summary'), title:'把手快捷直达（按角色卡记忆）', text:'展开后可设长按或双击把手，不展开收纳栏直接秒开指定悬浮球（或展开灵动岛快切）；勾选「按当前角色卡独立绑定」后，切不同角色卡会自动对应各自的专属悬浮球！' },
       { target:() => learning.ui?.querySelector('.fd-media-details > summary'), title:'导入文件与空间清理', text:'一键扫描已导入的面板背景图、灵动岛自定义动图和自定义悬浮球图标，支持单选、多选或一键选中闲置图标批量删除，释放本地内存空间。' },
@@ -6600,7 +6600,7 @@ function floatingDockV50() {
       { target:() => learning.ui?.querySelector('.fd-piano-tabs'), title:'按功能四分页调整', text:'顶部按「悬浮球 / 划线 / 输入 / 灵动岛」分页，切到哪一页就调哪一页的样式与尺寸；未开启的模块会自动隐藏。' },
       { target:() => learning.ui?.querySelector('.fd-surface-switch'), title:'收纳栏质感随心换', text:'清透琉璃百搭通透，软糯键帽有立体按压感，微光星芒带主题流光边，手机和 PC 网格都通用。' },
       { target:() => learning.ui?.querySelector('.fd-pbg-card'), title:'面板统一背景图与磨砂模糊', text:'可导入本地图片/GIF 作为「侧边收纳栏 + 全部设置面板」的统一背景，实时调节「背景磨砂模糊（0–24px）」与「显色度」，存本地 IndexedDB 不占酒馆存档。' },
-      { target:() => learning.ui?.querySelector('[aria-label="整体外框大小（1:1）"]')?.closest('label'), title:'一起调外面的框', text:'往右一起放大，往左缩小，外框保持正方形，里面的图案默认也等比例变化。已经单独设过尺寸或图案大小的，优先用自己的设置。' },
+      { target:() => learning.ui?.querySelector('[aria-label="整体外框大小（1:1）"]')?.closest('label'), title:'一起调外框大小与图标间距', text:'往右放大、往左缩小，悬浮球和从猫猫头收进来的按钮会一起等比例缩放；旁边还可以单独调节「图标间距（2–24px）」，觉得挤就拉宽一点。' },
       { target:() => learning.ui?.querySelector('[aria-label="PC 面板宽度"]')?.closest('label'), title:'给网格多一点空间', text:'这条只调整 PC 收纳面板的宽度。外框比较宽时会按需跨格，超出面板宽度时会自动限制。' },
       { target:() => learning.ui?.querySelector('[aria-label="PC 格子高度"]')?.closest('label'), title:'跟随布局时的格子高度', text:'外框没有单独设置、也没有启用整体 1:1 时，PC 格子用这里的高度。想重新用它，点下面“外框默认”。' },
       { target:() => learning.ui?.querySelector('[aria-label="PC 图标大小"]')?.closest('label'), title:'这里调里面的图案', text:'外框大小合适，图案却太小？手动调这里后，就优先用这个大小，不再随外框缩放。某一项还想微调，到整理里点它旁边的对角箭头。' },
@@ -10819,10 +10819,10 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     const body = D.createElement('div');
     body.className = 'fd-wn-body';
     const list = [
-      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"/></svg>', '全新实体书签 / 手账便签形态 + 通用挂件把手', '内置 4 套日夜自适应纹理底模（洒金宣纸、宋韵青瓷、素纸山水、手账便签）与 8 款精致挂件/夹子；支持多张底图导入改名与自动裁黑边、字体/字色自定义与方案保存；所有贴边把手也开放复用挂件与导入透明底图，后台运行时轮廓呼吸发光。'],
-      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19c1-5 3.5-9 6-10 1.5-.5 2.5 1.5 4 2h0c1.5-.5 2.5-2.5 4-2 2.5 1 5 5 6 10"/></svg>', '猫猫头三合一 + 把手快捷直达（按角色卡记忆）', '猫猫头输入栏支持一并收入「悬浮球」与「快速回复 QR」（兼容 QR 助手）并可独立隐藏侧边栏；整理收纳新增「把手快捷直达」，支持长按/双击把手秒开当前角色卡绑定的专属悬浮球或灵动岛快切。'],
-      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>', '长按晃动拖动排序 + 现代 HSV 实时拾色器', '长按整理按钮（或书签「··· → 拖动排序」）进入晃动拖动换位，不与原球长按冲突；自定义配色升级为现代 HSV 拾色器，记住上次色值并实时预览变色，告别原生丑黑框。'],
-      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.2 4.6 6.5 8.1 6.5 11.2a6.5 6.5 0 1 1-13 0C5.5 11.1 7.8 7.6 12 3Z"/></svg>', '灵动岛整合插件气泡 & 公告一键直达 + 全链路修复', '开灵动岛自动整合奶龙数据库/烟火气泡，透光度放开至 100%，吐司公告支持点击直接跳转原弹窗；修复灵动岛通知导致设置面板跳回顶部、ST-iPhonie 电脑端面板横跳、原生菜单遮挡与慢加载空壳误弹窗。']
+      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"/></svg>', '实体书签 / 手账便签 + 通用挂件把手', '内置 4 套日夜自适应底模与 8 款精致挂件/夹子，支持多张底图导入改名、自动裁黑边与自定义字体配色；贴边把手也全面复用挂件与透明底图，后台生成时沿轮廓呼吸发光。'],
+      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19c1-5 3.5-9 6-10 1.5-.5 2.5 1.5 4 2h0c1.5-.5 2.5-2.5 4-2 2.5 1 5 5 6 10"/></svg>', '猫猫头 ↔ 悬浮栏双向互收 + 极简首字键帽', '支持把悬浮球/QR 收进猫猫头，也支持反过来把猫猫头里的魔法棒/QR 放进悬浮球收纳栏（可选分栏或与悬浮球混排拖动，大小 1:1 统一且可在「校准与编辑」里改名/换图/换 Emoji）；猫猫头新增「极简首字/Emoji 键帽」与手机端隐藏下方文字开关。'],
+      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>', '把手直达 + 晃动拖拽自动翻页 + 图标间距与 HSV 调色', '整理收纳可开「把手快捷直达」（按角色卡记忆直开常用球）；长按整理按钮晃动拖动排序，拖到边缘会自动翻页；尺寸面板新增「图标间距」滑块，自定义配色升级为现代 HSV 实时拾色器。'],
+      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.2 4.6 6.5 8.1 6.5 11.2a6.5 6.5 0 1 1-13 0C5.5 11.1 7.8 7.6 12 3Z"/></svg>', '灵动岛增强 & 全环境兼容加固', '灵动岛整合奶龙数据库/烟火气泡、同类请求自动叠加 ×N、透光度支持 100% 且公告支持一键跳转；全面加固 TauriTavern / TLE / RedBird 兼容（潜伏猫猫头自动避让回底按钮、自动载入聊天自动收 QR），修复开机白屏与横条展开菜单后无法收起等问题。']
     ];
     for (const [ico, title, desc] of list) {
       const box = D.createElement('div'); box.className = 'fd-wn-item';
