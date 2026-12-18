@@ -1,7 +1,7 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
-const __FUYU_EXT_VERSION = '50.10.7';
+const __FUYU_EXT_VERSION = '50.10.8';
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://hk.gh-proxy.com/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -8049,6 +8049,7 @@ function floatingDockV50() {
     syncHorizontalWrap();
     if (rect && !state.destroyed) {
       setPosition(root.dataset.edge === 'right' ? rect.right - root.offsetWidth : rect.left,rect.top);
+      W.requestAnimationFrame(() => { if (!state.destroyed && !state.folded) { const r2 = root.getBoundingClientRect(); setPosition(r2.left, r2.top); } });
       resetKeyboardBase();
       if (persist) saveManualPosition(false);
       keepOpen();
@@ -8456,19 +8457,24 @@ function floatingDockV50() {
       display:grid!important;
       grid-template-columns:auto minmax(0,1fr) repeat(4,auto);
       align-items:center;justify-items:center;
-      width:fit-content!important;max-width:calc(100vw - 12px)!important;
+      width:min(fit-content,calc(100vw - 12px))!important;max-width:calc(100vw - 12px)!important;
+      box-sizing:border-box!important;
     }
     #floating-dock-native[data-presentation=phone]:not([data-layout=vertical])[data-tools-expanded=true][data-size-wrap=true] .fd-panel:has(>.fd-category:not([hidden])){
       grid-template-columns:auto auto minmax(0,1fr) repeat(4,auto);
     }
     #floating-dock-native[data-presentation=phone]:not([data-layout=vertical])[data-tools-expanded=true][data-size-wrap=true] .fd-items{
-      justify-self:stretch;
+      justify-self:stretch;min-width:0!important;max-width:100%!important;
     }
     #floating-dock-native[data-presentation=phone]:not([data-layout=vertical])[data-tools-expanded=true][data-size-wrap=true] .fd-fold{
-      grid-row:1;
+      grid-row:1;grid-column:6;flex-shrink:0!important;
+    }
+    #floating-dock-native[data-presentation=phone]:not([data-layout=vertical])[data-tools-expanded=true][data-size-wrap=true] .fd-panel:has(>.fd-category:not([hidden])) .fd-fold{
+      grid-column:7;
     }
     #floating-dock-native[data-presentation=phone]:not([data-layout=vertical])[data-tools-expanded=true][data-size-wrap=true] .fd-tools{
       grid-row:2;grid-column:1 / -1;justify-self:stretch;justify-content:center;
+      flex-wrap:wrap!important;max-width:100%!important;overflow:hidden;
       padding-left:0!important;padding-top:4px;border-left:0!important;
       border-top:1px solid color-mix(in srgb,var(--fd-text) 12%,transparent);
     }
@@ -18995,6 +19001,32 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
       }
       const container = rDrag.mode === 'dock' ? list : bmHost?.querySelector('.fd-bm-list');
       if (!container) return;
+      if (rDrag.mode === 'dock') {
+        const isHoriz = root.dataset.presentation !== 'pc' && root.dataset.layout !== 'vertical';
+        const cRect = container.getBoundingClientRect();
+        const edgeZone = 46;
+        const scrollDir = isHoriz
+          ? (rDrag.cx < cRect.left + edgeZone ? -1 : (rDrag.cx > cRect.right - edgeZone ? 1 : 0))
+          : (rDrag.cy < cRect.top + edgeZone ? -1 : (rDrag.cy > cRect.bottom - edgeZone ? 1 : 0));
+        if (scrollDir !== 0) {
+          if (!rAutoScrollRaf) {
+            const stepDockScroll = () => {
+              if (!rDrag || rDrag.mode !== 'dock' || !container.isConnected) { stopAutoScroll(); return; }
+              const r2 = container.getBoundingClientRect();
+              const d2 = isHoriz
+                ? (rDrag.cx < r2.left + edgeZone ? -1 : (rDrag.cx > r2.right - edgeZone ? 1 : 0))
+                : (rDrag.cy < r2.top + edgeZone ? -1 : (rDrag.cy > r2.bottom - edgeZone ? 1 : 0));
+              if (!d2) { stopAutoScroll(); return; }
+              if (isHoriz) container.scrollLeft += d2 * 8;
+              else container.scrollTop += d2 * 8;
+              rAutoScrollRaf = W.requestAnimationFrame(stepDockScroll);
+            };
+            rAutoScrollRaf = W.requestAnimationFrame(stepDockScroll);
+          }
+        } else {
+          stopAutoScroll();
+        }
+      }
       const selector = rDrag.mode === 'dock'
         ? (rDrag.mixed ? ':scope > .fd-entry, :scope > .fd-piano-mirror-entry' : ':scope > .fd-entry')
         : (rDrag.mixed ? ':scope > .fd-bm-row[data-mixed-id]' : ':scope > .fd-bm-row[data-bm-rec-id]');
@@ -19946,30 +19978,6 @@ function getStRequestHeaders() {
 
 async function checkFuYuRemoteUpdate(manual = false) {
   if (__fuyuUpdateState.checking || __fuyuUpdateState.updating) return __fuyuUpdateState;
-  if (!manual) {
-    try {
-      const cached = JSON.parse(localStorage.getItem(__FUYU_UPDATE_CACHE_KEY) || 'null');
-      if (cached && cached.ts && Date.now() - cached.ts < 4 * 60 * 60 * 1000 && cached.remoteVersion) {
-        const hasUpdate = compareSemver(cached.remoteVersion, __FUYU_EXT_VERSION) > 0;
-        __fuyuUpdateState = {
-          ...__fuyuUpdateState,
-          hasUpdate,
-          remoteVersion: cached.remoteVersion,
-          message: hasUpdate ? `发现新版本 v${cached.remoteVersion}` : '当前已是最新版本'
-        };
-        window.__fuyuSyncExtPanel?.();
-        if (hasUpdate) {
-          try {
-            if (localStorage.getItem(__FUYU_NOTIFIED_VER_KEY) !== cached.remoteVersion) {
-              localStorage.setItem(__FUYU_NOTIFIED_VER_KEY, cached.remoteVersion);
-              window.__floatingDockNative?.__pluginApi?.notifyUpdate?.(cached.remoteVersion, performFuYuAutoUpdate);
-            }
-          } catch {}
-        }
-        return __fuyuUpdateState;
-      }
-    } catch {}
-  }
 
   __fuyuUpdateState.checking = true;
   if (manual) __fuyuUpdateState.message = '正在检查更新…';
@@ -20753,14 +20761,18 @@ function scheduleExtensionSettingsMount() {
   }, 300);
 }
 
+let __fuyuAutoCheckInterval = null;
 function scheduleAutoUpdateCheck() {
   if (__fuyuAutoCheckTimer) window.clearTimeout(__fuyuAutoCheckTimer);
-  __fuyuAutoCheckTimer = window.setTimeout(() => {
+  if (__fuyuAutoCheckInterval) window.clearInterval(__fuyuAutoCheckInterval);
+  const runCheck = () => {
     const api = window.__floatingDockNative?.__pluginApi;
     if (api && api.getStates().autoCheckUpdate) {
       checkFuYuRemoteUpdate(false);
     }
-  }, 4200);
+  };
+  __fuyuAutoCheckTimer = window.setTimeout(runCheck, 3600);
+  __fuyuAutoCheckInterval = window.setInterval(runCheck, 4 * 60 * 60 * 1000);
 }
 
 function bootFuYu() {
@@ -20793,6 +20805,10 @@ export function disable() {
     if (__fuyuAutoCheckTimer) {
       window.clearTimeout(__fuyuAutoCheckTimer);
       __fuyuAutoCheckTimer = null;
+    }
+    if (__fuyuAutoCheckInterval) {
+      window.clearInterval(__fuyuAutoCheckInterval);
+      __fuyuAutoCheckInterval = null;
     }
     delete window.__fuyuSyncExtPanel;
     document.getElementById('fuyu-extension-settings')?.remove();
