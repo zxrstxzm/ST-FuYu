@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.10.13';
-const __FUYU_EXT_BUILD = 202612190047;
+const __FUYU_EXT_BUILD = 202612190057;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -9313,17 +9313,6 @@ function floatingDockV50() {
     toggleRow.appendChild(toggleLabel);
     wrap.appendChild(toggleRow);
 
-    const layoutRow = D.createElement('div');
-    layoutRow.className = 'fd-guard-row';
-    layoutRow.innerHTML = '<span><strong>键帽排列方式</strong><small>全模式保持无外壳拼豆悬浮质感</small></span>';
-    const lSel = D.createElement('select');
-    lSel.className = 'fd-select';
-    lSel.innerHTML = '<option value="single">单排横滑（默认）</option><option value="grid2">两排网格</option><option value="grid3">三排网格</option><option value="catbead">🐱 拼豆猫猫头</option>';
-    lSel.value = ep.pianoLayout || 'single';
-    lSel.onchange = () => { ep.pianoLayout = lSel.value; saveEnhPrefs(); syncPianoDock(); };
-    layoutRow.appendChild(lSel);
-    sec.appendChild(layoutRow);
-
     const alignRow = D.createElement('div');
     alignRow.className = 'fd-guard-row';
     const aSpan = D.createElement('span'); aSpan.textContent = '列队对齐方式';
@@ -16410,17 +16399,6 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     addRange('磨砂雾感', 'islandBlur', 0, 40, 2, ' px');
     addRange('水滴大小', 'islandScale', 80, 130, 5, '%');
     addRange('顶部上下微调', 'islandOffsetY', -16, 72, 2, ' px');
-
-    const layoutRow = D.createElement('div');
-    layoutRow.className = 'fd-guard-row';
-    layoutRow.innerHTML = '<span><strong>键帽排列方式</strong><small>全模式保持无外壳拼豆悬浮质感</small></span>';
-    const lSel = D.createElement('select');
-    lSel.className = 'fd-select';
-    lSel.innerHTML = '<option value="single">单排横滑（默认）</option><option value="grid2">两排网格</option><option value="grid3">三排网格</option><option value="catbead">🐱 拼豆猫猫头</option>';
-    lSel.value = ep.pianoLayout || 'single';
-    lSel.onchange = () => { ep.pianoLayout = lSel.value; saveEnhPrefs(); syncPianoDock(); };
-    layoutRow.appendChild(lSel);
-    sec.appendChild(layoutRow);
 
     const alignRow = D.createElement('div'); alignRow.className = 'fd-guard-row';
     alignRow.innerHTML = '<span><strong>停靠位置</strong></span>';
