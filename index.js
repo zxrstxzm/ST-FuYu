@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.10.13';
-const __FUYU_EXT_BUILD = 202612190022;
+const __FUYU_EXT_BUILD = 202612190047;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -6186,7 +6186,7 @@ function floatingDockV50() {
     aside[data-fd-editor=true] .fd-hint-toggle{font-size:12px!important;width:auto!important;padding:0 9px!important;border-radius:999px!important}
     aside[data-fd-editor=true] .fd-hint-position{font-size:12px;min-height:38px;pointer-events:auto}
     @media(max-width:600px),(pointer:coarse){
-      aside[data-fd-editor=true]{width:calc(100vw - 16px)!important;max-width:560px!important;font-size:15px!important;line-height:1.6!important;padding:16px!important;max-height:var(--fd-editor-height,86dvh)!important;overscroll-behavior:contain;overflow-x:hidden}
+      aside[data-fd-editor=true]{width:calc(100vw - 16px)!important;max-width:560px!important;font-size:15px!important;line-height:1.6!important;padding:16px!important;max-height:var(--fd-editor-height,86dvh)!important;overscroll-behavior:contain;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important}
       aside[data-fd-editor=true] .fd-heading{position:static;background:transparent;padding-top:0;padding-bottom:10px;margin-top:0}
       aside[data-fd-editor=true] .fd-heading button{min-height:44px!important;height:44px!important;min-width:44px!important;flex-shrink:0}
       aside[data-fd-editor=true] button,aside[data-fd-editor=true] select,aside[data-fd-editor=true] input:not([type=checkbox]):not([type=range]){min-height:44px;font-size:15px}
@@ -7189,6 +7189,9 @@ function floatingDockV50() {
     const above=rect.top-gap-bounds.top,below=endY-rect.bottom-gap;
     ui.dataset.fdPlaced='true';
     ui.style.setProperty('--fd-editor-height',bounds.height+'px');
+    ui.style.setProperty('overflow-y','auto','important');
+    ui.style.setProperty('overflow-x','hidden','important');
+    ui.style.setProperty('touch-action','pan-y','important');
     ui.style.setProperty('height','auto','important');
     if(mobile || sideWidth<240 && Math.max(above,below)<320){
       // On a phone the organizer owns the viewport instead of the dock's leftover gap.
@@ -10083,7 +10086,7 @@ html body #floating-dock-native .fd-panel{height:auto!important;min-height:0!imp
 html body #floating-dock-native .fd-items{height:auto!important;min-height:0!important;flex:0 1 auto!important;box-sizing:border-box!important}
 html body #floating-dock-native :is(.fd-control,.fd-entry){min-height:0!important;max-height:none!important;padding:0!important;margin:0!important;line-height:1!important;box-sizing:border-box!important}
 html body #floating-dock-native .fd-control svg{width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;max-width:none!important;max-height:none!important;display:block!important;flex:none!important}
-html body aside[data-fd-editor=true]{height:auto!important;min-height:0!important;display:block!important;overflow-y:auto!important;box-sizing:border-box!important}
+html aside[data-fd-editor=true]{min-height:0!important;display:block!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;box-sizing:border-box!important}
 html body aside[data-fd-editor=true] :is(.fd-heading,.fd-theme-switch,.fd-color-studio,.fd-color-presets,.fd-color-pickers,.fd-section,.fd-row,.fd-actions){min-height:0!important;height:auto!important;box-sizing:border-box!important}
 html body aside[data-fd-editor=true] .fd-heading button{padding:0!important;margin:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;font-size:15px!important;flex:none!important}
 html body aside[data-fd-editor=true] .fd-heading button svg{width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;max-width:none!important;max-height:none!important;display:block!important;flex:none!important}
