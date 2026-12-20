@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.10.13';
-const __FUYU_EXT_BUILD = 202612200002;
+const __FUYU_EXT_BUILD = 202612200351;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -6931,8 +6931,9 @@ function floatingDockV50() {
     aside[data-fd-editor=true] .fd-organizer-group{margin:9px 8px 3px!important;padding:0!important;border:0!important;font-size:11px!important;font-weight:650;color:var(--fd-ui-accenttext)!important}
     aside[data-fd-editor=true] .fd-organizer-groups{padding:0!important}
     aside[data-fd-editor=true] .fd-organizer-groups>:not(summary){margin-left:10px!important;margin-right:10px!important}
-    aside[data-fd-editor=true] .fd-organizer-groups>.fd-row{display:flex;align-items:center;gap:4px;margin-bottom:6px!important}
-    aside[data-fd-editor=true] .fd-organizer-groups>.fd-row .fd-record-title{flex:1}
+    aside[data-fd-editor=true] .fd-organizer-groups>.fd-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px!important}
+    aside[data-fd-editor=true] .fd-organizer-groups>.fd-row .fd-record-title{flex:1 1 110px;min-width:0}
+    aside[data-fd-editor=true] .fd-organizer-groups>.fd-row .fd-sort-actions{margin:0 0 0 auto;padding-left:0}
     @media(max-width:600px),(pointer:coarse){
       aside[data-fd-editor=true]{width:calc(100vw - 16px)!important;max-width:460px!important;padding:12px!important;font-size:14px!important}
       aside[data-fd-editor=true] button,aside[data-fd-editor=true] select,aside[data-fd-editor=true] input:not([type=checkbox]):not([type=range]){min-height:40px!important;font-size:14px!important}
@@ -7429,13 +7430,30 @@ function floatingDockV50() {
     }
     const groupSection = D.createElement('details'); groupSection.className = 'fd-section fd-organizer-groups'; groupSection.dataset.fdDetails = 'groups'; if (openDetailKeys.has('groups')) groupSection.open = true; ui.appendChild(groupSection);
     const groupSummary = D.createElement('summary'); groupSummary.textContent = '分类管理'; groupSection.appendChild(groupSummary);
-    paragraph(groupSection,'按分类顺序分段，未分类在最后。','fd-note');
+    paragraph(groupSection,'按分类顺序分段，未分类在最后；可上下调整分类顺序。','fd-note');
     const create = action(groupSection,'＋ 新建分类',() => editGroup(null,filter),true); create.classList.add('fd-new-group'); create.setAttribute('aria-label','新建分类');
-    for (const group of organization.groups) {
+    for (const [gIdx, group] of organization.groups.entries()) {
       const row = D.createElement('div'); row.className = 'fd-row'; groupSection.appendChild(row);
       paragraph(row,group.name,'fd-record-title');
-      organizerIcon(row,'改分类名','edit',() => editGroup(group,filter));
-      organizerIcon(row,'删除分类','delete',() => {
+      const gActs = D.createElement('div'); gActs.className = 'fd-sort-actions'; row.appendChild(gActs);
+      const moveGroup = async dest => {
+        if (dest < 0 || dest >= organization.groups.length || dest === gIdx) return;
+        const old = organization.groups.slice();
+        const next = organization.groups.slice();
+        const [picked] = next.splice(gIdx, 1);
+        next.splice(dest, 0, picked);
+        organization.groups = next;
+        if (!await saveOrganization()) { organization.groups = old; return; }
+        syncOrganization();
+        openOrganizer(filter);
+      };
+      organizerIcon(gActs,'置顶分类','top',() => moveGroup(0),gIdx === 0);
+      organizerIcon(gActs,'上移分类','up',() => moveGroup(gIdx - 1),gIdx === 0);
+      organizerIcon(gActs,'下移分类','down',() => moveGroup(gIdx + 1),gIdx === organization.groups.length - 1);
+      organizerIcon(gActs,'置底分类','bottom',() => moveGroup(organization.groups.length - 1),gIdx === organization.groups.length - 1);
+      const gSep = D.createElement('span'); gSep.className = 'fd-sort-sep'; gSep.setAttribute('aria-hidden','true'); gActs.appendChild(gSep);
+      organizerIcon(gActs,'改分类名','edit',() => editGroup(group,filter));
+      organizerIcon(gActs,'删除分类','delete',() => {
         const confirm = editor('删除分类：' + group.name,'分类里的入口会移到“未分类”，不会释放或删除入口。');
         action(confirm,'确认删除分类',async () => {
           const members = state.savedItems.filter(r => r.fdCategory === group.id);
