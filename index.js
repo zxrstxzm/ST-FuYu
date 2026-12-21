@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.10.13';
-const __FUYU_EXT_BUILD = 202612210259;
+const __FUYU_EXT_BUILD = 202612210313;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -7568,7 +7568,8 @@ function floatingDockV50() {
     { id:'sidebar-studio', name:'通用美化侧边栏', entry:'#usb-edge-handle,.usb-edge-btn', target:'.usb-edge-btn', launcher:'#usb-edge-handle', panel:'#usb-drawer.is-open', close:'#usb-drawer .usb-head-actions button[title="收起侧边栏"],#usb-scrim', strategy:'native', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['打开通用美化侧边栏（按住可上下拖动位置）','打开通用美化侧边栏'] },
     { id:'myriad-knots', name:'千千结', host:'#qqj-fab-host', entry:'#qqj-fab-host,button[aria-label="打开千千结"]', target:'button', launcher:'#qqj-fab-host', panel:'#qqj-panel-host', panelInDoc:true, close:'.close', strategy:'native', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['打开千千结','千千结'] },
     { id:'st-iphonie', name:'iPhonie', entry:'#sttts-floating,#sttts-floating .orb,#sttts-floating .hit,#sttts-open,#sttts-wand-entry', target:'#sttts-floating .orb,#sttts-open,#sttts-wand-entry', launcher:'#sttts-floating', panel:'#sttts-panel[open]', strategy:'native', api:'stIphonie', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['打开小手机，可拖动','展开 ST-iPhonie 悬浮球','展开 ST-iPhonie 悬浮条','ST-iPhonie'] },
-    { id:'transam-console', name:'TRANS-AM 控制台', entry:'.ta-fab-pod,.ta-fab-orb,.ta-fab-tier,.ta-edge-tab', target:'.ta-fab-orb', launcher:'.ta-fab-pod', panel:'.ta-console-shell', close:'[data-panel-close],.ta-foot-close', strategy:'native', api:'__TA_REQUEST_VARIATION_V1__', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['TRANS-AM 看板娘','按住拖拽（靠边 0.9s 收为书签条），点击打开完整控制台','TRANS-AM 控制台'] }
+    { id:'transam-console', name:'TRANS-AM 控制台', entry:'.ta-fab-pod,.ta-fab-orb,.ta-fab-tier,.ta-edge-tab', target:'.ta-fab-orb', launcher:'.ta-fab-pod', panel:'.ta-console-shell', close:'[data-panel-close],.ta-foot-close', strategy:'native', api:'__TA_REQUEST_VARIATION_V1__', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['TRANS-AM 看板娘','按住拖拽（靠边 0.9s 收为书签条），点击打开完整控制台','TRANS-AM 控制台'] },
+    { id:'lachesis-ball', name:'拉刻西斯', entry:'#lachesis-ball-host .lx-ball,#lachesis-ball-host .lx-mark', target:'#lachesis-ball-host .lx-ball', launcher:'#lachesis-ball-host .lx-ball', panel:'#lachesis-ball-host .lx-panel', close:'#lachesis-ball-host .lx-x,#lachesis-ball-host .lx-scrim', strategy:'pointer', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['打开拉刻西斯','拉刻西斯'] }
   ];
   var clipStyles = new Map();
   var introCleanups = new Map();
@@ -7734,6 +7735,7 @@ function floatingDockV50() {
     if (profile.id === 'yuzi-phone') return panel.classList.contains('visible');
     if (profile.id === 'catgod-oracle') return panel.classList.contains('is-open');
     if (profile.id === 'st-iphonie') return panel.open === true || panel.hasAttribute('open');
+    if (profile.id === 'lachesis-ball') return panel.classList.contains('is-open');
     if (profile.id === 'transam-console') return !panel.hidden && stylesOf(panel).display !== 'none';
     if (profile.id === 'wn-status-terminal') return panel.isConnected && stylesOf(panel).display !== 'none' && panel.getClientRects().length > 0;
     if (panel.id === 'st-chatu8-ai-dialog' || panel.id === 'st-chatu8-settings-panel') return panel.classList.contains('active');
@@ -7785,6 +7787,15 @@ function floatingDockV50() {
       }
       : profile.fastReplay ? () => {
         const clickTarget = profile.id === 'sevendays-cal' ? (target.shadowRoot?.querySelector('.sp-fab-btn') || target) : profile.id === 'myriad-knots' ? (target.shadowRoot?.querySelector('button') || target) : target;
+        if (profile.id === 'lachesis-ball') {
+          const r = clickTarget.getBoundingClientRect?.();
+          const needReveal = !r || r.width < 2 || r.height < 2;
+          if (needReveal) revealEntry(item);
+          let ok = false;
+          try { ok = invokeLearned({ ...item.record, strategy: 'pointer', fastReplay: true }, clickTarget); }
+          finally { if (needReveal) syncLearnedVisibility(item, item.node, clickTarget); }
+          return ok;
+        }
         return invokeLearned({ ...item.record, strategy: profile.strategy, fastReplay: true }, clickTarget);
       } : null;
     if (!open) return false;
@@ -10234,13 +10245,17 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
         return { code: 'chatMessages', reason: '酒馆聊天消息与楼层已开启防误收纳保护' };
       }
     }
-    if (prefs.guardRedBird) {
-      if (node.matches?.('[id^="rbt_"],[id^="rbt-"],[class*="rbt-"],[id^="redbird-"],[class*="redbird-"]') || node.closest?.('[id^="rbt_"],[id^="rbt-"],[id^="redbird-"],[class*="rbt-set"],[class*="rbt-shell"],[class*="rbt-bar"],[class*="rbt-dock"],[class*="redbird-"]')) {
+    if (prefs.guardRedBird && !selectedProfile(node)) {
+      const rbtSelf = node.matches?.('[id^="rbt_"],[id^="rbt-"],[class*="rbt-"],[id^="redbird-"],[class*="redbird-"]');
+      const rbtAnc = node.closest?.('[id^="rbt_"],[id^="rbt-"],[id^="redbird-"],[class*="rbt-set"],[class*="rbt-shell"],[class*="rbt-bar"],[class*="rbt-dock"],[class*="redbird-"]');
+      if (rbtSelf || (rbtAnc && rbtAnc !== D.body && rbtAnc !== D.documentElement)) {
         return { code: 'guardRedBird', reason: 'RedBird 工具箱界面已开启防误收纳保护' };
       }
     }
-    if (prefs.guardStMate) {
-      if (node.matches?.('[id^="stm-"],[id^="st-mate"],[class*="stm-"],[class*="st-mate"],[data-st-mate]') || node.closest?.('#stm-topbar,#stm-native-reader-button,[id^="stm-"],[id^="st-mate"],[class*="stm-"],[class*="st-mate"],[data-st-mate],#rm_print_characters_block,.character_select,.group_select')) {
+    if (prefs.guardStMate && !selectedProfile(node)) {
+      const stmSelf = node.matches?.('[id^="stm-"],[id^="st-mate"],[class*="stm-"],[class*="st-mate"],[data-st-mate]');
+      const stmAnc = node.closest?.('#stm-topbar,#stm-native-reader-button,[id^="stm-"],[id^="st-mate"],[class*="stm-"],[class*="st-mate"],[data-st-mate],#rm_print_characters_block,.character_select,.group_select');
+      if (stmSelf || (stmAnc && stmAnc !== D.body && stmAnc !== D.documentElement)) {
         return { code: 'guardStMate', reason: 'ST 伴侣（st-mate）界面与角色卡组件已开启防误收纳保护' };
       }
     }
