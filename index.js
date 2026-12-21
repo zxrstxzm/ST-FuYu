@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.10.13';
-const __FUYU_EXT_BUILD = 202612210313;
+const __FUYU_EXT_BUILD = 202612211209;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -2299,7 +2299,22 @@ function floatingDockV50() {
       applyRailSizes(cfg.railSizes);
       renderSize(refreshColorPicker);
     }
-    picker.onchange = () => renderSize();
+    picker.onchange = () => {
+      const targetStyle = picker.value === 'ball' ? 'peek' : picker.value;
+      if (['peek', 'strip', 'handle', 'bookmark'].includes(targetStyle) && state.foldStyle !== targetStyle) {
+        if (targetStyle === 'bookmark' && state.foldStyle !== 'bookmark') {
+          const ep = loadEnhPrefs();
+          ep.lastNonBmFoldStyle = ['peek', 'strip', 'handle'].includes(state.foldStyle) ? state.foldStyle : 'peek';
+          saveEnhPrefs();
+        }
+        state.foldStyle = targetStyle;
+        try { W.localStorage.setItem(FOLD_STYLE_KEY, state.foldStyle); } catch {}
+        applyFoldStyle();
+        if (state.foldStyle === 'bookmark') setBmFolded(false);
+        else if (state.folded) requestAnimationFrame(dockNearest);
+      }
+      renderSize();
+    };
     controls.append(picker, preview, fields, matchRow, colors);
     const reset = action(controls, '恢复这款默认', () => {
       cfg.railSizes[picker.value] = railSize(picker.value, null, profile);
@@ -18678,7 +18693,7 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
             '<button type="button" data-bm-act="organize"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>整理收纳</span></button>' +
             '<button type="button" data-bm-act="style"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg><span>书签与样式</span></button>' +
             '<button type="button" data-bm-act="zen"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg><span>纯读清屏</span></button>' +
-            '<button type="button" data-bm-act="classic"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="3"/><path d="M8 10h8"/></svg><span>切回悬浮条</span></button>' +
+            '<button type="button" data-bm-act="classic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg><span>切回小球</span></button>' +
             '<button type="button" data-bm-act="tour"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.6 1.2c0 1.6-2.1 2-2.1 3.3"/><circle cx="12" cy="17" r=".8" fill="currentColor"/></svg><span>使用教程</span></button>' +
           '</div>' +
           '<button type="button" class="fd-bm-reorder-done">✓ 完成排序</button>' +
@@ -18735,10 +18750,11 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
         else if (act === 'style') { openSizeEditor('dock', { openFold: 'bookmark' }); }
         else if (act === 'zen') { setBmFolded(true); zenButton.click(); }
         else if (act === 'classic') {
-          state.foldStyle = 'strip';
-          try { W.localStorage.setItem(FOLD_STYLE_KEY, 'strip'); } catch {}
+          state.foldStyle = 'peek';
+          try { W.localStorage.setItem(FOLD_STYLE_KEY, 'peek'); } catch {}
           applyFoldStyle();
-          showTopToast('已切回经典贴边短条');
+          if (state.folded) requestAnimationFrame(dockNearest);
+          showTopToast('已切回小球样式');
         } else if (act === 'tour') { startDockTour('bookmark'); }
       };
     });
@@ -18793,14 +18809,23 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     const barTxt = D.createElement('div');
     barTxt.innerHTML = '<strong>' + (isActive ? '当前已启用 · 实体书签形态' : '实体书签 / 手账便签形态') + '</strong><small>' + (isActive ? '顶部挂坠垂落展开，支持下拉/上滑手势' : '点击右侧按钮立即切换，原收纳列表完全共用') + '</small>';
     const barBtn = D.createElement('button'); barBtn.type = 'button'; barBtn.className = 'fd-bm-mini-btn';
-    barBtn.textContent = isActive ? '切回短条' : '立即启用';
+    const prevStyle = ['peek', 'strip', 'handle'].includes(loadEnhPrefs().lastNonBmFoldStyle) ? loadEnhPrefs().lastNonBmFoldStyle : 'peek';
+    const prevNameMap = { peek: '小球', strip: '贴边短条', handle: '长把手' };
+    barBtn.textContent = isActive ? ('切回' + prevNameMap[prevStyle]) : '立即启用';
     barBtn.onclick = () => {
-      state.foldStyle = isActive ? 'strip' : 'bookmark';
+      const ep = loadEnhPrefs();
+      if (!isActive && ['peek', 'strip', 'handle'].includes(state.foldStyle)) {
+        ep.lastNonBmFoldStyle = state.foldStyle;
+        saveEnhPrefs();
+      }
+      const back = ['peek', 'strip', 'handle'].includes(ep.lastNonBmFoldStyle) ? ep.lastNonBmFoldStyle : 'peek';
+      state.foldStyle = isActive ? back : 'bookmark';
       try { W.localStorage.setItem(FOLD_STYLE_KEY, state.foldStyle); } catch {}
       applyFoldStyle();
       if (state.foldStyle === 'bookmark') setBmFolded(false);
+      else if (state.folded) requestAnimationFrame(dockNearest);
       renderBookmarkSettingsUI(container);
-      showTopToast(state.foldStyle === 'bookmark' ? '已切换为实体书签形态' : '已切回贴边短条');
+      showTopToast(state.foldStyle === 'bookmark' ? '已切换为实体书签形态' : ('已切回' + prevNameMap[back] + '样式'));
     };
     bar.append(barTxt, barBtn); container.appendChild(bar);
 
