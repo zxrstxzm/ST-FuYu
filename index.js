@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.10.13';
-const __FUYU_EXT_BUILD = 202612200351;
+const __FUYU_EXT_BUILD = 202612210259;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -17954,8 +17954,12 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
 
 #fd-bookmark-host .fd-bm-masthead{
   position:relative;z-index:4;display:flex;align-items:center;justify-content:center;gap:5px;
-  padding-bottom:6px;margin-bottom:4px;cursor:pointer;touch-action:none;
+  padding-bottom:6px;margin-bottom:4px;cursor:grab;touch-action:none;
+  -webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;
   border-bottom:1px solid var(--bm-sep,rgba(130,104,70,.24));font-size:12px;letter-spacing:2px;opacity:.88;
+}
+#fd-bookmark-host .fd-bm-masthead *{
+  -webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;
 }
 #fd-bookmark-host .fd-bm-masthead:hover{opacity:1}
 #fd-bookmark-host .fd-bm-seal{
@@ -18025,10 +18029,10 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
 #fd-bookmark-host .fd-bm-foot{
   position:relative;z-index:4;margin-top:6px;padding-top:6px;touch-action:none;
   border-top:1px solid var(--bm-sep,rgba(130,104,70,.20));
-  display:flex;align-items:center;justify-content:space-around;gap:4px;
+  display:flex;align-items:center;justify-content:space-around;gap:2px;
 }
 #fd-bookmark-host .fd-bm-foot button{
-  width:26px;height:24px;border-radius:6px;border:0;background:transparent;padding:0;margin:0;
+  width:24px;height:24px;border-radius:6px;border:0;background:transparent;padding:0;margin:0;
   color:inherit;opacity:.64;cursor:pointer;display:grid;place-items:center;transition:.15s;
 }
 #fd-bookmark-host .fd-bm-foot button svg{width:13.5px;height:13.5px;display:block;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
@@ -18638,7 +18642,11 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
 
     bmHost.querySelector('.fd-bm-top-deco').onclick = e => { e.stopPropagation(); if (Date.now() < bmSuppressClickUntil) return; setBmFolded(true); };
     bmHost.querySelector('.fd-bm-tail-deco').onclick = e => { e.stopPropagation(); if (Date.now() < bmSuppressClickUntil) return; setBmFolded(true); };
-    bmHost.querySelector('.fd-bm-masthead').onclick = e => { e.stopPropagation(); if (Date.now() < bmSuppressClickUntil) return; setBmFolded(true); };
+    const mastEl = bmHost.querySelector('.fd-bm-masthead');
+    if (mastEl) {
+      mastEl.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); });
+      mastEl.addEventListener('selectstart', e => { e.preventDefault(); });
+    }
   }
   function mountBookmarkDock() {
     ensureBmStyles();
@@ -18665,11 +18673,12 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
               '<path d="M12,2 H108 A10,10 0 0 0 118,12 V368 A10,10 0 0 0 108,378 H12 A10,10 0 0 0 2,368 V12 A10,10 0 0 0 12,2 Z" fill="none" stroke="currentColor" stroke-opacity=".52" stroke-width="1.2"/>' +
               '<path d="M15,6 H105 A9,9 0 0 0 114,15 V365 A9,9 0 0 0 105,374 H15 A9,9 0 0 0 6,365 V15 A9,9 0 0 0 15,6 Z" fill="none" stroke="currentColor" stroke-opacity=".26" stroke-width=".8"/>' +
             '</svg>' +
-            '<div class="fd-bm-masthead" title="点击收起书签"><span class="fd-bm-seal">藏</span><span class="fd-bm-title-txt">浮屿书签</span></div>' +
+            '<div class="fd-bm-masthead" title="长按表头可拖动排序，左右拖可挪位"><span class="fd-bm-seal">藏</span><span class="fd-bm-title-txt">浮屿书签</span></div>' +
             '<div class="fd-bm-list"></div>' +
             '<div class="fd-bm-foot">' +
               '<button type="button" class="fd-bm-add-btn" title="直接点选收纳"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>' +
               '<button type="button" class="fd-bm-rel-btn" title="放回悬浮球（点击条目直接放回）"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>' +
+              '<button type="button" class="fd-bm-zen-btn" title="沉浸纯读（一键清屏）"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button>' +
               '<button type="button" class="fd-bm-more-btn" title="更多工具"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></button>' +
               '<button type="button" class="fd-bm-fold-btn" title="收起书签"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>' +
             '</div>' +
@@ -18687,6 +18696,7 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     bmHost.querySelector('.fd-bm-reorder-done').onclick = e => { e.stopPropagation(); state._exitReorderMode?.(); };
     bmHost.querySelector('.fd-bm-fold-btn').onclick = e => { e.stopPropagation(); state._exitReorderMode?.(); if (state.release) setMode(null); setBmFolded(true); };
     bmHost.querySelector('.fd-bm-add-btn').onclick = e => { e.stopPropagation(); setBmFolded(true); captureButton.click(); };
+    bmHost.querySelector('.fd-bm-zen-btn').onclick = e => { e.stopPropagation(); closeBmMore(); setBmFolded(true); zenButton.click(); };
     bmHost.querySelector('.fd-bm-rel-btn').onclick = e => {
       e.stopPropagation();
       closeBmMore();
@@ -20036,6 +20046,11 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
         if (typeof renderLiquidIsland === 'function') renderLiquidIsland(true);
         return;
       }
+      if (tid === '__fd_zen_toggle__') {
+        try { W.navigator?.vibrate?.(16); } catch {}
+        if (typeof toggleZenMode === 'function') toggleZenMode();
+        return;
+      }
       let hit = tid ? state.items.find(it => it && !it.disposed && !it.paused && !it.record?.restored && (getQuickRecordKey(it.record) === tid || it.selector === tid)) : null;
       if (!hit && ep.peekQuickPerChar !== false && ch.key && map[ch.key] && ep.peekQuickGlobalId) {
         const gid = ep.peekQuickGlobalId;
@@ -20043,6 +20058,11 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
           try { W.navigator?.vibrate?.(16); } catch {}
           islandExpanded = !islandExpanded;
           if (typeof renderLiquidIsland === 'function') renderLiquidIsland(true);
+          return;
+        }
+        if (gid === '__fd_zen_toggle__') {
+          try { W.navigator?.vibrate?.(16); } catch {}
+          if (typeof toggleZenMode === 'function') toggleZenMode();
           return;
         }
         hit = state.items.find(it => it && !it.disposed && !it.paused && !it.record?.restored && (getQuickRecordKey(it.record) === gid || it.selector === gid));
@@ -20184,13 +20204,14 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
           const sel = D.createElement('select');
           const o0 = D.createElement('option'); o0.value = ''; o0.textContent = emptyLabel; sel.appendChild(o0);
           const oIsl = D.createElement('option'); oIsl.value = '__fd_island_switch__'; oIsl.textContent = '✨ 展开灵动岛快切'; sel.appendChild(oIsl);
+          const oZen = D.createElement('option'); oZen.value = '__fd_zen_toggle__'; oZen.textContent = '🌙 沉浸纯读（一键清屏）'; sel.appendChild(oZen);
           for (const r of recs) {
             const o = D.createElement('option');
             o.value = getQuickRecordKey(r);
             o.textContent = r.label || '悬浮球';
             sel.appendChild(o);
           }
-          sel.value = (curVal === '__fd_island_switch__' || recs.some(r => getQuickRecordKey(r) === curVal)) ? curVal : '';
+          sel.value = (curVal === '__fd_island_switch__' || curVal === '__fd_zen_toggle__' || recs.some(r => getQuickRecordKey(r) === curVal)) ? curVal : '';
           sel.onchange = () => onChange(sel.value);
           return sel;
         };
