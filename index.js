@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.10.13';
-const __FUYU_EXT_BUILD = 202612211209;
+const __FUYU_EXT_BUILD = 202612220254;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -7584,7 +7584,8 @@ function floatingDockV50() {
     { id:'myriad-knots', name:'千千结', host:'#qqj-fab-host', entry:'#qqj-fab-host,button[aria-label="打开千千结"]', target:'button', launcher:'#qqj-fab-host', panel:'#qqj-panel-host', panelInDoc:true, close:'.close', strategy:'native', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['打开千千结','千千结'] },
     { id:'st-iphonie', name:'iPhonie', entry:'#sttts-floating,#sttts-floating .orb,#sttts-floating .hit,#sttts-open,#sttts-wand-entry', target:'#sttts-floating .orb,#sttts-open,#sttts-wand-entry', launcher:'#sttts-floating', panel:'#sttts-panel[open]', strategy:'native', api:'stIphonie', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['打开小手机，可拖动','展开 ST-iPhonie 悬浮球','展开 ST-iPhonie 悬浮条','ST-iPhonie'] },
     { id:'transam-console', name:'TRANS-AM 控制台', entry:'.ta-fab-pod,.ta-fab-orb,.ta-fab-tier,.ta-edge-tab', target:'.ta-fab-orb', launcher:'.ta-fab-pod', panel:'.ta-console-shell', close:'[data-panel-close],.ta-foot-close', strategy:'native', api:'__TA_REQUEST_VARIATION_V1__', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['TRANS-AM 看板娘','按住拖拽（靠边 0.9s 收为书签条），点击打开完整控制台','TRANS-AM 控制台'] },
-    { id:'lachesis-ball', name:'拉刻西斯', entry:'#lachesis-ball-host .lx-ball,#lachesis-ball-host .lx-mark', target:'#lachesis-ball-host .lx-ball', launcher:'#lachesis-ball-host .lx-ball', panel:'#lachesis-ball-host .lx-panel', close:'#lachesis-ball-host .lx-x,#lachesis-ball-host .lx-scrim', strategy:'pointer', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['打开拉刻西斯','拉刻西斯'] }
+    { id:'lachesis-ball', name:'拉刻西斯', entry:'#lachesis-ball-host .lx-ball,#lachesis-ball-host .lx-mark', target:'#lachesis-ball-host .lx-ball', launcher:'#lachesis-ball-host .lx-ball', panel:'#lachesis-ball-host .lx-panel', close:'#lachesis-ball-host .lx-x,#lachesis-ball-host .lx-scrim', strategy:'pointer', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['打开拉刻西斯','拉刻西斯'] },
+    { id:'gm-engine', name:'GM 调度引擎', entry:'#gmplug-orb,#gmplug-mi', target:'#gmplug-orb,#gmplug-mi', launcher:'#gmplug-orb', panel:'#gmplug-panel', close:'#gmplug-close', strategy:'pointer', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['GM 调度台（拖动可移动；贴边自动收起）','GM 调度台','GM 调度引擎'] }
   ];
   var clipStyles = new Map();
   var introCleanups = new Map();
@@ -7751,6 +7752,7 @@ function floatingDockV50() {
     if (profile.id === 'catgod-oracle') return panel.classList.contains('is-open');
     if (profile.id === 'st-iphonie') return panel.open === true || panel.hasAttribute('open');
     if (profile.id === 'lachesis-ball') return panel.classList.contains('is-open');
+    if (profile.id === 'gm-engine') return panel.style.display !== 'none' && stylesOf(panel).display !== 'none';
     if (profile.id === 'transam-console') return !panel.hidden && stylesOf(panel).display !== 'none';
     if (profile.id === 'wn-status-terminal') return panel.isConnected && stylesOf(panel).display !== 'none' && panel.getClientRects().length > 0;
     if (panel.id === 'st-chatu8-ai-dialog' || panel.id === 'st-chatu8-settings-panel') return panel.classList.contains('active');
@@ -8034,7 +8036,7 @@ function floatingDockV50() {
     const scope = node.getRootNode();
     let installed=clipStyles.get(scope);
     if(!installed){
-      const css='[data-fd-clip-hidden="true"]:not(#floating-dock-native *){clip-path:inset(50%)!important;pointer-events:none!important}[data-fd-clip-hidden="true"]:not(#floating-dock-native *) *{pointer-events:none!important}';
+      const css='[data-fd-clip-hidden="true"]:not(#floating-dock-native *){clip-path:inset(50%)!important;pointer-events:none!important}[data-fd-clip-hidden="true"]:not(#floating-dock-native *) *{pointer-events:none!important}#gmplug-orb[data-fd-clip-hidden="true"],#gmplug-orb[data-fd-clip-hidden="true"]::before,#gmplug-orb[data-fd-clip-hidden="true"]::after{opacity:0!important;visibility:hidden!important;pointer-events:none!important;clip-path:inset(50%)!important}';
       try{
         const sheet=new (viewOf(node).CSSStyleSheet)();sheet.replaceSync(css);
         scope.adoptedStyleSheets=[...scope.adoptedStyleSheets,sheet];installed={sheet};
