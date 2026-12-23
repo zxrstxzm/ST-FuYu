@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.10.13';
-const __FUYU_EXT_BUILD = 202612220254;
+const __FUYU_EXT_BUILD = 202612230221;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -12783,8 +12783,12 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     const qrExcl = new Set(Array.isArray(ep.pianoQrExcluded) ? ep.pianoQrExcluded : []);
     const allQrItems = ep.pianoIncludeQr ? scanQrButtons() : [];
     const qrItems = ep.pianoIncludeQr ? allQrItems.filter(q => !qrExcl.has(q.key)) : [];
+    const dockOnlyOff = !!ep.dockModuleDisabled;
+    const showStandaloneOrgKey = !!ep.pianoEnabled && !(ep.dockIncludePiano && ep.dockHidePiano) && (
+      ep.pianoShowSettingsKey === true || (ep.pianoShowSettingsKey == null && dockOnlyOff)
+    );
     const wantAny = ep.pianoEnabled || ep.dockIncludePiano;
-    if (!wantAny || (!items.length && !dockItems.length && !qrItems.length)) {
+    if (!wantAny || (!items.length && !dockItems.length && !qrItems.length && !showStandaloneOrgKey)) {
       D.documentElement.removeAttribute('data-fd-dock-hide-piano');
       teardownPianoDock(false);
       syncPianoMirrorsInDock();
@@ -12792,7 +12796,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     }
     bindPianoSourceObserver();
     const activeItems = items.filter(rec => !!resolvePianoTarget(rec));
-    if (!activeItems.length && !dockItems.length && !qrItems.length) {
+    if (!activeItems.length && !dockItems.length && !qrItems.length && !showStandaloneOrgKey) {
       D.documentElement.removeAttribute('data-fd-dock-hide-piano');
       teardownPianoDock(true);
       syncPianoMirrorsInDock();
@@ -12950,7 +12954,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
       }
     }
 
-    const totalKeyCnt = activeItems.length + dockItems.length + qrItems.length + (ep.pianoIncludeDock && ep.pianoHideDock ? 1 : 0);
+    const totalKeyCnt = activeItems.length + dockItems.length + qrItems.length + (ep.pianoIncludeDock && ep.pianoHideDock ? 1 : 0) + (showStandaloneOrgKey ? 1 : 0);
     const keyW = totalKeyCnt === 1 ? '58px' : (totalKeyCnt <= 3 ? '46px' : '38px');
     activeItems.forEach((rec, idx) => {
 
@@ -13176,48 +13180,55 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
 
     let toolsPop = pianoHost.querySelector('.fd-piano-tools-pop');
     if (toolsPop) { toolsPop.remove(); toolsPop = null; }
+    let hasOrganizeToolKey = false;
+    const makeToolKey = def => {
+      if (def.id === 'organize') hasOrganizeToolKey = true;
+      const b = D.createElement('button');
+      b.type = 'button';
+      b.className = 'fd-piano-key';
+      b.style.minWidth = keyW;
+      b.setAttribute('data-piano-name', def.full);
+      b.setAttribute('data-piano-group', 'tool');
+      b.setAttribute('data-piano-key', def.id);
+      b.setAttribute('data-piano-uid', 'tool:' + def.id);
+      const iw = D.createElement('span');
+      iw.className = 'fd-piano-ico';
+      iw.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;display:block">' + def.svg + '</svg>';
+      const lb = D.createElement('span');
+      lb.className = 'fd-piano-lbl';
+      lb.textContent = def.label;
+      b.append(iw, lb);
+      b.addEventListener('click', ev => {
+        ev.stopPropagation();
+        if (Date.now() < pianoSuppressClickUntil) return;
+        const curEp = loadEnhPrefs();
+        if (curEp.pianoAutoHide && !pianoRevealed) {
+          pianoTouchMode = true; pianoRevealed = true; syncPianoWave(-1); return;
+        }
+        try { def.run(); } catch {}
+        if (curEp.pianoAutoHide && pianoTouchMode) {
+          W.clearTimeout(pianoHideTimer);
+          pianoHideTimer = W.setTimeout(() => { pianoRevealed = false; syncPianoWave(-1); }, 300);
+        }
+      });
+      rail.appendChild(b);
+      pianoKeyEls.push(b);
+    };
+    const orgToolDef = { id: 'organize', label: '整理', full: '整理收纳与设置', svg: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', run: () => organizeButton.click() };
     if (ep.pianoIncludeDock && ep.pianoHideDock) {
       const allToolDefs = [
         { id: 'capture', label: '收纳', full: '＋ 收纳', svg: '<path d="M12 5v14M5 12h14"/>', run: () => captureButton.click() },
         { id: 'release', label: '放回', full: '－ 放回', svg: '<path d="M5 12h14"/>', run: () => releaseButton.click() },
-        { id: 'organize', label: '整理', full: '整理收纳', svg: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', run: () => organizeButton.click() },
+        orgToolDef,
         { id: 'calibrate', label: '校准', full: '校准与编辑', svg: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>', run: () => calibrateButton.click() },
         { id: 'size', label: '样式', full: '窗口与样式', svg: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 4v16M4 10h16"/>', run: () => sizeButton.click() },
         ...(ep.zenEnabled ? [{ id: 'zen', label: '纯读', full: '沉浸纯读', svg: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H11v16H6.5A2.5 2.5 0 0 1 4 17.5v-11ZM20 6.5A2.5 2.5 0 0 0 17.5 4H13v16h4.5a2.5 2.5 0 0 0 2.5-2.5v-11Z"/>', run: () => toggleZenMode(true) }] : [])
       ];
       const pinnedSet = new Set(Array.isArray(ep.pianoPinnedTools) ? ep.pianoPinnedTools : []);
+      if (showStandaloneOrgKey) pinnedSet.add('organize');
       const pinnedDefs = allToolDefs.filter(t => pinnedSet.has(t.id));
       const popDefs = allToolDefs.filter(t => !pinnedSet.has(t.id));
 
-      const makeToolKey = def => {
-        const b = D.createElement('button');
-        b.type = 'button';
-        b.className = 'fd-piano-key';
-        b.style.minWidth = keyW;
-        b.setAttribute('data-piano-name', def.full);
-        const iw = D.createElement('span');
-        iw.className = 'fd-piano-ico';
-        iw.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;display:block">' + def.svg + '</svg>';
-        const lb = D.createElement('span');
-        lb.className = 'fd-piano-lbl';
-        lb.textContent = def.label;
-        b.append(iw, lb);
-        b.addEventListener('click', ev => {
-          ev.stopPropagation();
-          if (Date.now() < pianoSuppressClickUntil) return;
-          const curEp = loadEnhPrefs();
-          if (curEp.pianoAutoHide && !pianoRevealed) {
-            pianoTouchMode = true; pianoRevealed = true; syncPianoWave(-1); return;
-          }
-          try { def.run(); } catch {}
-          if (curEp.pianoAutoHide && pianoTouchMode) {
-            W.clearTimeout(pianoHideTimer);
-            pianoHideTimer = W.setTimeout(() => { pianoRevealed = false; syncPianoWave(-1); }, 300);
-          }
-        });
-        rail.appendChild(b);
-        pianoKeyEls.push(b);
-      };
       pinnedDefs.forEach(makeToolKey);
 
       if (popDefs.length) {
@@ -13262,6 +13273,9 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
         rail.appendChild(moreBtn);
         pianoKeyEls.push(moreBtn);
       }
+    }
+    if (showStandaloneOrgKey && !hasOrganizeToolKey) {
+      makeToolKey(orgToolDef);
     }
 
     if (Array.isArray(ep.pianoMixedOrder) && ep.pianoMixedOrder.length) {
@@ -13725,7 +13739,11 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
       const lbl = D.createElement('label');
       const cb = D.createElement('input');
       cb.type = 'checkbox';
-      cb.checked = key === 'pianoShowLabel' ? (ep[key] !== false) : !!ep[key];
+      cb.checked = key === 'pianoShowLabel'
+        ? (ep[key] !== false)
+        : key === 'pianoShowSettingsKey'
+          ? (ep.pianoShowSettingsKey === true || (ep.pianoShowSettingsKey == null && !!ep.dockModuleDisabled))
+          : !!ep[key];
       switchMap[key] = cb;
       if (key === 'pianoEnabled') enableCb = cb;
       if (key === 'pianoShowLabel') showLblCb = cb;
@@ -13766,6 +13784,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
 
     addSwitch('启用输入栏琴键快启', '开启后可在「调整大小 → 输入」里定制外观与配色', 'pianoEnabled');
     addSwitch('钉选后隐藏输入栏原按钮', '仅隐藏收进琴键的第三方输入栏按钮，绝不动原生 4 键', 'pianoHideOriginal');
+    addSwitch('猫猫头显示独立「整理收纳」设置键', '无需把悬浮球收进猫猫头即可直达设置；若仅开启猫猫头会默认显示，长按可拖动挪位', 'pianoShowSettingsKey');
     addSwitch('把已收纳的悬浮球也放进猫猫头', '魔法棒与悬浮球合二为一，全部收进底下猫猫头快启条（适合入口不多）', 'pianoIncludeDock');
     addSwitch('放进猫猫头后隐藏桌面悬浮条', '隐藏桌面悬浮条/书签，猫猫头末尾会自动留一枚「···」工具箱，也可下方自选常驻功能键', 'pianoHideDock');
 
@@ -20484,6 +20503,7 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
           if (typeof syncBookmarkDock === 'function') syncBookmarkDock();
         } catch {}
       }
+      try { if (typeof syncPianoDock === 'function') syncPianoDock(); } catch {}
       return this.getStates();
     },
     setSelectionEnabled(enabled) {
