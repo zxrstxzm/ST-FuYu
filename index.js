@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.10.13';
-const __FUYU_EXT_BUILD = 202612230221;
+const __FUYU_EXT_BUILD = 202612280656;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -3881,7 +3881,7 @@ function floatingDockV50() {
   }
   function positionPanelByEntry(item, node) {
     if (!elementVisible(node) || !elementVisible(item.entry)) return;
-    if (node.id === 'sttts-panel' || node.closest?.('#sttts-panel')) return;
+    if (node.id === 'sttts-panel' || node.closest?.('#sttts-panel') || node.closest?.('#elsewhere-world-root .ew-overlay')) return;
     if (preserveViewportPanel(item, node)) return;
     const view = viewOf(node), r = node.getBoundingClientRect();
     // Full-screen dialogs and overlays retain their original placement.
@@ -3937,7 +3937,7 @@ function floatingDockV50() {
   }
   function preserveViewportPanel(item, node) {
     if (!elementVisible(node)) return false;
-    if (node.id === 'sttts-panel' || node.closest?.('#sttts-panel')) return false;
+    if (node.id === 'sttts-panel' || node.closest?.('#sttts-panel') || node.closest?.('#elsewhere-world-root .ew-overlay')) return false;
     let surface = viewportSurface(item, node) ? node : null;
     const view = viewOf(node), r = node.getBoundingClientRect();
     // A large editor inside a viewport overlay keeps the overlay's own flex/grid layout.
@@ -7585,7 +7585,8 @@ function floatingDockV50() {
     { id:'st-iphonie', name:'iPhonie', entry:'#sttts-floating,#sttts-floating .orb,#sttts-floating .hit,#sttts-open,#sttts-wand-entry', target:'#sttts-floating .orb,#sttts-open,#sttts-wand-entry', launcher:'#sttts-floating', panel:'#sttts-panel[open]', strategy:'native', api:'stIphonie', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['打开小手机，可拖动','展开 ST-iPhonie 悬浮球','展开 ST-iPhonie 悬浮条','ST-iPhonie'] },
     { id:'transam-console', name:'TRANS-AM 控制台', entry:'.ta-fab-pod,.ta-fab-orb,.ta-fab-tier,.ta-edge-tab', target:'.ta-fab-orb', launcher:'.ta-fab-pod', panel:'.ta-console-shell', close:'[data-panel-close],.ta-foot-close', strategy:'native', api:'__TA_REQUEST_VARIATION_V1__', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['TRANS-AM 看板娘','按住拖拽（靠边 0.9s 收为书签条），点击打开完整控制台','TRANS-AM 控制台'] },
     { id:'lachesis-ball', name:'拉刻西斯', entry:'#lachesis-ball-host .lx-ball,#lachesis-ball-host .lx-mark', target:'#lachesis-ball-host .lx-ball', launcher:'#lachesis-ball-host .lx-ball', panel:'#lachesis-ball-host .lx-panel', close:'#lachesis-ball-host .lx-x,#lachesis-ball-host .lx-scrim', strategy:'pointer', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['打开拉刻西斯','拉刻西斯'] },
-    { id:'gm-engine', name:'GM 调度引擎', entry:'#gmplug-orb,#gmplug-mi', target:'#gmplug-orb,#gmplug-mi', launcher:'#gmplug-orb', panel:'#gmplug-panel', close:'#gmplug-close', strategy:'pointer', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['GM 调度台（拖动可移动；贴边自动收起）','GM 调度台','GM 调度引擎'] }
+    { id:'gm-engine', name:'GM 调度引擎', entry:'#gmplug-orb,#gmplug-mi', target:'#gmplug-orb,#gmplug-mi', launcher:'#gmplug-orb', panel:'#gmplug-panel', close:'#gmplug-close', strategy:'pointer', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['GM 调度台（拖动可移动；贴边自动收起）','GM 调度台','GM 调度引擎'] },
+    { id:'elsewhere-world', name:'彼方世界', entry:'#elsewhere-world-root .ew-orb', target:'#elsewhere-world-root .ew-orb', launcher:'#elsewhere-world-root .ew-orb', panel:'#elsewhere-world-root .ew-overlay', close:'.ew-icon-btn[aria-label="收起工作台"]', strategy:'native', fastPanel:true, fastReplay:true, topLayer:false, defaultLabels:['彼方世界工作台（可拖拽移动）','彼方世界（点击打开，按住可拖拽）','彼方世界工作台（有未读来信）','彼方世界工作台（已全局关闭）','彼方世界'] }
   ];
   var clipStyles = new Map();
   var introCleanups = new Map();
@@ -7753,6 +7754,7 @@ function floatingDockV50() {
     if (profile.id === 'st-iphonie') return panel.open === true || panel.hasAttribute('open');
     if (profile.id === 'lachesis-ball') return panel.classList.contains('is-open');
     if (profile.id === 'gm-engine') return panel.style.display !== 'none' && stylesOf(panel).display !== 'none';
+    if (profile.id === 'elsewhere-world') return panel.isConnected && stylesOf(panel).display !== 'none';
     if (profile.id === 'transam-console') return !panel.hidden && stylesOf(panel).display !== 'none';
     if (profile.id === 'wn-status-terminal') return panel.isConnected && stylesOf(panel).display !== 'none' && panel.getClientRects().length > 0;
     if (panel.id === 'st-chatu8-ai-dialog' || panel.id === 'st-chatu8-settings-panel') return panel.classList.contains('active');
@@ -7826,6 +7828,12 @@ function floatingDockV50() {
     if (panels.length) {
       item.actionObserver = new view.MutationObserver(() => item.inspectAction?.());
       for (const panel of panels) item.actionObserver.observe(panel,{attributes:true,attributeFilter:['class','style','hidden','open']});
+    } else if (profile.id === 'elsewhere-world') {
+      const ewRoot = doc.getElementById('elsewhere-world-root');
+      if (ewRoot) {
+        item.actionObserver = new view.MutationObserver(() => item.inspectAction?.());
+        item.actionObserver.observe(ewRoot,{childList:true,subtree:true});
+      }
     } else if (profile.host) {
       const rootScope = target.getRootNode?.();
       if (rootScope && rootScope !== doc) {
@@ -7840,6 +7848,7 @@ function floatingDockV50() {
     if (item.disposed || item.paused || item.record?.restored) { clearSelectedStatus(item); return; }
     syncAcuDeskPet(item);
     syncYanHuoStatus(item);
+    syncElsewhereWorldStatus(item);
     syncWnStatusFab(item);
     const source = item.target?.isConnected ? item.target : null;
     const map = source && selectedProfile(source)?.status;
@@ -7949,6 +7958,7 @@ function floatingDockV50() {
   function clearSelectedStatus(item) {
     clearAcuDeskPet(item);
     clearYanHuoStatus(item);
+    clearElsewhereWorldStatus(item);
     clearWnStatusFab(item);
     item.statusObserver?.disconnect();
     item.statusObserver = null;
@@ -9695,6 +9705,14 @@ aside[data-fd-editor=true] input[type=range]:active::-webkit-slider-thumb{transf
 @keyframes fdYhSpin{to{transform:rotate(360deg)}}
 @keyframes fdYhFlicker{0%,100%{transform:scale(1) rotate(0deg);opacity:1}50%{transform:scale(1.08) rotate(-3deg);opacity:.84}}
 @keyframes fdYhErrPulse{0%,100%{opacity:.55}50%{opacity:1}}
+#floating-dock-native .fd-entry .fd-ew-ring{position:absolute;inset:-2px;border-radius:inherit;border:2px solid transparent;pointer-events:none;z-index:3;box-sizing:border-box}
+#floating-dock-native .fd-entry[data-fd-ew-busy="1"] .fd-ew-ring{border-top-color:var(--fd-accent,#677cff);border-right-color:color-mix(in srgb,var(--fd-accent,#677cff) 42%,transparent);animation:fdYhSpin 1.2s linear infinite}
+#floating-dock-native .fd-entry[data-fd-ew-busy="1"] .fd-icon{animation:fdYhFlicker 1.5s ease-in-out infinite}
+#floating-dock-native .fd-entry[data-fd-ew-paused="1"] .fd-icon{opacity:.54;filter:grayscale(.65)}
+#floating-dock-native .fd-entry[data-fd-ew-motion="0"] .fd-ew-ring,#floating-dock-native .fd-entry[data-fd-ew-motion="0"] .fd-icon,#floating-dock-native .fd-entry[data-fd-ew-motion="0"] .fd-ew-dot{animation:none!important}
+#floating-dock-native .fd-entry .fd-ew-dot{position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;z-index:4;pointer-events:none;background:#d99a2b;box-shadow:0 0 0 2px var(--fd-bg,#fff);animation:fdEwBeacon 2.2s ease-in-out infinite}
+@keyframes fdEwBeacon{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.86)}}
+#fd-piano-host .fd-piano-key[data-fd-ew-busy="1"] .fd-piano-ico{animation:fdPianoPulse 1.2s ease-in-out infinite}
 #floating-dock-native .fd-wn-phone-visual{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;overflow:visible!important;transform:none!important}
 #floating-dock-native .fd-wn-ph-body{position:relative;display:block;height:92%;width:auto;max-width:78%;aspect-ratio:40/68;border-radius:6px;padding:2px;box-sizing:border-box;background:linear-gradient(145deg,#3a4052 0%,#1c2030 55%,#0f121b 100%);box-shadow:0 2px 6px rgba(0,0,0,.34),inset 0 0 0 1px rgba(255,255,255,.18);transform:none!important}
 #floating-dock-native .fd-wn-ph-sidebtn{position:absolute;right:-1.5px;top:24%;width:1.5px;height:16%;border-radius:1px;background:#4a5064;pointer-events:none}
@@ -10715,6 +10733,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     if (bgBlacklist && item.record?.id && bgBlacklist.has(item.record.id)) return false;
     if (item.entry?.dataset?.fdPetState === 'working') return true;
     if (item.entry?.dataset?.fdYhUpdating === '1') return true;
+    if (item.entry?.dataset?.fdEwBusy === '1') return true;
     if (item.statusFrame?.dataset?.gen === 'running') return true;
     const src = item.target?.isConnected ? item.target : item.node;
     if (src?.dataset?.gen === 'running') return true;
@@ -11109,6 +11128,127 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
       }
     }
     item.yhLastSig = yhSig;
+    syncFoldedBgWorking();
+  }
+
+  function findElsewhereWorldOrb(item) {
+    if (!item) return null;
+    for (const cand of [item.target, item.node]) {
+      if (!cand?.isConnected) continue;
+      if (cand.matches?.('#elsewhere-world-root .ew-orb')) return cand;
+      const inner = cand.querySelector?.('.ew-orb');
+      if (inner && inner.closest?.('#elsewhere-world-root')) return inner;
+    }
+    return null;
+  }
+
+  function clearElsewhereWorldStatus(item) {
+    if (!item) return;
+    item.ewObserver?.disconnect();
+    item.ewObserver = null;
+    if (item.ewOrb?.isConnected) {
+      try { item.ewOrb.removeAttribute('data-fd-docked'); } catch {}
+    }
+    item.ewOrb = null;
+    if (item.ewOverlayGuard) {
+      try { item.ewOverlayGuard(); } catch {}
+      item.ewOverlayGuard = null;
+    }
+    const entry = item.entry;
+    if (entry) {
+      entry.removeAttribute('data-fd-ew-busy');
+      entry.removeAttribute('data-fd-ew-alert');
+      entry.removeAttribute('data-fd-ew-paused');
+      entry.removeAttribute('data-fd-ew-motion');
+      entry.querySelector('.fd-ew-ring')?.remove();
+      entry.querySelector('.fd-ew-dot')?.remove();
+    }
+    syncFoldedBgWorking();
+  }
+
+  function syncElsewhereWorldStatus(item) {
+    if (!item || item.disposed || item.paused || item.record?.restored) { clearElsewhereWorldStatus(item); return; }
+    const orb = findElsewhereWorldOrb(item);
+    if (!orb || !item.entry) { clearElsewhereWorldStatus(item); return; }
+    ensureExtraStyles();
+    if (orb.getAttribute('data-fd-docked') !== '1') {
+      try { orb.setAttribute('data-fd-docked', '1'); } catch {}
+    }
+    const ewRoot = orb.closest('#elsewhere-world-root');
+    if (ewRoot && !item.ewOverlayGuard) {
+      let downInsideShell = false;
+      const onDown = ev => { downInsideShell = !!ev.target?.closest?.('.ew-shell'); };
+      const onClick = ev => {
+        if (downInsideShell && ev.target?.matches?.('.ew-overlay')) {
+          ev.stopImmediatePropagation();
+          ev.preventDefault();
+        }
+        downInsideShell = false;
+      };
+      const onReset = () => { W.setTimeout(() => { downInsideShell = false; }, 0); };
+      ewRoot.addEventListener('pointerdown', onDown, true);
+      ewRoot.addEventListener('mousedown', onDown, true);
+      ewRoot.addEventListener('click', onClick, true);
+      ewRoot.addEventListener('pointercancel', onReset, true);
+      item.ewOverlayGuard = () => {
+        ewRoot.removeEventListener('pointerdown', onDown, true);
+        ewRoot.removeEventListener('mousedown', onDown, true);
+        ewRoot.removeEventListener('click', onClick, true);
+        ewRoot.removeEventListener('pointercancel', onReset, true);
+      };
+    }
+    if (item.ewOrb !== orb) {
+      item.ewObserver?.disconnect();
+      item.ewOrb = orb;
+      try {
+        const Obs = viewOf(orb).MutationObserver || MutationObserver;
+        item.ewObserver = new Obs(() => syncElsewhereWorldStatus(item));
+        item.ewObserver.observe(orb, { attributes: true, attributeFilter: ['class', 'title', 'aria-label'], childList: true });
+      } catch {}
+    }
+    const entry = item.entry;
+    const busy = orb.classList.contains('is-busy') || !!orb.querySelector('.ew-orb-ring');
+    const alert = orb.classList.contains('is-alert') || !!orb.querySelector('.ew-orb-dot');
+    const paused = orb.classList.contains('is-paused');
+    if (busy) entry.setAttribute('data-fd-ew-busy', '1');
+    else entry.removeAttribute('data-fd-ew-busy');
+    if (alert) entry.setAttribute('data-fd-ew-alert', '1');
+    else entry.removeAttribute('data-fd-ew-alert');
+    if (paused) entry.setAttribute('data-fd-ew-paused', '1');
+    else entry.removeAttribute('data-fd-ew-paused');
+    if (item.record?.fdMotionOff === true) entry.setAttribute('data-fd-ew-motion', '0');
+    else entry.removeAttribute('data-fd-ew-motion');
+
+    if (busy) {
+      if (!entry.querySelector('.fd-ew-ring')) {
+        const ring = D.createElement('span');
+        ring.className = 'fd-ew-ring';
+        ring.setAttribute('aria-hidden', 'true');
+        entry.appendChild(ring);
+      }
+    } else entry.querySelector('.fd-ew-ring')?.remove();
+
+    if (alert) {
+      if (!entry.querySelector('.fd-ew-dot')) {
+        const dot = D.createElement('span');
+        dot.className = 'fd-ew-dot';
+        dot.setAttribute('aria-hidden', 'true');
+        entry.appendChild(dot);
+      }
+    } else entry.querySelector('.fd-ew-dot')?.remove();
+
+    const baseName = item.record?.label || item.label || '彼方世界';
+    const statusText = busy ? '运转中' : alert ? '有未读来信' : paused ? '已暂停' : '';
+    entry.title = statusText ? (baseName + ' · ' + statusText) : baseName;
+    const ewSig = (busy ? 'busy' : '') + '|' + (alert ? 'alert' : '') + '|' + (paused ? 'paused' : '');
+    if (item.ewLastSig !== undefined && item.ewLastSig !== ewSig && loadEnhPrefs().islandToastEnabled && typeof pushIslandToast === 'function') {
+      if (busy && !item.ewLastSig.startsWith('busy|')) {
+        pushIslandToast('spin', baseName + '：幕后运转中…');
+      } else if (!busy && item.ewLastSig.startsWith('busy|')) {
+        pushIslandToast('ok', baseName + ' · 运转完成');
+      }
+    }
+    item.ewLastSig = ewSig;
     syncFoldedBgWorking();
   }
 
@@ -13128,6 +13268,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
           try {
             const allowMotion = rec?.fdMotionOff !== true;
             if (allowMotion && item.entry?.dataset?.fdYhUpdating === '1') btn.setAttribute('data-fd-yh-updating', '1');
+            if (allowMotion && item.entry?.dataset?.fdEwBusy === '1') btn.setAttribute('data-fd-ew-busy', '1');
             const richIcon = item.entry?.querySelector('.fd-icon,.fd-yuzi-visual');
             const img = item.entry?.querySelector('img');
             const svg = item.entry?.querySelector('svg');
