@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612291346;
+const __FUYU_EXT_BUILD = 202612291354;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -4823,6 +4823,15 @@ function floatingDockV50() {
       });
       W.requestAnimationFrame(() => { if (ui.isConnected) ui.appendChild(resizer); });
     }
+    const paintRange = el => {
+      if (!el || el.type !== 'range') return;
+      const mn = parseFloat(el.min || '0'), mx = parseFloat(el.max || '100'), val = parseFloat(el.value || '0');
+      const pct = mx > mn ? Math.max(0, Math.min(100, ((val - mn) / (mx - mn)) * 100)) : 0;
+      el.style.setProperty('--fd-rng-pct', pct.toFixed(1) + '%');
+    };
+    ui.addEventListener('input', ev => { if (ev.target?.type === 'range') paintRange(ev.target); }, true);
+    W.requestAnimationFrame(() => { if (ui.isConnected) ui.querySelectorAll('input[type=range]').forEach(paintRange); });
+    W.setTimeout(() => { if (ui.isConnected) ui.querySelectorAll('input[type=range]').forEach(paintRange); }, 180);
     if (learning.editorPosition) {
       const z = parseFloat(ui.dataset.fdZoom) || 1;
       ui.dataset.fdPlaced = 'true';
@@ -10507,7 +10516,13 @@ html aside[data-fd-editor=true]{width:min(338px,calc(100vw - 20px))!important;ma
 html aside[data-fd-editor=true]::-webkit-scrollbar,html aside[data-fd-editor=true] *::-webkit-scrollbar,#fd-quick-guide-modal .fd-qg-body::-webkit-scrollbar,#fd-cdd-menu::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 #fd-quick-guide-modal .fd-qg-body,#fd-cdd-menu{scrollbar-width:none!important;-ms-overflow-style:none!important}
 html aside[data-fd-editor=true] .fd-size-row{margin:9px 0!important;gap:4px 8px!important}
-html aside[data-fd-editor=true] .fd-size-row input[type=range]{min-height:22px!important}
+html aside[data-fd-editor=true] input[type=range]{-webkit-appearance:none!important;appearance:none!important;height:5px!important;min-height:5px!important;max-height:5px!important;margin:7px 0!important;padding:0!important;border:0!important;border-radius:999px!important;background:linear-gradient(90deg,var(--fd-ui-accent,#3d7a63) 0%,var(--fd-ui-accent,#3d7a63) var(--fd-rng-pct,0%),color-mix(in srgb,var(--fd-ui-text,#2c313c) 14%,transparent) var(--fd-rng-pct,0%),color-mix(in srgb,var(--fd-ui-text,#2c313c) 14%,transparent) 100%)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.08)!important;outline:none!important;cursor:pointer!important}
+html aside[data-fd-editor=true] input[type=range]::-webkit-slider-runnable-track{height:5px!important;border-radius:999px!important;background:transparent!important}
+html aside[data-fd-editor=true] input[type=range]::-webkit-slider-thumb{-webkit-appearance:none!important;appearance:none!important;width:15px!important;height:15px!important;margin-top:-5px!important;border-radius:50%!important;background:#fff!important;border:1.5px solid color-mix(in srgb,var(--fd-ui-accent,#3d7a63) 78%,transparent)!important;box-shadow:0 1.5px 5px rgba(15,23,42,.22),0 0 0 2px rgba(255,255,255,.5)!important;cursor:grab!important;transition:transform .14s cubic-bezier(.34,1.56,.64,1),box-shadow .16s ease!important}
+html aside[data-fd-editor=true] input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.1)!important;box-shadow:0 2px 7px rgba(15,23,42,.26),0 0 0 4px color-mix(in srgb,var(--fd-ui-accent,#3d7a63) 18%,transparent)!important}
+html aside[data-fd-editor=true] input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)!important;cursor:grabbing!important;box-shadow:0 2px 9px rgba(15,23,42,.28),0 0 0 5px color-mix(in srgb,var(--fd-ui-accent,#3d7a63) 26%,transparent)!important}
+html aside[data-fd-editor=true] input[type=range]::-moz-range-track{height:5px!important;border-radius:999px!important;background:transparent!important;border:0!important}
+html aside[data-fd-editor=true] input[type=range]::-moz-range-thumb{width:15px!important;height:15px!important;border-radius:50%!important;background:#fff!important;border:1.5px solid color-mix(in srgb,var(--fd-ui-accent,#3d7a63) 78%,transparent)!important;box-shadow:0 1.5px 5px rgba(15,23,42,.22)!important;cursor:grab!important}
 html aside[data-fd-editor=true] .fd-enh-card{padding:9px 11px!important;gap:7px!important}
 html aside[data-fd-editor=true] .fd-enh-row{padding:3px 0!important;min-height:28px!important}
 html aside[data-fd-editor=true] button.fd-bm-chip{min-height:26px!important;height:auto!important;padding:4px 8px!important;font-size:11px!important;border-radius:8px!important}
