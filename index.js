@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612291415;
+const __FUYU_EXT_BUILD = 202612291429;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -4830,6 +4830,28 @@ function floatingDockV50() {
       el.style.setProperty('--fd-rng-pct', pct.toFixed(1) + '%');
     };
     ui.addEventListener('input', ev => { if (ev.target?.type === 'range') paintRange(ev.target); }, true);
+    let edTouchY = 0, edSwiped = false, edSwipeEndAt = 0;
+    ui.addEventListener('pointerdown', ev => {
+      edTouchY = ev.clientY || 0; edSwiped = false;
+      if (!ev.target?.closest?.('input,textarea,select')) {
+        const ae = D.activeElement;
+        if (ae && ui.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) {
+          try { ae.blur(); } catch {}
+        }
+      }
+    }, true);
+    ui.addEventListener('pointermove', ev => {
+      if (Math.abs((ev.clientY || 0) - edTouchY) > 8) edSwiped = true;
+    }, true);
+    ui.addEventListener('pointerup', () => {
+      if (edSwiped) { edSwipeEndAt = Date.now(); edSwiped = false; }
+    }, true);
+    ui.addEventListener('focusin', ev => {
+      const t = ev.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') && t.type !== 'range' && t.type !== 'checkbox' && Date.now() - edSwipeEndAt < 220) {
+        try { t.blur(); } catch {}
+      }
+    }, true);
     W.requestAnimationFrame(() => { if (ui.isConnected) ui.querySelectorAll('input[type=range]').forEach(paintRange); });
     W.setTimeout(() => { if (ui.isConnected) ui.querySelectorAll('input[type=range]').forEach(paintRange); }, 180);
     if (learning.editorPosition) {
@@ -10549,8 +10571,9 @@ html aside[data-fd-editor=true] .fd-editor-resizer:hover,html aside[data-fd-edit
 html aside[data-fd-editor=true] .fd-editor-resizer svg{width:9px!important;height:9px!important;display:block!important;fill:none!important;stroke:currentColor!important;stroke-width:1.4!important;stroke-linecap:round!important;pointer-events:none!important}
 html aside[data-fd-editor=true] .fd-editor-resizer .fd-zoom-badge{position:absolute!important;right:18px!important;bottom:1px!important;padding:2px 6px!important;border-radius:999px!important;background:var(--fd-ui-text,#1d2129)!important;color:var(--fd-ui-bg,#fff)!important;font-size:9.5px!important;font-weight:700!important;line-height:1.25!important;white-space:nowrap!important;pointer-events:none!important;display:none!important}
 html aside[data-fd-editor=true] .fd-editor-resizer.is-dragging .fd-zoom-badge{display:inline-block!important}
-#fd-cdd-menu{position:fixed!important;z-index:2147483646!important;min-width:144px!important;max-height:230px!important;overflow-y:auto!important;padding:5px!important;border-radius:16px!important;background:var(--fd-cdd-bg,#fff)!important;color:var(--fd-cdd-fg,#1d2129)!important;border:1px solid var(--fd-cdd-border,rgba(15,23,42,.12))!important;box-shadow:0 16px 38px rgba(15,23,42,.18)!important;display:flex!important;flex-direction:column!important;gap:2px!important;opacity:0!important;pointer-events:none!important;transform:translateY(-4px) scale(.98)!important;transition:opacity .14s ease,transform .15s ease!important;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif!important}
-#fd-cdd-menu.is-show{opacity:1!important;pointer-events:auto!important;transform:translateY(0) scale(1)!important}
+#fd-cdd-menu{position:fixed!important;margin:0!important;z-index:2147483646!important;min-width:144px!important;max-height:230px!important;overflow-y:auto!important;padding:5px!important;border-radius:16px!important;background:var(--fd-cdd-bg,#fff)!important;color:var(--fd-cdd-fg,#1d2129)!important;border:1px solid var(--fd-cdd-border,rgba(15,23,42,.12))!important;box-shadow:0 16px 38px rgba(15,23,42,.18)!important;display:none!important;flex-direction:column!important;gap:2px!important;opacity:0!important;pointer-events:none!important;transform:translateY(-4px) scale(.98)!important;transition:opacity .14s ease,transform .15s ease!important;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif!important}
+#fd-cdd-menu::backdrop{display:none!important}
+#fd-cdd-menu.is-show{display:flex!important;opacity:1!important;pointer-events:auto!important;transform:translateY(0) scale(1)!important}
 #fd-cdd-menu .fd-cdd-opt{border:0!important;background:transparent!important;color:inherit!important;padding:7px 10px!important;border-radius:11px!important;font:inherit!important;font-size:12px!important;font-weight:500!important;text-align:left!important;cursor:pointer!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;transition:background .12s ease!important}
 #fd-cdd-menu .fd-cdd-opt:hover,#fd-cdd-menu .fd-cdd-opt.is-selected{background:var(--fd-cdd-hover,rgba(127,127,127,.11))!important}
 #fd-cdd-menu .fd-cdd-opt.is-selected{font-weight:700!important}
@@ -10583,7 +10606,7 @@ html aside[data-fd-editor=true] .fd-soft-seg button,.fd-soft-seg button{flex:1!i
 html aside[data-fd-editor=true] .fd-soft-seg button.is-on,.fd-soft-seg button.is-on{background:var(--fd-ui-card,#fff)!important;color:var(--fd-ui-text)!important;box-shadow:0 2px 6px rgba(15,23,42,.08)!important}
 html aside[data-fd-editor=true] .fd-org-tab{min-height:27px!important;height:27px!important;font-size:11.5px!important;padding:0 4px!important}
 html aside[data-fd-editor=true] .fd-tool-btn{min-height:30px!important;height:30px!important;font-size:11.5px!important;padding:0 10px!important}
-html aside[data-fd-editor=true] .fd-org-search{min-height:30px!important;height:30px!important;font-size:12px!important}
+html aside[data-fd-editor=true] input.fd-org-search,html aside[data-fd-editor=true] .fd-org-search{min-height:30px!important;height:30px!important;padding:0 30px 0 34px!important;text-indent:0!important;font-size:12px!important;box-sizing:border-box!important}
 .fd-tool-card{background:var(--fd-ui-card,rgba(127,127,127,.06))!important;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.14))!important;border-radius:18px!important;padding:12px!important;display:flex!important;flex-direction:column!important;gap:9px!important}
 .fd-tool-card-hd{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;font-size:13px!important;font-weight:700!important;color:var(--fd-ui-text)!important}
 .fd-tool-btns{display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px!important}
@@ -10765,7 +10788,10 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
   function closeFdDropdown() {
     if (fdCddActiveBtn) fdCddActiveBtn.classList.remove('is-open');
     fdCddActiveBtn = null;
-    if (fdCddMenu) fdCddMenu.classList.remove('is-show');
+    if (fdCddMenu) {
+      fdCddMenu.classList.remove('is-show');
+      try { if (fdCddMenu.matches?.(':popover-open')) fdCddMenu.hidePopover(); } catch {}
+    }
   }
 
   function enhanceSelectsIn(container) {
@@ -10804,6 +10830,7 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
           fdCddMenu = D.createElement('div');
           fdCddMenu.id = 'fd-cdd-menu';
           fdCddMenu.setAttribute('data-floating-dock-ignore', '1');
+          try { fdCddMenu.setAttribute('popover', 'manual'); } catch {}
           (D.body || D.documentElement).appendChild(fdCddMenu);
         }
         const dark = root.dataset.theme === 'dark';
@@ -10835,13 +10862,16 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
         }
         const r = btn.getBoundingClientRect();
         const mw = Math.max(r.width, 148);
-        fdCddMenu.style.width = mw + 'px';
-        fdCddMenu.style.left = Math.max(10, Math.min((W.innerWidth || 390) - mw - 10, r.left)) + 'px';
+        fdCddMenu.style.setProperty('width', Math.round(mw) + 'px', 'important');
+        fdCddMenu.style.setProperty('left', Math.round(Math.max(10, Math.min((W.innerWidth || 390) - mw - 10, r.left))) + 'px', 'important');
+        fdCddMenu.style.setProperty('right', 'auto', 'important');
+        fdCddMenu.style.setProperty('bottom', 'auto', 'important');
         fdCddMenu.classList.add('is-show');
+        try { if (typeof fdCddMenu.showPopover === 'function') { if (fdCddMenu.matches?.(':popover-open')) fdCddMenu.hidePopover(); fdCddMenu.showPopover(); } } catch {}
         const mh = fdCddMenu.offsetHeight || 160;
         let top = r.bottom + 6;
         if (top + mh > (W.innerHeight || 844) - 10) top = Math.max(10, r.top - mh - 6);
-        fdCddMenu.style.top = top + 'px';
+        fdCddMenu.style.setProperty('top', Math.round(top) + 'px', 'important');
       };
     }
   }
@@ -10976,6 +11006,27 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
       foldLabel: foldNames[state.foldStyle] || '小球'
     };
   }
+
+  var fdLastDockTouchAt = 0;
+  D.addEventListener('pointerdown', ev => {
+    const t = ev.target;
+    if (t?.closest?.('#fd-piano-host,#floating-dock-native,#fd-bookmark-host')) {
+      fdLastDockTouchAt = Date.now();
+    }
+  }, true);
+  D.addEventListener('mousedown', ev => {
+    const t = ev.target;
+    if (t?.closest?.('#fd-piano-host .fd-piano-rim,#fd-piano-host .fd-piano-key,#fd-piano-host .fd-piano-zone')) {
+      fdLastDockTouchAt = Date.now();
+      try { ev.preventDefault(); } catch {}
+    }
+  }, true);
+  D.addEventListener('focusin', ev => {
+    const t = ev.target;
+    if (t && (t.id === 'send_textarea' || t.closest?.('#send_form')) && Date.now() - fdLastDockTouchAt < 380) {
+      try { t.blur(); } catch {}
+    }
+  }, true);
 
   D.addEventListener('click', ev => {
     if (!ev.target?.closest?.('.fd-tip-btn')) hideFdTip();
@@ -13003,12 +13054,24 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
         return wrap;
       }
       if (faEl) {
+        const cleanFa = [...(faEl.classList || [])].filter(c => /^(fa|fas|far|fab|fal|fat|fad|fa-.+)$/.test(c));
         const ic = D.createElement('i');
-        ic.className = faEl.className;
+        ic.className = cleanFa.length ? cleanFa.join(' ') : faEl.className;
+        ic.style.cssText = 'font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin:0;padding:0;position:static;opacity:1;visibility:visible';
         ic.setAttribute('aria-hidden', 'true');
         wrap.appendChild(ic);
         return wrap;
       }
+      try {
+        const bgImg = stylesOf(el).backgroundImage;
+        if (bgImg && bgImg !== 'none' && bgImg.includes('url(')) {
+          const b = D.createElement('span');
+          b.style.cssText = 'display:block;width:15px;height:15px;background-size:contain;background-position:center;background-repeat:no-repeat';
+          b.style.backgroundImage = bgImg;
+          wrap.appendChild(b);
+          return wrap;
+        }
+      } catch {}
       const txt = (el.textContent || '').trim();
       if (txt && txt.length <= 3) {
         wrap.textContent = txt;
@@ -15357,17 +15420,19 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
       }
 
       const liveEntries = ep.pianoItems
-        .map((rec, idx) => ({ rec, idx }))
-        .filter(x => !!resolvePianoTarget(x.rec));
+        .map((rec, idx) => ({ rec, idx, target: resolvePianoTarget(rec) }))
+        .filter(x => !!x.target);
       if (liveEntries.length) {
         const pList = D.createElement('div');
         pList.className = 'fd-sel-list';
-        liveEntries.forEach(({ rec, idx }, pos) => {
+        liveEntries.forEach(({ rec, idx, target }, pos) => {
           const r = D.createElement('div');
           r.className = 'fd-sel-row';
-          const dot = D.createElement('span');
-          dot.className = 'fd-sel-dot';
-          dot.setAttribute('aria-hidden', 'true');
+          const icoBox = D.createElement('span');
+          icoBox.className = 'fd-piano-cand-ico';
+          icoBox.style.cssText = 'width:24px;height:24px;border-radius:7px;flex:none;display:inline-flex;align-items:center;justify-content:center';
+          icoBox.setAttribute('aria-hidden', 'true');
+          icoBox.appendChild(clonePianoIconNode(target, rec.label));
           const inp = D.createElement('input');
           inp.type = 'text';
           inp.className = 'fd-sel-name-input';
@@ -15403,7 +15468,7 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
             saveEnhPrefs(); syncPianoDock(); updateCount(); renderDynamic();
           };
           acts.append(up, dn, del);
-          r.append(dot, inp, acts);
+          r.append(icoBox, inp, acts);
           pList.appendChild(r);
         });
         dynamicWrap.appendChild(pList);
