@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612291324;
+const __FUYU_EXT_BUILD = 202612291332;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -4759,9 +4759,9 @@ function floatingDockV50() {
       if (savedZ !== 1) applyEdZoom(savedZ, false);
       const resizer = D.createElement('div');
       resizer.className = 'fd-editor-resizer';
-      resizer.title = '拖动等比缩放面板（双击恢复 100%）';
-      resizer.setAttribute('aria-label', '拖动等比缩放面板');
-      resizer.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M11 3L3 11M11 7.5L7.5 11"/></svg><span class="fd-zoom-badge">100%</span>';
+      resizer.title = '按住拖动放大/缩小面板（双击恢复默认）';
+      resizer.setAttribute('aria-label', '按住拖动放大或缩小面板');
+      resizer.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5l-5 5M6.5 13.5h-4v-4M2.5 13.5l5-5"/></svg><span class="fd-zoom-badge">100%</span>';
       const zBadge = resizer.querySelector('.fd-zoom-badge');
       let rz = null;
       resizer.addEventListener('pointerdown', ev => {
@@ -7357,22 +7357,20 @@ function floatingDockV50() {
     ui.style.setProperty('touch-action','pan-y','important');
     ui.style.setProperty('height','auto','important');
     if(mobile || sideWidth<240 && Math.max(above,below)<320){
-      // On a phone the organizer owns the viewport instead of the dock's leftover gap.
-      const panelWidth=Math.min(mobile?560:420,bounds.width);
+      const panelWidth=Math.min(mobile?380:356,bounds.width);
       ui.style.setProperty('width',panelWidth+'px','important');
       ui.style.setProperty('left',(bounds.left+(bounds.width-panelWidth)/2)+'px','important');
       ui.style.setProperty('top',bounds.top+'px','important');
       ui.style.setProperty('max-height',bounds.height+'px','important');
-      if(mobile)ui.style.setProperty('height',bounds.height+'px','important');
     }
     else if (sideWidth >= 240) {
-      const panelWidth = Math.min(420,sideWidth);
+      const panelWidth = Math.min(356,sideWidth);
       ui.style.setProperty('width',panelWidth + 'px','important');
       ui.style.setProperty('left',(leftSpace>rightSpace?rect.left-gap-panelWidth:rect.right+gap)+'px','important');
       ui.style.setProperty('top',bounds.top+'px','important');
       ui.style.setProperty('max-height',bounds.height+'px','important');
     } else {
-      ui.style.setProperty('width',Math.min(420,bounds.width)+'px','important');
+      ui.style.setProperty('width',Math.min(356,bounds.width)+'px','important');
       ui.style.setProperty('left',bounds.left+'px','important');
       ui.style.setProperty('top',(above>=below?bounds.top:rect.bottom+gap)+'px','important');
       ui.style.setProperty('max-height',Math.max(above,below)+'px','important');
@@ -10475,35 +10473,32 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip{display:inl
 html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=color]{width:20px!important;min-width:20px!important;max-width:20px!important;height:20px!important;min-height:20px!important;max-height:20px!important;padding:0!important;margin:0!important;border-radius:50%!important;flex:none!important;background:transparent!important}
 html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=color]::-webkit-color-swatch-wrapper{padding:0!important;margin:0!important}
 html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=color]::-webkit-color-swatch{border:0!important;border-radius:50%!important}
-/* v50.11.0 UI Polish: Compact Panel, High-Specificity Controls, 15px Info Tip, Custom Rounded Dropdown, Resizer */
-html body aside[data-fd-editor=true]{width:min(338px,calc(100vw - 20px))!important;max-width:min(358px,calc(100vw - 16px))!important;padding:11px 12px!important;font-size:12px!important;line-height:1.45!important}
-html body aside[data-fd-editor=true] .fd-size-row{margin:9px 0!important;gap:4px 8px!important}
-html body aside[data-fd-editor=true] .fd-size-row input[type=range]{min-height:22px!important}
-html body aside[data-fd-editor=true] .fd-enh-card{padding:9px 11px!important;gap:7px!important}
-html body aside[data-fd-editor=true] .fd-enh-row{padding:3px 0!important;min-height:28px!important}
-html body aside[data-fd-editor=true] button.fd-bm-chip{min-height:26px!important;height:auto!important;padding:4px 8px!important;font-size:11px!important;border-radius:8px!important}
-html body aside[data-fd-editor=true] .fd-bm-mini-btn,html body aside[data-fd-editor=true] button.fd-bm-mini-btn{min-height:25px!important;height:25px!important;padding:0 8px!important;font-size:11px!important;border-radius:8px!important}
-html body aside[data-fd-editor=true] button.fd-bm-preset-btn{min-height:28px!important;padding:5px 4px!important;font-size:11px!important}
-html body aside[data-fd-editor=true] button.fd-tip-btn,.fd-tip-btn{position:relative!important;width:15px!important;min-width:15px!important;max-width:15px!important;height:15px!important;min-height:15px!important;max-height:15px!important;border-radius:999px!important;border:1px solid color-mix(in srgb,var(--fd-ui-text,#2c313c) 24%,transparent)!important;background:color-mix(in srgb,var(--fd-ui-control,rgba(127,127,127,.12)) 85%,transparent)!important;color:var(--fd-ui-muted,#7a8291)!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;padding:0!important;margin:0 0 0 5px!important;line-height:1!important;font-size:10px!important;flex:none!important;vertical-align:middle!important;box-sizing:border-box!important;transition:background .15s ease,color .15s ease,border-color .15s ease,transform .12s ease!important}
-html body aside[data-fd-editor=true] button.fd-tip-btn::after,.fd-tip-btn::after{content:''!important;position:absolute!important;inset:-6px!important}
-html body aside[data-fd-editor=true] button.fd-tip-btn svg,.fd-tip-btn svg{width:9.5px!important;height:9.5px!important;min-width:9.5px!important;min-height:9.5px!important;display:block!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
-html body aside[data-fd-editor=true] button.fd-tip-btn:hover,html body aside[data-fd-editor=true] button.fd-tip-btn.is-open,.fd-tip-btn:hover,.fd-tip-btn.is-open{background:var(--fd-ui-text,#2c313c)!important;color:var(--fd-ui-bg,#fff)!important;border-color:transparent!important}
-#fd-tip-popover{position:fixed!important;z-index:2147483645!important;max-width:min(248px,calc(100vw - 28px))!important;padding:8px 11px!important;border-radius:13px!important;background:rgba(28,32,40,.94)!important;color:#f8fafc!important;font-size:11.5px!important;font-weight:500!important;line-height:1.48!important;box-shadow:0 12px 30px rgba(0,0,0,.26)!important;pointer-events:none!important;opacity:0!important;transform:translateY(4px) scale(.97)!important;transition:opacity .14s ease,transform .15s ease!important;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif!important}
-#fd-tip-popover[data-light="1"]{background:rgba(250,251,253,.96)!important;color:#1d2129!important;border:1px solid rgba(15,23,42,.12)!important}
-#fd-tip-popover.is-show{opacity:1!important;transform:translateY(0) scale(1)!important}
+/* v50.11.0 UI Polish: Compact Panel, High-Specificity Controls (mounted on html), Hidden Scrollbars, Custom Dropdown, Corner Resizer */
+html aside[data-fd-editor=true]{width:min(338px,calc(100vw - 20px))!important;max-width:min(358px,calc(100vw - 16px))!important;padding:11px 12px!important;font-size:12px!important;line-height:1.45!important;scrollbar-width:none!important;-ms-overflow-style:none!important}
+html aside[data-fd-editor=true]::-webkit-scrollbar,html aside[data-fd-editor=true] *::-webkit-scrollbar,#fd-quick-guide-modal .fd-qg-body::-webkit-scrollbar,#fd-cdd-menu::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+#fd-quick-guide-modal .fd-qg-body,#fd-cdd-menu{scrollbar-width:none!important;-ms-overflow-style:none!important}
+html aside[data-fd-editor=true] .fd-size-row{margin:9px 0!important;gap:4px 8px!important}
+html aside[data-fd-editor=true] .fd-size-row input[type=range]{min-height:22px!important}
+html aside[data-fd-editor=true] .fd-enh-card{padding:9px 11px!important;gap:7px!important}
+html aside[data-fd-editor=true] .fd-enh-row{padding:3px 0!important;min-height:28px!important}
+html aside[data-fd-editor=true] button.fd-bm-chip{min-height:26px!important;height:auto!important;padding:4px 8px!important;font-size:11px!important;border-radius:8px!important}
+html aside[data-fd-editor=true] .fd-bm-mini-btn,html aside[data-fd-editor=true] button.fd-bm-mini-btn{min-height:25px!important;height:25px!important;padding:0 8px!important;font-size:11px!important;border-radius:8px!important}
+html aside[data-fd-editor=true] button.fd-bm-preset-btn{min-height:28px!important;padding:5px 4px!important;font-size:11px!important}
+html aside[data-fd-editor=true] button.fd-tip-btn,.fd-tip-btn{display:none!important}
+#fd-tip-popover{display:none!important}
 .fd-cdd-wrap{position:relative!important;display:inline-flex!important;align-items:center!important;max-width:100%!important}
-html body aside[data-fd-editor=true] button.fd-cdd-btn,.fd-cdd-btn{width:100%!important;min-height:28px!important;height:28px!important;max-height:28px!important;border-radius:999px!important;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.16))!important;background:var(--fd-ui-control,rgba(127,127,127,.1))!important;color:var(--fd-ui-text,#1d2129)!important;padding:0 9px 0 11px!important;font:inherit!important;font-size:11.5px!important;font-weight:600!important;display:inline-flex!important;align-items:center!important;justify-content:space-between!important;gap:5px!important;cursor:pointer!important;transition:background .15s ease,box-shadow .15s ease,transform .12s ease!important;white-space:nowrap!important}
-html body aside[data-fd-editor=true] button.fd-cdd-btn:hover,.fd-cdd-btn:hover{background:color-mix(in srgb,var(--fd-ui-control,rgba(127,127,127,.12)) 135%,transparent)!important}
-html body aside[data-fd-editor=true] button.fd-cdd-btn.is-open,.fd-cdd-btn.is-open{background:var(--fd-ui-card,#fff)!important;box-shadow:0 2px 10px rgba(15,23,42,.1)!important}
+html aside[data-fd-editor=true] button.fd-cdd-btn,.fd-cdd-btn{width:100%!important;min-height:28px!important;height:28px!important;max-height:28px!important;border-radius:999px!important;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.16))!important;background:var(--fd-ui-control,rgba(127,127,127,.1))!important;color:var(--fd-ui-text,#1d2129)!important;padding:0 9px 0 11px!important;font:inherit!important;font-size:11.5px!important;font-weight:600!important;display:inline-flex!important;align-items:center!important;justify-content:space-between!important;gap:5px!important;cursor:pointer!important;transition:background .15s ease,box-shadow .15s ease,transform .12s ease!important;white-space:nowrap!important}
+html aside[data-fd-editor=true] button.fd-cdd-btn:hover,.fd-cdd-btn:hover{background:color-mix(in srgb,var(--fd-ui-control,rgba(127,127,127,.12)) 135%,transparent)!important}
+html aside[data-fd-editor=true] button.fd-cdd-btn.is-open,.fd-cdd-btn.is-open{background:var(--fd-ui-card,#fff)!important;box-shadow:0 2px 10px rgba(15,23,42,.1)!important}
 .fd-cdd-btn .fd-cdd-val{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
 .fd-cdd-btn svg{width:11px!important;height:11px!important;flex:none!important;opacity:.68!important;transition:transform .16s ease!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 .fd-cdd-btn.is-open svg{transform:rotate(180deg)!important;opacity:1!important}
 /* Panel Corner Proportional Resizer */
-html body aside[data-fd-editor=true] .fd-editor-resizer{position:sticky!important;bottom:-4px!important;margin-left:auto!important;margin-right:-6px!important;margin-top:-18px!important;width:20px!important;height:20px!important;display:flex!important;align-items:flex-end!important;justify-content:flex-end!important;padding:2px!important;cursor:nwse-resize!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;z-index:30!important;color:var(--fd-ui-muted,#7a8291)!important;opacity:.55!important;transition:opacity .15s ease,transform .15s ease!important}
-html body aside[data-fd-editor=true] .fd-editor-resizer:hover,html body aside[data-fd-editor=true] .fd-editor-resizer.is-dragging{opacity:1!important}
-html body aside[data-fd-editor=true] .fd-editor-resizer svg{width:11px!important;height:11px!important;display:block!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;pointer-events:none!important}
-html body aside[data-fd-editor=true] .fd-editor-resizer .fd-zoom-badge{position:absolute!important;right:20px!important;bottom:2px!important;padding:2px 7px!important;border-radius:999px!important;background:var(--fd-ui-text,#1d2129)!important;color:var(--fd-ui-bg,#fff)!important;font-size:10px!important;font-weight:700!important;line-height:1.2!important;white-space:nowrap!important;pointer-events:none!important;opacity:0!important;transform:scale(.9)!important;transition:opacity .14s ease,transform .14s ease!important}
-html body aside[data-fd-editor=true] .fd-editor-resizer.is-dragging .fd-zoom-badge{opacity:1!important;transform:scale(1)!important}
+html aside[data-fd-editor=true] .fd-editor-resizer{position:sticky!important;bottom:-4px!important;margin-left:auto!important;margin-right:-4px!important;margin-top:-22px!important;width:22px!important;height:22px!important;border-radius:8px!important;background:color-mix(in srgb,var(--fd-ui-control,rgba(127,127,127,.14)) 75%,transparent)!important;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.18))!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;cursor:nwse-resize!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;z-index:30!important;color:var(--fd-ui-muted,#7a8291)!important;opacity:.75!important;transition:opacity .15s ease,transform .15s ease,background .15s ease!important}
+html aside[data-fd-editor=true] .fd-editor-resizer:hover,html aside[data-fd-editor=true] .fd-editor-resizer.is-dragging{opacity:1!important;color:var(--fd-ui-text,#1d2129)!important;background:var(--fd-ui-card,#fff)!important;box-shadow:0 2px 8px rgba(15,23,42,.12)!important}
+html aside[data-fd-editor=true] .fd-editor-resizer svg{width:12px!important;height:12px!important;display:block!important;fill:none!important;stroke:currentColor!important;stroke-width:1.75!important;stroke-linecap:round!important;stroke-linejoin:round!important;pointer-events:none!important}
+html aside[data-fd-editor=true] .fd-editor-resizer .fd-zoom-badge{position:absolute!important;right:26px!important;bottom:1px!important;padding:2px 7px!important;border-radius:999px!important;background:var(--fd-ui-text,#1d2129)!important;color:var(--fd-ui-bg,#fff)!important;font-size:10px!important;font-weight:700!important;line-height:1.25!important;white-space:nowrap!important;pointer-events:none!important;display:none!important}
+html aside[data-fd-editor=true] .fd-editor-resizer.is-dragging .fd-zoom-badge{display:inline-block!important}
 #fd-cdd-menu{position:fixed!important;z-index:2147483646!important;min-width:144px!important;max-height:230px!important;overflow-y:auto!important;padding:5px!important;border-radius:16px!important;background:var(--fd-cdd-bg,#fff)!important;color:var(--fd-cdd-fg,#1d2129)!important;border:1px solid var(--fd-cdd-border,rgba(15,23,42,.12))!important;box-shadow:0 16px 38px rgba(15,23,42,.18)!important;display:flex!important;flex-direction:column!important;gap:2px!important;opacity:0!important;pointer-events:none!important;transform:translateY(-4px) scale(.98)!important;transition:opacity .14s ease,transform .15s ease!important;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif!important}
 #fd-cdd-menu.is-show{opacity:1!important;pointer-events:auto!important;transform:translateY(0) scale(1)!important}
 #fd-cdd-menu .fd-cdd-opt{border:0!important;background:transparent!important;color:inherit!important;padding:7px 10px!important;border-radius:11px!important;font:inherit!important;font-size:12px!important;font-weight:500!important;text-align:left!important;cursor:pointer!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;transition:background .12s ease!important}
@@ -10533,12 +10528,12 @@ aside[data-fd-editor=true][data-organizer=true] .fd-org-empty{display:none!impor
 aside[data-fd-editor=true][data-organizer=true] .fd-org-empty.is-show{display:block!important}
 aside[data-fd-editor=true][data-organizer=true] .fd-organizer-position{display:none!important}
 aside[data-fd-editor=true][data-organizer=true] .fd-organizer-item[data-missing="1"] .fd-organizer-position{display:block!important}
-html body aside[data-fd-editor=true] .fd-soft-seg,.fd-soft-seg{display:flex!important;gap:3px!important;padding:3px!important;border-radius:999px!important;background:var(--fd-ui-control,rgba(127,127,127,.1))!important;margin:4px 0!important}
-html body aside[data-fd-editor=true] .fd-soft-seg button,.fd-soft-seg button{flex:1!important;border:0!important;background:transparent!important;color:var(--fd-ui-muted)!important;height:26px!important;min-height:26px!important;max-height:26px!important;border-radius:999px!important;font:inherit!important;font-size:11.5px!important;font-weight:600!important;cursor:pointer!important;padding:0 6px!important;margin:0!important;transition:all .15s ease!important;white-space:nowrap!important}
-html body aside[data-fd-editor=true] .fd-soft-seg button.is-on,.fd-soft-seg button.is-on{background:var(--fd-ui-card,#fff)!important;color:var(--fd-ui-text)!important;box-shadow:0 2px 6px rgba(15,23,42,.08)!important}
-html body aside[data-fd-editor=true] .fd-org-tab{min-height:27px!important;height:27px!important;font-size:11.5px!important;padding:0 4px!important}
-html body aside[data-fd-editor=true] .fd-tool-btn{min-height:30px!important;height:30px!important;font-size:11.5px!important;padding:0 10px!important}
-html body aside[data-fd-editor=true] .fd-org-search{min-height:30px!important;height:30px!important;font-size:12px!important}
+html aside[data-fd-editor=true] .fd-soft-seg,.fd-soft-seg{display:flex!important;gap:3px!important;padding:3px!important;border-radius:999px!important;background:var(--fd-ui-control,rgba(127,127,127,.1))!important;margin:4px 0!important}
+html aside[data-fd-editor=true] .fd-soft-seg button,.fd-soft-seg button{flex:1!important;border:0!important;background:transparent!important;color:var(--fd-ui-muted)!important;height:26px!important;min-height:26px!important;max-height:26px!important;border-radius:999px!important;font:inherit!important;font-size:11.5px!important;font-weight:600!important;cursor:pointer!important;padding:0 6px!important;margin:0!important;transition:all .15s ease!important;white-space:nowrap!important}
+html aside[data-fd-editor=true] .fd-soft-seg button.is-on,.fd-soft-seg button.is-on{background:var(--fd-ui-card,#fff)!important;color:var(--fd-ui-text)!important;box-shadow:0 2px 6px rgba(15,23,42,.08)!important}
+html aside[data-fd-editor=true] .fd-org-tab{min-height:27px!important;height:27px!important;font-size:11.5px!important;padding:0 4px!important}
+html aside[data-fd-editor=true] .fd-tool-btn{min-height:30px!important;height:30px!important;font-size:11.5px!important;padding:0 10px!important}
+html aside[data-fd-editor=true] .fd-org-search{min-height:30px!important;height:30px!important;font-size:12px!important}
 .fd-tool-card{background:var(--fd-ui-card,rgba(127,127,127,.06))!important;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.14))!important;border-radius:18px!important;padding:12px!important;display:flex!important;flex-direction:column!important;gap:9px!important}
 .fd-tool-card-hd{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;font-size:13px!important;font-weight:700!important;color:var(--fd-ui-text)!important}
 .fd-tool-btns{display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px!important}
@@ -10590,7 +10585,9 @@ aside[data-fd-editor=true][data-panel=size] .fd-bm-preset-grid{grid-template-col
 aside[data-fd-editor=true][data-panel=size] .fd-bm-preset-btn{padding:6px 4px!important;border-radius:999px!important;justify-content:center!important;gap:4px!important;font-size:11px!important}
 aside[data-fd-editor=true][data-panel=size] .fd-bm-pdot{width:12px!important;height:12px!important}
 /* Cute Jelly-Bean Ball Style + Custom Ball Width */
-#floating-dock-native.is-folded:not(.is-fold-style-strip,.is-fold-style-handle) .fd-peek,aside[data-fd-editor=true][data-panel=size] .fd-fold-ball-preview{width:var(--fd-ball-width,var(--fd-ball-size))!important}
+#floating-dock-native.is-folded:not(.is-fold-style-strip,.is-fold-style-handle,.is-rail-deco) .fd-peek,aside[data-fd-editor=true][data-panel=size] .fd-fold-ball-preview{width:var(--fd-ball-width,var(--fd-ball-size))!important}
+#floating-dock-native.is-folded.is-rail-deco[class] .fd-peek,#floating-dock-native[data-fd-handle-match].is-folded.is-rail-deco .fd-peek,#floating-dock-native[data-dock-surface].is-folded.is-rail-deco .fd-peek{width:auto!important;height:auto!important;min-width:24px!important;min-height:24px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible!important}
+#floating-dock-native.is-folded.is-rail-deco[class] .fd-peek::before,#floating-dock-native.is-folded.is-rail-deco[class] .fd-peek::after{display:none!important;content:none!important}
 #floating-dock-native.is-folded.is-ball-cute:not(.is-fold-style-strip,.is-fold-style-handle) .fd-peek,aside[data-fd-editor=true][data-panel=size] .fd-rail-preview[data-ball-cute="1"] .fd-fold-ball-preview{border-radius:999px!important;box-shadow:inset 0 2px 4px rgba(255,255,255,.65),inset 0 -2px 5px rgba(0,0,0,.12),0 5px 14px color-mix(in srgb,var(--fd-shadow) 68%,transparent)!important;background-image:radial-gradient(circle at 32% 24%,rgba(255,255,255,.55),transparent 55%)!important;transition:transform .22s cubic-bezier(.34,1.56,.64,1),background-color .16s ease!important}
 #floating-dock-native.is-folded.is-ball-cute:not(.is-fold-style-strip,.is-fold-style-handle) .fd-peek:active{transform:scale(.9,.94)!important}
 /* Liquid Island Animation Styles */
@@ -10684,27 +10681,6 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
 
   function compactNotesToInfoIcons(container) {
     if (!container) return;
-    // Convert .fd-editor-intro into a 15px info icon beside heading h3
-    const intro = container.querySelector(':scope > .fd-editor-intro');
-    const h3 = container.querySelector(':scope > .fd-heading h3');
-    if (intro && h3 && intro.textContent.trim() && !h3.querySelector('.fd-tip-btn')) {
-      h3.style.display = 'inline-flex';
-      h3.style.alignItems = 'center';
-      h3.appendChild(makeInfoTip(intro.textContent.trim()));
-      intro.style.display = 'none';
-    }
-    // Convert verbose <small> inside .fd-guard-row and .fd-grid-label-toggle into 15px info icons
-    const smalls = [...container.querySelectorAll('.fd-guard-row small, .fd-grid-label-toggle small')];
-    for (const sm of smalls) {
-      const txt = (sm.textContent || '').trim();
-      if (!txt || sm.dataset.fdTipConverted === '1') continue;
-      const host = sm.previousElementSibling;
-      if (host && (host.matches('strong,span'))) {
-        sm.dataset.fdTipConverted = '1';
-        sm.style.display = 'none';
-        if (!host.querySelector('.fd-tip-btn')) host.appendChild(makeInfoTip(txt));
-      }
-    }
   }
 
   function closeFdDropdown() {
