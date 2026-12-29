@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612291342;
+const __FUYU_EXT_BUILD = 202612291346;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -4749,6 +4749,7 @@ function floatingDockV50() {
     const applyEdRect = (rect, persist = false, anchor = null) => {
       const b = editorViewport();
       if (!rect || (!Number.isFinite(rect.w) && !Number.isFinite(rect.h))) {
+        delete ui.dataset.fdUserResized;
         ui.dataset.fdZoom = '1';
         ui.style.zoom = '';
         ui.style.removeProperty('width');
@@ -4759,6 +4760,7 @@ function floatingDockV50() {
         if (persist) { try { W.localStorage.removeItem(ED_RECT_KEY); } catch {} }
         return null;
       }
+      ui.dataset.fdUserResized = '1';
       const w = Math.round(Math.max(230, Math.min(b.width, Number(rect.w) || BASE_ED_W)));
       const h = Math.round(Math.max(220, Math.min(b.height, Number(rect.h) || 480)));
       const z = w < BASE_ED_W ? Math.round(Math.max(0.72, w / BASE_ED_W) * 100) / 100 : 1;
@@ -6396,6 +6398,7 @@ function floatingDockV50() {
   }
   function placeEditorSurface() {
     const ui = learning.ui; if (!ui?.isConnected) return;
+    if (ui.dataset.fdUserResized === '1') return;
     const bounds = editorViewport(), compact = ui.dataset.compact === 'true';
     const mobile = W.matchMedia('(max-width:600px),(pointer:coarse)').matches;
     ui.style.setProperty('--fd-editor-height',bounds.height+'px');
@@ -6466,7 +6469,7 @@ function floatingDockV50() {
   const editorTopLayerToggle = event => {
     const target = event.composedPath?.()[0] || event.target;
     if (!target || own(target)) return;
-    if (target.closest?.('#fd-island-host,#fd-top-toast-host,#fd-zen-exit,#fd-zen-dock,#fd-zen-progress,#fd-zen-filter,#fd-sel-badge-layer,#fd-bookmark-host,#fd-piano-host,#fd-whatsnew-modal,#fd-color-pop')) return;
+    if (target.closest?.('#fd-island-host,#fd-top-toast-host,#fd-zen-exit,#fd-zen-dock,#fd-zen-progress,#fd-zen-filter,#fd-sel-badge-layer,#fd-bookmark-host,#fd-piano-host,#fd-whatsnew-modal,#fd-color-pop,#fd-tip-popover,#fd-cdd-menu,#fd-quick-guide-modal')) return;
     if (event.newState === 'open') raiseEditorSurface(target);
   };
   const editorFullscreenChange = () => raiseEditorSurface();
@@ -7369,6 +7372,7 @@ function floatingDockV50() {
   }
   function placeOrganizer(ui = learning.ui) {
     if (!ui?.isConnected || ui.dataset.organizer !== 'true') return;
+    if (ui.dataset.fdUserResized === '1') return;
     const bounds=editorViewport(),rect=root.getBoundingClientRect(),gap=10;
     const mobile=W.matchMedia('(max-width:600px),(pointer:coarse)').matches;
     const endX=bounds.left+bounds.width,endY=bounds.top+bounds.height;
