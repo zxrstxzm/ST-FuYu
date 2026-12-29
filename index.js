@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612291334;
+const __FUYU_EXT_BUILD = 202612291337;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -4759,12 +4759,23 @@ function floatingDockV50() {
         if (persist) { try { W.localStorage.removeItem(ED_RECT_KEY); } catch {} }
         return null;
       }
-      const w = Math.round(Math.max(240, Math.min(b.width, Number(rect.w) || BASE_ED_W)));
-      const h = Math.round(Math.max(240, Math.min(b.height, Number(rect.h) || 520)));
+      const curR = ui.getBoundingClientRect();
+      const curLeft = Math.max(b.left, curR.left || b.left);
+      const curTop = Math.max(b.top, curR.top || b.top);
+      const availW = Math.max(240, b.left + b.width - curLeft);
+      const availH = Math.max(240, b.top + b.height - curTop);
+      const w = Math.round(Math.max(240, Math.min(b.width, availW, Number(rect.w) || BASE_ED_W)));
+      const h = Math.round(Math.max(240, Math.min(b.height, availH, Number(rect.h) || 520)));
       const z = w < BASE_ED_W ? Math.round(Math.max(0.70, w / BASE_ED_W) * 100) / 100 : 1;
       ui.dataset.fdZoom = String(z);
       ui.style.zoom = z === 1 ? '' : String(z);
       const cssW = Math.round(w / z), cssH = Math.round(h / z);
+      const clampLeft = Math.max(b.left, Math.min(b.left + b.width - w, curLeft));
+      const clampTop = Math.max(b.top, Math.min(b.top + b.height - h, curTop));
+      ui.style.setProperty('left', Math.round(clampLeft / z) + 'px', 'important');
+      ui.style.setProperty('top', Math.round(clampTop / z) + 'px', 'important');
+      ui.style.setProperty('right', 'auto', 'important');
+      ui.style.setProperty('bottom', 'auto', 'important');
       ui.style.setProperty('max-width', Math.round(b.width / z) + 'px', 'important');
       ui.style.setProperty('width', cssW + 'px', 'important');
       ui.style.setProperty('height', cssH + 'px', 'important');
@@ -10503,8 +10514,14 @@ html aside[data-fd-editor=true] .fd-enh-row{padding:3px 0!important;min-height:2
 html aside[data-fd-editor=true] button.fd-bm-chip{min-height:26px!important;height:auto!important;padding:4px 8px!important;font-size:11px!important;border-radius:8px!important}
 html aside[data-fd-editor=true] .fd-bm-mini-btn,html aside[data-fd-editor=true] button.fd-bm-mini-btn{min-height:25px!important;height:25px!important;padding:0 8px!important;font-size:11px!important;border-radius:8px!important}
 html aside[data-fd-editor=true] button.fd-bm-preset-btn{min-height:28px!important;padding:5px 4px!important;font-size:11px!important}
-html aside[data-fd-editor=true] button.fd-tip-btn,.fd-tip-btn{display:none!important}
-#fd-tip-popover{display:none!important}
+html aside[data-fd-editor=true] button.fd-tip-btn,.fd-tip-btn{position:relative!important;width:15px!important;min-width:15px!important;max-width:15px!important;height:15px!important;min-height:15px!important;max-height:15px!important;border-radius:999px!important;border:1px solid color-mix(in srgb,var(--fd-ui-text,#2c313c) 24%,transparent)!important;background:color-mix(in srgb,var(--fd-ui-control,rgba(127,127,127,.12)) 85%,transparent)!important;color:var(--fd-ui-muted,#7a8291)!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;padding:0!important;margin:0 0 0 5px!important;line-height:1!important;font-size:10px!important;flex:none!important;vertical-align:middle!important;box-sizing:border-box!important;transition:background .15s ease,color .15s ease,border-color .15s ease,transform .12s ease!important}
+html aside[data-fd-editor=true] button.fd-tip-btn::after,.fd-tip-btn::after{content:''!important;position:absolute!important;inset:-6px!important}
+html aside[data-fd-editor=true] button.fd-tip-btn svg,.fd-tip-btn svg{width:9.5px!important;height:9.5px!important;min-width:9.5px!important;min-height:9.5px!important;display:block!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+html aside[data-fd-editor=true] button.fd-tip-btn:hover,html aside[data-fd-editor=true] button.fd-tip-btn.is-open,.fd-tip-btn:hover,.fd-tip-btn.is-open{background:var(--fd-ui-text,#2c313c)!important;color:var(--fd-ui-bg,#fff)!important;border-color:transparent!important}
+#fd-tip-popover{position:fixed!important;inset:auto!important;margin:0!important;border:0!important;z-index:2147483645!important;max-width:min(248px,calc(100vw - 28px))!important;padding:8px 11px!important;border-radius:13px!important;background:rgba(28,32,40,.94)!important;color:#f8fafc!important;font-size:11.5px!important;font-weight:500!important;line-height:1.48!important;box-shadow:0 12px 30px rgba(0,0,0,.26)!important;pointer-events:none!important;opacity:0!important;transform:translateY(4px) scale(.97)!important;transition:opacity .14s ease,transform .15s ease!important;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif!important}
+#fd-tip-popover::backdrop{display:none!important}
+#fd-tip-popover[data-light="1"]{background:rgba(250,251,253,.96)!important;color:#1d2129!important;border:1px solid rgba(15,23,42,.12)!important}
+#fd-tip-popover.is-show{opacity:1!important;transform:translateY(0) scale(1)!important}
 .fd-cdd-wrap{position:relative!important;display:inline-flex!important;align-items:center!important;max-width:100%!important}
 html aside[data-fd-editor=true] button.fd-cdd-btn,.fd-cdd-btn{width:100%!important;min-height:28px!important;height:28px!important;max-height:28px!important;border-radius:999px!important;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.16))!important;background:var(--fd-ui-control,rgba(127,127,127,.1))!important;color:var(--fd-ui-text,#1d2129)!important;padding:0 9px 0 11px!important;font:inherit!important;font-size:11.5px!important;font-weight:600!important;display:inline-flex!important;align-items:center!important;justify-content:space-between!important;gap:5px!important;cursor:pointer!important;transition:background .15s ease,box-shadow .15s ease,transform .12s ease!important;white-space:nowrap!important}
 html aside[data-fd-editor=true] button.fd-cdd-btn:hover,.fd-cdd-btn:hover{background:color-mix(in srgb,var(--fd-ui-control,rgba(127,127,127,.12)) 135%,transparent)!important}
@@ -10651,7 +10668,10 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
   function hideFdTip() {
     if (fdTipActiveBtn) fdTipActiveBtn.classList.remove('is-open');
     fdTipActiveBtn = null;
-    if (fdTipPopover) fdTipPopover.classList.remove('is-show');
+    if (fdTipPopover) {
+      fdTipPopover.classList.remove('is-show');
+      try { if (fdTipPopover.matches?.(':popover-open')) fdTipPopover.hidePopover(); } catch {}
+    }
   }
 
   function showFdTip(btn) {
@@ -10662,6 +10682,7 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
       fdTipPopover = D.createElement('div');
       fdTipPopover.id = 'fd-tip-popover';
       fdTipPopover.setAttribute('data-floating-dock-ignore', '1');
+      try { fdTipPopover.setAttribute('popover', 'manual'); } catch {}
       (D.body || D.documentElement).appendChild(fdTipPopover);
     }
     if (fdTipActiveBtn && fdTipActiveBtn !== btn) fdTipActiveBtn.classList.remove('is-open');
@@ -10669,6 +10690,7 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     btn.classList.add('is-open');
     fdTipPopover.dataset.light = root.dataset.theme === 'dark' ? '1' : '0';
     fdTipPopover.textContent = text;
+    try { if (typeof fdTipPopover.showPopover === 'function') { if (fdTipPopover.matches?.(':popover-open')) fdTipPopover.hidePopover(); fdTipPopover.showPopover(); } } catch {}
     fdTipPopover.classList.add('is-show');
     const r = btn.getBoundingClientRect();
     const pw = fdTipPopover.offsetWidth || 210, ph = fdTipPopover.offsetHeight || 40;
@@ -10700,6 +10722,25 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
 
   function compactNotesToInfoIcons(container) {
     if (!container) return;
+    const intro = container.querySelector(':scope > .fd-editor-intro');
+    const h3 = container.querySelector(':scope > .fd-heading h3');
+    if (intro && h3 && intro.textContent.trim() && !h3.querySelector('.fd-tip-btn')) {
+      h3.style.display = 'inline-flex';
+      h3.style.alignItems = 'center';
+      h3.appendChild(makeInfoTip(intro.textContent.trim()));
+      intro.style.display = 'none';
+    }
+    const smalls = [...container.querySelectorAll('.fd-guard-row small, .fd-grid-label-toggle small')];
+    for (const sm of smalls) {
+      const txt = (sm.textContent || '').trim();
+      if (!txt || sm.dataset.fdTipConverted === '1') continue;
+      const host = sm.previousElementSibling;
+      if (host && (host.matches('strong,span'))) {
+        sm.dataset.fdTipConverted = '1';
+        sm.style.display = 'none';
+        if (!host.querySelector('.fd-tip-btn')) host.appendChild(makeInfoTip(txt));
+      }
+    }
   }
 
   function closeFdDropdown() {
