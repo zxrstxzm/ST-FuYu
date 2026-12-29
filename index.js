@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612291339;
+const __FUYU_EXT_BUILD = 202612291342;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -4745,8 +4745,8 @@ function floatingDockV50() {
     setupEditorSurface(ui,compact);
     applyWorkbenchTheme();
     const ED_RECT_KEY = 'floating-dock-editor-rect-v1';
-    const BASE_ED_W = 338;
-    const applyEdRect = (rect, persist = false) => {
+    const BASE_ED_W = 320;
+    const applyEdRect = (rect, persist = false, anchor = null) => {
       const b = editorViewport();
       if (!rect || (!Number.isFinite(rect.w) && !Number.isFinite(rect.h))) {
         ui.dataset.fdZoom = '1';
@@ -4759,26 +4759,22 @@ function floatingDockV50() {
         if (persist) { try { W.localStorage.removeItem(ED_RECT_KEY); } catch {} }
         return null;
       }
-      const curR = ui.getBoundingClientRect();
-      const curLeft = Math.max(b.left, curR.left || b.left);
-      const curTop = Math.max(b.top, curR.top || b.top);
-      const availW = Math.max(240, b.left + b.width - curLeft);
-      const availH = Math.max(240, b.top + b.height - curTop);
-      const w = Math.round(Math.max(240, Math.min(b.width, availW, Number(rect.w) || BASE_ED_W)));
-      const h = Math.round(Math.max(240, Math.min(b.height, availH, Number(rect.h) || 520)));
-      const z = w < BASE_ED_W ? Math.round(Math.max(0.70, w / BASE_ED_W) * 100) / 100 : 1;
+      const w = Math.round(Math.max(230, Math.min(b.width, Number(rect.w) || BASE_ED_W)));
+      const h = Math.round(Math.max(220, Math.min(b.height, Number(rect.h) || 480)));
+      const z = w < BASE_ED_W ? Math.round(Math.max(0.72, w / BASE_ED_W) * 100) / 100 : 1;
+      const baseLeft = anchor ? anchor.left : (ui.getBoundingClientRect().left || b.left);
+      const baseTop = anchor ? anchor.top : (ui.getBoundingClientRect().top || b.top);
+      const clampLeft = Math.round(Math.max(b.left, Math.min(b.left + b.width - w, baseLeft)));
+      const clampTop = Math.round(Math.max(b.top, Math.min(b.top + b.height - h, baseTop)));
       ui.dataset.fdZoom = String(z);
       ui.style.zoom = z === 1 ? '' : String(z);
-      const cssW = Math.round(w / z), cssH = Math.round(h / z);
-      const clampLeft = Math.max(b.left, Math.min(b.left + b.width - w, curLeft));
-      const clampTop = Math.max(b.top, Math.min(b.top + b.height - h, curTop));
       ui.style.setProperty('left', Math.round(clampLeft / z) + 'px', 'important');
       ui.style.setProperty('top', Math.round(clampTop / z) + 'px', 'important');
       ui.style.setProperty('right', 'auto', 'important');
       ui.style.setProperty('bottom', 'auto', 'important');
       ui.style.setProperty('max-width', Math.round(b.width / z) + 'px', 'important');
-      ui.style.setProperty('width', cssW + 'px', 'important');
-      ui.style.setProperty('height', cssH + 'px', 'important');
+      ui.style.setProperty('width', Math.round(w / z) + 'px', 'important');
+      ui.style.setProperty('height', Math.round(h / z) + 'px', 'important');
       ui.style.setProperty('max-height', Math.round(b.height / z) + 'px', 'important');
       ui.style.setProperty('--fd-editor-height', Math.round(b.height / z) + 'px');
       if (persist) { try { W.localStorage.setItem(ED_RECT_KEY, JSON.stringify({ w, h })); } catch {} }
@@ -4787,10 +4783,10 @@ function floatingDockV50() {
     if (!compact) {
       let savedRect = null;
       try { const o = JSON.parse(W.localStorage.getItem(ED_RECT_KEY) || 'null'); if (o && Number.isFinite(o.w) && Number.isFinite(o.h)) savedRect = o; } catch {}
-      if (savedRect) applyEdRect(savedRect, false);
+      if (savedRect) W.requestAnimationFrame(() => { if (ui.isConnected) applyEdRect(savedRect, false); });
       const resizer = D.createElement('div');
       resizer.className = 'fd-editor-resizer';
-      resizer.title = '拖动自由调整宽高（缩窄自动等比缩放，双击恢复默认）';
+      resizer.title = '拖动自由拉宽/加长/缩小（双击恢复默认）';
       resizer.setAttribute('aria-label', '拖动调整面板大小');
       resizer.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M10.5 4.5L4.5 10.5M10.5 8L8 10.5"/></svg><span class="fd-zoom-badge"></span>';
       const zBadge = resizer.querySelector('.fd-zoom-badge');
@@ -4799,7 +4795,7 @@ function floatingDockV50() {
         if (ev.button !== 0 && ev.pointerType === 'mouse') return;
         ev.preventDefault(); ev.stopPropagation();
         const r = ui.getBoundingClientRect();
-        rz = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, w: r.width, h: r.height };
+        rz = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, w: r.width, h: r.height, left: r.left, top: r.top, lastW: r.width, lastH: r.height };
         resizer.setPointerCapture?.(ev.pointerId);
         resizer.classList.add('is-dragging');
         if (zBadge) zBadge.textContent = Math.round(r.width) + '×' + Math.round(r.height);
@@ -4807,13 +4803,12 @@ function floatingDockV50() {
       resizer.addEventListener('pointermove', ev => {
         if (!rz || rz.id !== ev.pointerId) return;
         ev.preventDefault(); ev.stopPropagation();
-        const res = applyEdRect({ w: rz.w + (ev.clientX - rz.x), h: rz.h + (ev.clientY - rz.y) }, false);
-        if (zBadge && res) zBadge.textContent = res.w + '×' + res.h;
+        const res = applyEdRect({ w: rz.w + (ev.clientX - rz.x), h: rz.h + (ev.clientY - rz.y) }, false, rz);
+        if (res) { rz.lastW = res.w; rz.lastH = res.h; if (zBadge) zBadge.textContent = res.w + '×' + res.h; }
       });
       const endRz = ev => {
         if (!rz || (ev && ev.pointerId !== undefined && rz.id !== ev.pointerId)) return;
-        const r = ui.getBoundingClientRect();
-        applyEdRect({ w: r.width, h: r.height }, true);
+        applyEdRect({ w: rz.lastW, h: rz.lastH }, true, rz);
         rz = null;
         resizer.classList.remove('is-dragging');
       };
@@ -10504,7 +10499,7 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
 html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=color]::-webkit-color-swatch-wrapper{padding:0!important;margin:0!important}
 html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=color]::-webkit-color-swatch{border:0!important;border-radius:50%!important}
 /* v50.11.0 UI Polish: Compact Panel, High-Specificity Controls (mounted on html), Hidden Scrollbars, Custom Dropdown, Corner Resizer */
-html aside[data-fd-editor=true]{width:min(338px,calc(100vw - 20px))!important;max-width:min(358px,calc(100vw - 16px))!important;padding:11px 12px!important;font-size:12px!important;line-height:1.45!important;scrollbar-width:none!important;-ms-overflow-style:none!important}
+html aside[data-fd-editor=true]{width:min(338px,calc(100vw - 20px))!important;max-width:calc(100vw - 16px)!important;padding:11px 12px!important;font-size:12px!important;line-height:1.45!important;scrollbar-width:none!important;-ms-overflow-style:none!important}
 html aside[data-fd-editor=true]::-webkit-scrollbar,html aside[data-fd-editor=true] *::-webkit-scrollbar,#fd-quick-guide-modal .fd-qg-body::-webkit-scrollbar,#fd-cdd-menu::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 #fd-quick-guide-modal .fd-qg-body,#fd-cdd-menu{scrollbar-width:none!important;-ms-overflow-style:none!important}
 html aside[data-fd-editor=true] .fd-size-row{margin:9px 0!important;gap:4px 8px!important}
@@ -10518,10 +10513,10 @@ html aside[data-fd-editor=true] button.fd-tip-btn,.fd-tip-btn{position:relative!
 html aside[data-fd-editor=true] button.fd-tip-btn::after,.fd-tip-btn::after{content:''!important;position:absolute!important;inset:-6px!important}
 html aside[data-fd-editor=true] button.fd-tip-btn svg,.fd-tip-btn svg{width:9.5px!important;height:9.5px!important;min-width:9.5px!important;min-height:9.5px!important;display:block!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 html aside[data-fd-editor=true] button.fd-tip-btn:hover,html aside[data-fd-editor=true] button.fd-tip-btn.is-open,.fd-tip-btn:hover,.fd-tip-btn.is-open{background:var(--fd-ui-text,#2c313c)!important;color:var(--fd-ui-bg,#fff)!important;border-color:transparent!important}
-#fd-tip-popover{position:fixed!important;margin:0!important;border:0!important;z-index:2147483645!important;max-width:min(248px,calc(100vw - 28px))!important;padding:8px 11px!important;border-radius:13px!important;background:rgba(28,32,40,.94)!important;color:#f8fafc!important;font-size:11.5px!important;font-weight:500!important;line-height:1.48!important;box-shadow:0 12px 30px rgba(0,0,0,.26)!important;pointer-events:none!important;opacity:0!important;transform:translateY(4px) scale(.97)!important;transition:opacity .14s ease,transform .15s ease!important;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif!important}
+#fd-tip-popover{position:fixed!important;margin:0!important;border:0!important;z-index:2147483645!important;max-width:min(248px,calc(100vw - 28px))!important;padding:8px 11px!important;border-radius:13px!important;background:rgba(28,32,40,.94)!important;color:#f8fafc!important;font-size:11.5px!important;font-weight:500!important;line-height:1.48!important;box-shadow:0 12px 30px rgba(0,0,0,.26)!important;pointer-events:none!important;display:none!important;opacity:0!important;transform:translateY(4px) scale(.97)!important;transition:opacity .14s ease,transform .15s ease!important;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif!important}
 #fd-tip-popover::backdrop{display:none!important}
 #fd-tip-popover[data-light="1"]{background:rgba(250,251,253,.96)!important;color:#1d2129!important;border:1px solid rgba(15,23,42,.12)!important}
-#fd-tip-popover.is-show{opacity:1!important;transform:translateY(0) scale(1)!important}
+#fd-tip-popover.is-show{display:block!important;opacity:1!important;transform:translateY(0) scale(1)!important}
 .fd-cdd-wrap{position:relative!important;display:inline-flex!important;align-items:center!important;max-width:100%!important}
 html aside[data-fd-editor=true] button.fd-cdd-btn,.fd-cdd-btn{width:100%!important;min-height:28px!important;height:28px!important;max-height:28px!important;border-radius:999px!important;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.16))!important;background:var(--fd-ui-control,rgba(127,127,127,.1))!important;color:var(--fd-ui-text,#1d2129)!important;padding:0 9px 0 11px!important;font:inherit!important;font-size:11.5px!important;font-weight:600!important;display:inline-flex!important;align-items:center!important;justify-content:space-between!important;gap:5px!important;cursor:pointer!important;transition:background .15s ease,box-shadow .15s ease,transform .12s ease!important;white-space:nowrap!important}
 html aside[data-fd-editor=true] button.fd-cdd-btn:hover,.fd-cdd-btn:hover{background:color-mix(in srgb,var(--fd-ui-control,rgba(127,127,127,.12)) 135%,transparent)!important}
@@ -10665,16 +10660,18 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     return false;
   }
 
+  var fdTipPinned = false;
   function hideFdTip() {
     if (fdTipActiveBtn) fdTipActiveBtn.classList.remove('is-open');
     fdTipActiveBtn = null;
+    fdTipPinned = false;
     if (fdTipPopover) {
       fdTipPopover.classList.remove('is-show');
       try { if (fdTipPopover.matches?.(':popover-open')) fdTipPopover.hidePopover(); } catch {}
     }
   }
 
-  function showFdTip(btn) {
+  function showFdTip(btn, pinned = false) {
     const text = btn?.getAttribute?.('data-fd-tip');
     if (!text) return;
     ensureExtraStyles();
@@ -10687,11 +10684,12 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     }
     if (fdTipActiveBtn && fdTipActiveBtn !== btn) fdTipActiveBtn.classList.remove('is-open');
     fdTipActiveBtn = btn;
+    fdTipPinned = !!pinned;
     btn.classList.add('is-open');
     fdTipPopover.dataset.light = root.dataset.theme === 'dark' ? '1' : '0';
     fdTipPopover.textContent = text;
-    try { if (typeof fdTipPopover.showPopover === 'function') { if (fdTipPopover.matches?.(':popover-open')) fdTipPopover.hidePopover(); fdTipPopover.showPopover(); } } catch {}
     fdTipPopover.classList.add('is-show');
+    try { if (typeof fdTipPopover.showPopover === 'function') { if (fdTipPopover.matches?.(':popover-open')) fdTipPopover.hidePopover(); fdTipPopover.showPopover(); } } catch {}
     const r = btn.getBoundingClientRect();
     const pw = fdTipPopover.offsetWidth || 210, ph = fdTipPopover.offsetHeight || 40;
     const vw = W.innerWidth || 390, vh = W.innerHeight || 844;
@@ -10714,11 +10712,11 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     b.onclick = ev => {
       ev.preventDefault(); ev.stopPropagation();
       closeFdDropdown();
-      if (fdTipActiveBtn === b) hideFdTip();
-      else showFdTip(b);
+      if (fdTipActiveBtn === b && fdTipPinned) hideFdTip();
+      else showFdTip(b, true);
     };
-    b.onmouseenter = () => { if (W.matchMedia?.('(hover: hover)')?.matches) showFdTip(b); };
-    b.onmouseleave = () => { if (W.matchMedia?.('(hover: hover)')?.matches) hideFdTip(); };
+    b.onmouseenter = () => { if (W.matchMedia?.('(hover: hover)')?.matches && !fdTipPinned) showFdTip(b, false); };
+    b.onmouseleave = () => { if (W.matchMedia?.('(hover: hover)')?.matches && !fdTipPinned) hideFdTip(); };
     return b;
   }
 
