@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612291354;
+const __FUYU_EXT_BUILD = 202612291411;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -12906,19 +12906,43 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
 
   function cleanPianoLabel(el, fallback, preferText = false) {
     const txt = (el?.textContent || '').replace(/\s+/g, ' ').trim();
-    const attr = (
+    const rawAttr = (
       el?.getAttribute?.('title') ||
       el?.getAttribute?.('aria-label') ||
       el?.getAttribute?.('data-i18n') ||
       ''
-    ).replace(/\s+/g, ' ').trim();
-    const raw = preferText ? (txt || attr) : (attr || txt);
+    ).replace(/^\[[^\]]+\]/, '').replace(/\s+/g, ' ').trim();
+    const raw = preferText ? (txt || rawAttr) : (rawAttr || txt);
     if (raw && raw.length <= 24) return raw;
     if (raw) return raw.slice(0, 20);
     return fallback || el?.id || '快捷按钮';
   }
 
+  var MES_GENERIC_CLS = new Set([
+    'mes_button', 'fa', 'fa-solid', 'fa-regular', 'fa-brands', 'fa-light', 'fa-thin', 'fa-duotone', 'fa-fw',
+    'fas', 'far', 'fab', 'interactable', 'menu_button', 'active', 'hidden', 'disabled', 'displayNone', 'closedIcon', 'openIcon'
+  ]);
+  function getLatestMes() {
+    const last = D.querySelector('#chat .mes.last_mes');
+    if (last) return last;
+    const all = D.querySelectorAll('#chat .mes');
+    return all.length ? all[all.length - 1] : null;
+  }
+  function getMesSemanticClasses(el) {
+    if (!el?.classList) return [];
+    return [...el.classList].filter(c => c && !MES_GENERIC_CLS.has(c) && !/^fa-/.test(c) && !/^fd-/.test(c)).slice(0, 3);
+  }
+
   function buildPianoItemKey(source, el, label) {
+    if (source === 'mes') {
+      const i18n = el?.getAttribute?.('data-i18n') || '';
+      if (i18n) return 'mes::i18n:' + i18n;
+      const sem = getMesSemanticClasses(el);
+      if (sem.length) return 'mes::cls:' + sem.join('.');
+      if (el?.id) return 'mes::id:' + String(el.id).replace(/[-_]?\d+$/, '');
+      const fa = [...(el?.classList || [])].find(c => /^fa-/.test(c) && !MES_GENERIC_CLS.has(c)) || '';
+      return 'mes::txt:' + String(label || '').slice(0, 20) + (fa ? '|' + fa : '');
+    }
     if (el?.id) return source + '::id:' + el.id;
     const dAttr = el?.getAttribute?.('data-i18n') || el?.getAttribute?.('name') || '';
     if (dAttr) return source + '::attr:' + dAttr;
@@ -12975,12 +12999,12 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     const push = (el, src) => {
       if (!el || el.nodeType !== 1 || seenEl.has(el) || isPianoNativeCore(el)) return;
       seenEl.add(el);
-      const label = cleanPianoLabel(el, src === 'sendform' ? '输入栏按钮' : (src === 'extensions' ? '扩展快捷' : '选项快捷'), src !== 'sendform');
+      const label = cleanPianoLabel(el, src === 'sendform' ? '输入栏按钮' : (src === 'extensions' ? '扩展快捷' : (src === 'mes' ? '楼层按钮' : '选项快捷')), src === 'extensions' || src === 'options');
       if (!label) return;
       const key = buildPianoItemKey(src, el, label);
       if (seenKey.has(key)) return;
       seenKey.add(key);
-      found.push({ key, source: src, id: el.id || '', label, el });
+      found.push({ key, source: src, id: src === 'mes' ? '' : (el.id || ''), label, el });
     };
     if (!source || source === 'sendform') {
       const containers = [D.getElementById('leftSendForm'), D.getElementById('rightSendForm')].filter(Boolean);
@@ -13020,11 +13044,55 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
         }
       }
     }
+    if (!source || source === 'mes') {
+      const latest = getLatestMes();
+      if (latest) {
+        const skipCls = ['extraMesButtonsHint', 'extraMesButtons', 'mes_edit_done', 'mes_edit_cancel', 'mes_edit_delete', 'mes_edit_add_extra', 'divider'];
+        const mesBtns = [
+          ...latest.querySelectorAll('.mes_buttons > .mes_button, .mes_buttons > button, .mes_buttons > a, .mes_buttons > [role="button"]'),
+          ...latest.querySelectorAll('.extraMesButtons > .mes_button, .extraMesButtons > button, .extraMesButtons > a, .extraMesButtons > [role="button"], .extraMesButtons > div, .extraMesButtons > span')
+        ];
+        for (const n of mesBtns) {
+          if (!n || n.tagName === 'HR') continue;
+          if (skipCls.some(c => n.classList?.contains(c))) continue;
+          if (n.closest?.('.mes_edit_buttons')) continue;
+          if ((n.tagName === 'DIV' || n.tagName === 'SPAN') && !n.classList?.contains('mes_button') && n.querySelector?.('.mes_button, button, a, [role="button"]')) continue;
+          const hasVisual = !!(n.textContent?.trim() || n.matches?.('[class*="fa-"]') || n.querySelector?.('i,svg,img,[class*="fa-"]') || n.getAttribute?.('title') || n.getAttribute?.('aria-label'));
+          if (!hasVisual) continue;
+          push(n, 'mes');
+        }
+      }
+    }
     return found;
   }
 
   function resolvePianoTarget(rec) {
     if (!rec) return null;
+    if (rec.source === 'mes') {
+      const latest = getLatestMes();
+      if (!latest) return null;
+      const k = String(rec.key || '');
+      if (k.startsWith('mes::i18n:')) {
+        const val = k.slice(10);
+        try {
+          const hit = latest.querySelector('.mes_buttons [data-i18n="' + CSS.escape(val) + '"], .extraMesButtons [data-i18n="' + CSS.escape(val) + '"]');
+          if (hit) return hit;
+        } catch {}
+      } else if (k.startsWith('mes::cls:')) {
+        const sel = k.slice(9).split('.').filter(Boolean).map(c => '.' + CSS.escape(c)).join('');
+        if (sel) {
+          try {
+            const hit = latest.querySelector('.mes_buttons ' + sel + ', .extraMesButtons ' + sel);
+            if (hit) return hit;
+          } catch {}
+        }
+      }
+      const cands = scanPianoCandidates('mes');
+      const exact = cands.find(c => c.key === rec.key);
+      if (exact) return exact.el;
+      const byLabel = cands.find(c => c.label === rec.label);
+      return byLabel ? byLabel.el : null;
+    }
     if (rec.id) {
       const byId = D.getElementById(rec.id);
       if (byId && !isPianoNativeCore(byId)) return byId;
@@ -15175,7 +15243,8 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
         ep.pianoItems.forEach((rec, idx) => {
           if (!resolvePianoTarget(rec)) return;
           const k = rec.key || rec.id || rec.selector || String(idx);
-          rowsData.push({ group: 'item', key: k, name: rec.customName || rec.label || '按钮', tag: '输入栏' });
+          const srcTag = rec.source === 'mes' ? '楼层' : (rec.source === 'extensions' ? '魔法棒' : (rec.source === 'options' ? '选项' : '输入栏'));
+          rowsData.push({ group: 'item', key: k, name: rec.customName || rec.label || '按钮', tag: srcTag });
         });
         if (ep.pianoIncludeQr) {
           const excl = new Set(Array.isArray(ep.pianoQrExcluded) ? ep.pianoQrExcluded : []);
@@ -15320,7 +15389,8 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
       const sources = [
         ['sendform', '输入栏'],
         ['extensions', '魔法棒'],
-        ['options', '选项']
+        ['options', '选项'],
+        ['mes', '楼层']
       ];
       for (const [key, title] of sources) {
         const tb = D.createElement('button');
@@ -15349,7 +15419,9 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
         empty.style.cssText = 'font-size:12px;opacity:.68;padding:12px 10px;text-align:center';
         empty.textContent = pianoUiTab === 'sendform'
           ? '当前输入栏左右没有检测到多余的第三方脚本按钮'
-          : '暂未扫描到条目（可先点开一次对应菜单再点右侧刷新）';
+          : (pianoUiTab === 'mes'
+            ? '当前聊天区暂无楼层按钮（有消息后点右侧刷新即可扫出）'
+            : '暂未扫描到条目（可先点开一次对应菜单再点右侧刷新）');
         candList.appendChild(empty);
       } else {
         for (const c of cands) {
