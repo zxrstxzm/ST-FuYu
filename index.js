@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612291337;
+const __FUYU_EXT_BUILD = 202612291339;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -10518,7 +10518,7 @@ html aside[data-fd-editor=true] button.fd-tip-btn,.fd-tip-btn{position:relative!
 html aside[data-fd-editor=true] button.fd-tip-btn::after,.fd-tip-btn::after{content:''!important;position:absolute!important;inset:-6px!important}
 html aside[data-fd-editor=true] button.fd-tip-btn svg,.fd-tip-btn svg{width:9.5px!important;height:9.5px!important;min-width:9.5px!important;min-height:9.5px!important;display:block!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 html aside[data-fd-editor=true] button.fd-tip-btn:hover,html aside[data-fd-editor=true] button.fd-tip-btn.is-open,.fd-tip-btn:hover,.fd-tip-btn.is-open{background:var(--fd-ui-text,#2c313c)!important;color:var(--fd-ui-bg,#fff)!important;border-color:transparent!important}
-#fd-tip-popover{position:fixed!important;inset:auto!important;margin:0!important;border:0!important;z-index:2147483645!important;max-width:min(248px,calc(100vw - 28px))!important;padding:8px 11px!important;border-radius:13px!important;background:rgba(28,32,40,.94)!important;color:#f8fafc!important;font-size:11.5px!important;font-weight:500!important;line-height:1.48!important;box-shadow:0 12px 30px rgba(0,0,0,.26)!important;pointer-events:none!important;opacity:0!important;transform:translateY(4px) scale(.97)!important;transition:opacity .14s ease,transform .15s ease!important;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif!important}
+#fd-tip-popover{position:fixed!important;margin:0!important;border:0!important;z-index:2147483645!important;max-width:min(248px,calc(100vw - 28px))!important;padding:8px 11px!important;border-radius:13px!important;background:rgba(28,32,40,.94)!important;color:#f8fafc!important;font-size:11.5px!important;font-weight:500!important;line-height:1.48!important;box-shadow:0 12px 30px rgba(0,0,0,.26)!important;pointer-events:none!important;opacity:0!important;transform:translateY(4px) scale(.97)!important;transition:opacity .14s ease,transform .15s ease!important;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif!important}
 #fd-tip-popover::backdrop{display:none!important}
 #fd-tip-popover[data-light="1"]{background:rgba(250,251,253,.96)!important;color:#1d2129!important;border:1px solid rgba(15,23,42,.12)!important}
 #fd-tip-popover.is-show{opacity:1!important;transform:translateY(0) scale(1)!important}
@@ -10698,8 +10698,10 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     let left = Math.max(12, Math.min(vw - pw - 12, r.left + r.width / 2 - pw / 2));
     let top = r.bottom + 8;
     if (top + ph > vh - 12) top = Math.max(10, r.top - ph - 8);
-    fdTipPopover.style.left = left + 'px';
-    fdTipPopover.style.top = top + 'px';
+    fdTipPopover.style.setProperty('left', Math.round(left) + 'px', 'important');
+    fdTipPopover.style.setProperty('top', Math.round(top) + 'px', 'important');
+    fdTipPopover.style.setProperty('right', 'auto', 'important');
+    fdTipPopover.style.setProperty('bottom', 'auto', 'important');
   }
 
   function makeInfoTip(text) {
