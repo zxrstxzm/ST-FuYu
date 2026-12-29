@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612291320;
+const __FUYU_EXT_BUILD = 202612291324;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -2191,7 +2191,7 @@ function floatingDockV50() {
     const visibleHeads = list.querySelectorAll('.fd-category-heading').length;
     const emptyEst = visibleItems === 0 ? 74 : unit;
     const itemsEst = Math.min(cfg.length, Math.max(emptyEst, visibleItems * (unit + gap) + visibleHeads * (28 + gap)));
-    const toolsCount = toolsGroup ? toolsGroup.querySelectorAll(':scope > .fd-control:not([hidden])').length : 7;
+    const toolsCount = root.querySelectorAll('.fd-tools > .fd-control:not([hidden])').length || 7;
     const toolsWidth = root.dataset.toolsExpanded === 'true' ? toolsCount * (unit + gap) + 12 : 0;
     const horizontalPhone = root.dataset.presentation !== 'pc' && root.dataset.layout !== 'vertical';
     root.dataset.sizeWrap = String((horizontalPhone && root.dataset.toolsExpanded === 'true') || (pad * 2 + 5 * (unit + gap) + categoryWidth + itemsEst + toolsWidth > W.innerWidth - 14));
