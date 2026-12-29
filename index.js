@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612291411;
+const __FUYU_EXT_BUILD = 202612291415;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -11653,33 +11653,57 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     learning.touring = true;
     W.clearTimeout(state.foldTimer);
     const isBm = state.foldStyle === 'bookmark' && bmHost && bmHost.isConnected;
+    const isPc = !isBm && root.dataset.presentation === 'pc';
     if (isBm) {
       if (typeof setBmFolded === 'function') setBmFolded(false);
     } else {
       if (state.folded) unfold();
       if (typeof setToolbarExpanded === 'function') setToolbarExpanded(true);
+      if (typeof syncHorizontalWrap === 'function') syncHorizontalWrap();
     }
+
+    const pickVisible = (...cands) => {
+      for (const el of cands) {
+        if (!el || !el.isConnected) continue;
+        const r = el.getBoundingClientRect?.();
+        if (r && r.width > 2 && r.height > 2 && elementVisible(el)) return el;
+      }
+      return isBm ? (bmHost?.querySelector('.fd-bm-card') || bmHost) : (panel?.isConnected ? panel : root);
+    };
+    const bmMore = () => bmHost?.querySelector('.fd-bm-more-btn');
+    const bmCard = () => bmHost?.querySelector('.fd-bm-card');
+    const pianoEl = () => D.getElementById('fd-piano-host');
 
     const steps = [
       {
-        target: () => isBm ? (bmHost.querySelector('.fd-bm-card') || bmHost) : sizeButton,
-        title: '实体书签 / 手账便签 & 通用挂件把手',
-        text: '在「调整 → 悬浮球 → 收起样式」可切换实体书签（4 套日夜底模、8 款挂件、多底图改名自动裁黑边、自导字体与方案保存）；贴边短条/小球也支持复用挂件或导入透明底图，后台运行时轮廓呼吸发光。'
+        target: () => isBm
+          ? pickVisible(bmMore(), bmCard())
+          : pickVisible(organizeButton, isPc ? panel : toolsButton, root),
+        title: '双面板极简重构 + 跨页搜索 + 右下角自由拉大小',
+        text: (isBm ? '点书签底部「··· → 整理收纳」' : '点这里打开「整理收纳」') + '，已拆分为「收纳 / 琴键 / 灵动岛(含划词) / 工具」4 页并支持顶部实时搜索；任意设置面板拖右下角淡淡斜纹即可自由拉宽加长（双击恢复默认）。'
       },
       {
-        target: () => isBm ? (bmHost.querySelector('.fd-bm-more-btn') || bmHost.querySelector('.fd-bm-card')) : organizeButton,
-        title: '猫猫头三合一 & 把手快捷直达',
-        text: '在「整理收纳」可展开「输入栏琴键」将悬浮球与快速回复（QR）一并收入猫猫头；展开「把手快捷直达」可设长按/双击把手，按当前聊天角色卡独立绑定秒开专属悬浮球或灵动岛快切。'
+        target: () => pickVisible(
+          pianoEl(),
+          isBm ? bmMore() : organizeButton,
+          isBm ? bmCard() : panel
+        ),
+        title: '猫猫头新增「楼层 ···」0ms 快捷直达',
+        text: '在「整理收纳 → 琴键」的来源标签里新增了「楼层」：自动扫出最新一条消息右上角与「···」里的原生及第三方插件按钮，勾选即进猫猫头，点击速度和原生一样快，0 侵入楼层美化。'
       },
       {
-        target: () => isBm ? (bmHost.querySelector('.fd-bm-masthead') || bmHost.querySelector('.fd-bm-card')) : organizeButton,
-        title: '长按整理晃动排序 & 现代 HSV 拾色器',
-        text: '普通收纳栏长按「整理」钮、书签点「··· → 拖动排序」（或长按印章标题）即可进入晃动拖动换位，不与原球长按冲突；自定义配色升级为现代 HSV 实时拾色器，记住上次色值。'
+        target: () => isBm
+          ? pickVisible(bmCard(), bmMore())
+          : pickVisible(sizeButton, isPc ? panel : toolsButton, root),
+        title: '软萌糖豆小球 + 精致滑块 + 划词/灵动岛新自定义',
+        text: (isBm ? '点书签「··· → 窗口与样式」' : '点这里打开「窗口与样式调整」') + '：小球新增宽度滑块与「软萌糖豆」新款；全套滑块升级为 5px 细轨配主题色进度条；划词新增上方优先/横排/缩放，灵动岛新增纯读免打扰与按住暂停。'
       },
       {
-        target: () => isBm ? (bmHost.querySelector('.fd-bm-more-btn') || bmHost.querySelector('.fd-bm-card')) : whatsNewButton,
-        title: '灵动岛整合通知 & 随时重温教程',
-        text: '开启灵动岛后自动整合奶龙数据库/烟火气泡，透光度支持 100%，更新公告点击「看公告 / ↗」可直达原弹窗；以后随时点这里或面板右上角「?」重温教程与更新一览。'
+        target: () => isBm
+          ? pickVisible(bmMore(), bmCard())
+          : pickVisible(whatsNewButton, calibrateButton, toolsButton, root),
+        title: '搜啥出啥图解速查卡 + 主题码 & 排障诊断卡',
+        text: '点任意设置面板右上角「?」或这里的「使用速查」即可打开 10 图标图鉴与 16 条可搜索速查卡；工具页还新增了 FYTHEME 外观主题码分享与 10 项一键排障诊断卡。'
       }
     ];
 
@@ -11698,20 +11722,20 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     const textEl = host.querySelector('p');
     const acts = host.querySelector('.fd-wn-tacts');
 
-    let settleTimer = 0;
+    let settleTimer = 0, settleTimer2 = 0;
     const place = () => {
       if (!host.isConnected) return;
       const el = steps[idx].target();
-      if (el && typeof el.scrollIntoView === 'function') {
+      if (el && typeof el.scrollIntoView === 'function' && !el.closest?.('#floating-dock-native,#fd-bookmark-host,#fd-piano-host')) {
         try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch {}
       }
-      const target = (el && elementVisible(el)) ? el : root;
+      const target = pickVisible(el);
       const r = target.getBoundingClientRect();
       const vp = getVisualViewportBox();
       ring.style.left = Math.max(2, r.left - 5) + 'px';
       ring.style.top = Math.max(2, r.top - 5) + 'px';
-      ring.style.width = Math.min(vp.width - 4, r.width + 10) + 'px';
-      ring.style.height = (r.height + 10) + 'px';
+      ring.style.width = Math.max(24, Math.min(vp.width - 4, r.width + 10)) + 'px';
+      ring.style.height = Math.max(24, Math.min(vp.height - 4, r.height + 10)) + 'px';
       const cr = card.getBoundingClientRect();
       const left = Math.max(12, Math.min(r.left + r.width / 2 - cr.width / 2, vp.width - cr.width - 12));
       let top = r.bottom + 16;
@@ -11744,7 +11768,9 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
       acts.appendChild(next);
       W.requestAnimationFrame(place);
       W.clearTimeout(settleTimer);
-      settleTimer = W.setTimeout(place, 180);
+      W.clearTimeout(settleTimer2);
+      settleTimer = W.setTimeout(place, 160);
+      settleTimer2 = W.setTimeout(place, 340);
     };
 
     for (const evType of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click']) {
@@ -11755,6 +11781,7 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     D.addEventListener('keydown', onKey, true);
     whatsNewTourCleanup = () => {
       W.clearTimeout(settleTimer);
+      W.clearTimeout(settleTimer2);
       W.removeEventListener('resize', place);
       D.removeEventListener('keydown', onKey, true);
       if (typeof setToolbarExpanded === 'function') setToolbarExpanded(wasToolsExpanded);
@@ -11766,7 +11793,7 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     }
     whatsNewTourHost = host;
     render();
-    iconPreferencesReady.then(() => { if (wrap.isConnected) render(); });
+    iconPreferencesReady.then(() => { if (host.isConnected) place(); });
   }
 
   function closeWhatsNewModal(markSeen = true) {
@@ -11974,9 +12001,9 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     const body = D.createElement('div');
     body.className = 'fd-wn-body';
     const list = [
-      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>', '双面板极简重构 + 跨页搜索 + 自绘圆角下拉', '整理收纳拆为「收纳 / 琴键 / 灵动岛(含划词) / 工具」4 页并支持顶部实时搜开关；琴键 5 个融合开关简化为三选一；大段灰字说明收成 15px 小 i 图标；小球新增宽度滑块与「软萌糖豆」新款。'],
-      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>', '图解速查卡（搜啥出啥教程）+ 10 按钮图鉴', '点任意面板右上角「?」即开使用速查卡：10 枚工具栏图标点谁看谁、4 步箭头操作、手势速查与 16 条「我想干嘛」实时搜索一键直达，同时保留原逐页高亮引导。'],
-      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>', '外观主题码分享 + 10 项一键排障诊断卡', '工具页新增「FYTHEME 外观主题码」一键复制/粘贴，轻松抄群友配色尺寸不影响收纳列表；新增 10 项无隐私一键排障诊断卡，反馈问题快十倍。'],
+      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>', '双面板重构 + 跨页搜索 + 右下角自由拉宽加长', '整理收纳拆为「收纳 / 琴键 / 灵动岛(含划词) / 工具」4 页并支持顶部实时搜索；设置面板支持右下角自由拉宽加长、自绘圆角下拉、5px 细轨主题滑块与 15px 小 i 说明；小球新增宽度与「软萌糖豆」新款。'],
+      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r="1"/><circle cx="12" cy="10" r="1"/><circle cx="15" cy="10" r="1"/></svg>', '猫猫头新增「楼层 ···」0ms 快捷直达', '「整理收纳 → 琴键」新增第 4 来源「楼层」，自动扫描最新消息右上角及「···」内全部原生与第三方插件按钮，勾选即进猫猫头，点击速度和原生一样快且 0 侵入楼层美化。'],
+      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>', '图解速查卡（搜啥出啥）+ 主题码与 10 项排障卡', '点任意面板右上角「?」即开使用速查卡：10 枚工具栏图标图鉴 + 16 条「我想干嘛」实时搜索一键直达；工具页新增 FYTHEME 外观主题码分享与 10 项无隐私排障诊断卡。'],
       ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>', '划词秒排提速 + 灵动岛免打扰 + 后台节能引擎', '划词归纳提速至下一帧立排并新增「上方优先 / 横排并列 / 整体缩放」；灵动岛新增「纯读免打扰 / 按住暂停倒计时 / 弹出动效切换」；后台自动节能休眠更省电跟手。']
     ];
     for (const [ico, title, desc] of list) {
