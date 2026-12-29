@@ -1,8 +1,8 @@
 // 浮屿 · 悬浮收纳 (ST-FuYu) — SillyTavern Extension Entry
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
-const __FUYU_EXT_VERSION = '50.10.13';
-const __FUYU_EXT_BUILD = 202612280656;
+const __FUYU_EXT_VERSION = '50.11.0';
+const __FUYU_EXT_BUILD = 202612291301;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -2151,10 +2151,12 @@ function floatingDockV50() {
   const bounded = (value, fallback, min, max) => Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
   const railDimensions = [['length', '长度', 20, 180], ['width', '宽度', 2, 18]];
   const railDefaults = { strip: { length:38, width:4 }, handle: { length:86, width:7 } };
-  const ballDimension = ['size', '小球大小', 28, 68];
+  const ballDimension = ['size', '小球高度', 28, 68];
+  const ballWidthDimension = ['ballWidth', '小球宽度', 24, 96];
   function railSize(style, preference, profile) {
-    const dims = style === 'ball' ? [ballDimension] : railDimensions;
-    const defaults = style === 'ball' ? { size:profile === 'desktop' ? 34 : 42 } : railDefaults[style];
+    const dims = style === 'ball' ? [ballDimension, ballWidthDimension] : railDimensions;
+    const defBall = profile === 'desktop' ? 34 : 42;
+    const defaults = style === 'ball' ? { size: defBall, ballWidth: Math.round(bounded(preference?.size, defBall, 28, 68)) } : railDefaults[style];
     const result = Object.fromEntries(dims.map(([key, , min, max]) => [key, Math.round(bounded(preference?.[key], defaults[key], min, max))]));
     if (typeof preference?.color === 'string' && /^#[\da-f]{6}$/i.test(preference.color)) result.color = preference.color.toLowerCase();
     return result;
@@ -2168,9 +2170,13 @@ function floatingDockV50() {
   }
   function applyRailSizes(sizes) {
     for (const [style, { color, ...dimensions }] of Object.entries(sizes)) {
-      for (const [key, value] of Object.entries(dimensions)) root.style.setProperty('--fd-' + style + '-' + key, value + 'px');
+      for (const [key, value] of Object.entries(dimensions)) {
+        const cssKey = (style === 'ball' && key === 'ballWidth') ? 'width' : key;
+        root.style.setProperty('--fd-' + style + '-' + cssKey, value + 'px');
+      }
       setFoldColor(root, '--fd-' + style + '-color', color);
     }
+    try { root.classList.toggle('is-ball-cute', !!loadEnhPrefs().ballCute); } catch {}
   }
   function currentSize() {
     const desktop = sizeProfile() === 'desktop', pref = sizePrefs[sizeProfile()] || {};
@@ -2221,12 +2227,44 @@ function floatingDockV50() {
     picker.add(new Option('实体书签 / 便签', 'bookmark'));
     const initStyle = opts?.openFold === 'bookmark' ? 'bookmark' : (state.foldStyle === 'peek' ? 'ball' : state.foldStyle);
     picker.value = ['ball','strip','handle','bookmark'].includes(initStyle) ? initStyle : 'ball';
+    picker.style.display = 'none';
+    const foldSeg = D.createElement('div'); foldSeg.className = 'fd-soft-seg'; foldSeg.style.gridColumn = '1 / -1';
+    const foldSegBtns = {};
+    for (const [val, lbl] of [['ball', '小球'], ['strip', '短条'], ['handle', '把手'], ['bookmark', '书签']]) {
+      const fb = D.createElement('button'); fb.type = 'button'; fb.textContent = lbl;
+      fb.classList.toggle('is-on', picker.value === val);
+      fb.onclick = () => {
+        if (picker.value === val) return;
+        picker.value = val;
+        for (const [k, b] of Object.entries(foldSegBtns)) b.classList.toggle('is-on', k === val);
+        picker.onchange?.();
+      };
+      foldSegBtns[val] = fb; foldSeg.appendChild(fb);
+    }
+    const ballStyleRow = D.createElement('div');
+    ballStyleRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;grid-column:1/-1;order:2;margin:2px 0 4px';
+    const ballStyleLbl = D.createElement('span'); ballStyleLbl.style.cssText = 'font-size:12.5px;font-weight:600'; ballStyleLbl.textContent = '小球款式';
+    const ballStyleSeg = D.createElement('div'); ballStyleSeg.className = 'fd-soft-seg'; ballStyleSeg.style.cssText = 'width:160px;margin:0!important';
+    const epBall = loadEnhPrefs();
+    const bsClassic = D.createElement('button'); bsClassic.type = 'button'; bsClassic.textContent = '经典方圆';
+    const bsCute = D.createElement('button'); bsCute.type = 'button'; bsCute.textContent = '软萌糖豆';
+    const syncBallStyleBtns = () => {
+      const cute = !!loadEnhPrefs().ballCute;
+      bsClassic.classList.toggle('is-on', !cute);
+      bsCute.classList.toggle('is-on', cute);
+      preview.dataset.ballCute = cute ? '1' : '0';
+      root.classList.toggle('is-ball-cute', cute);
+    };
+    bsClassic.onclick = () => { const ep = loadEnhPrefs(); ep.ballCute = false; saveEnhPrefs(); syncBallStyleBtns(); };
+    bsCute.onclick = () => { const ep = loadEnhPrefs(); ep.ballCute = true; saveEnhPrefs(); syncBallStyleBtns(); };
+    ballStyleSeg.append(bsClassic, bsCute);
+    ballStyleRow.append(ballStyleLbl, ballStyleSeg);
     const bmWrap = D.createElement('div'); bmWrap.className = 'fd-bm-settings-wrap'; bmWrap.hidden = true;
     const preview = D.createElement('div'); preview.className = 'fd-rail-preview';
     preview.dataset.edge = root.dataset.edge; preview.setAttribute('aria-hidden', 'true');
     const ball = D.createElement('span'); ball.className = 'fd-fold-ball-preview'; ball.innerHTML = peekGlyph; preview.appendChild(ball);
     const fields = D.createElement('div'); fields.className = 'fd-rail-fields';
-    const controlsByDimension = [ballDimension, ...railDimensions].map(([key, title, min, max]) => {
+    const controlsByDimension = [ballDimension, ballWidthDimension, ...railDimensions].map(([key, title, min, max]) => {
       const row = D.createElement('label'); row.className = 'fd-size-row';
       const name = D.createElement('span'); name.textContent = title;
       const value = D.createElement('span'); value.className = 'fd-rail-value'; value.setAttribute('aria-hidden', 'true');
@@ -2265,10 +2303,14 @@ function floatingDockV50() {
     colorActions.appendChild(colorWrap); colors.append(colorLabel, colorActions);
     function renderSize(refreshColorPicker = true) {
       const isBm = picker.value === 'bookmark';
+      const isBall = picker.value === 'ball';
       for (const node of [preview, fields, matchRow, colors, reset]) {
         node.hidden = isBm;
         node.style.display = isBm ? 'none' : '';
       }
+      ballStyleRow.hidden = !isBall;
+      ballStyleRow.style.display = isBall ? 'flex' : 'none';
+      if (isBall) syncBallStyleBtns();
       bmWrap.hidden = !isBm;
       bmWrap.style.display = isBm ? '' : 'none';
       if (isBm) {
@@ -2278,13 +2320,16 @@ function floatingDockV50() {
       const size = cfg.railSizes[picker.value];
       preview.dataset.style = picker.value;
       controls.style.setProperty('--fd-preview-ball-size', (size.size || 34) + 'px');
+      preview.style.setProperty('--fd-ball-size', (size.size || 34) + 'px');
+      preview.style.setProperty('--fd-ball-width', (size.ballWidth || size.size || 34) + 'px');
       for (const [key, row, input, value] of controlsByDimension) {
         row.hidden = size[key] == null;
         if (row.hidden) continue;
         input.value = size[key];
         value.textContent = size[key] + ' px';
         input.setAttribute('aria-valuetext', size[key] + ' 像素');
-        preview.style.setProperty('--fd-rail-' + key, size[key] + 'px');
+        if (key === 'ballWidth') preview.style.setProperty('--fd-ball-width', size[key] + 'px');
+        else preview.style.setProperty('--fd-rail-' + key, size[key] + 'px');
       }
       setFoldColor(preview, '--fd-fold-custom', size.color);
       preview.setAttribute('data-fd-handle-match', loadEnhPrefs().handleMatchPanel !== false ? '1' : '0');
@@ -2315,7 +2360,7 @@ function floatingDockV50() {
       }
       renderSize();
     };
-    controls.append(picker, preview, fields, matchRow, colors);
+    controls.append(foldSeg, picker, preview, fields, ballStyleRow, matchRow, colors);
     const reset = action(controls, '恢复这款默认', () => {
       cfg.railSizes[picker.value] = railSize(picker.value, null, profile);
       updateSize(); saveDockSize();
@@ -2474,6 +2519,22 @@ function floatingDockV50() {
         alSel.onchange = () => { epSize.selectionAlign = alSel.value; saveEnhPrefs(); updateSelPreview(); if (selTidyActive) scheduleSelectionTidy(); };
         alRow.appendChild(alSel); grp.appendChild(alRow);
 
+        const dirRow = D.createElement('div'); dirRow.className = 'fd-guard-row';
+        dirRow.innerHTML = '<span><strong>弹出位置优先</strong><small>手机端选「上方优先」可直接避开系统选词水滴</small></span>';
+        const dirSel = D.createElement('select'); dirSel.className = 'fd-select';
+        dirSel.innerHTML = '<option value="bottom">选区下方优先（默认）</option><option value="top">选区上方优先（避水滴）</option><option value="auto">智能避让</option>';
+        dirSel.value = epSize.selectionPreferDir || 'bottom';
+        dirSel.onchange = () => { epSize.selectionPreferDir = dirSel.value; saveEnhPrefs(); if (selTidyActive) scheduleSelectionTidy(); };
+        dirRow.appendChild(dirSel); grp.appendChild(dirRow);
+
+        const layRow = D.createElement('div'); layRow.className = 'fd-guard-row';
+        layRow.innerHTML = '<span><strong>排列方式</strong><small>仅装 2~3 个短划词工具时选「横排并列」更不挡正文</small></span>';
+        const laySel = D.createElement('select'); laySel.className = 'fd-select';
+        laySel.innerHTML = '<option value="stack">竖排叠放（默认）</option><option value="row">横排并列</option>';
+        laySel.value = epSize.selectionLayout || 'stack';
+        laySel.onchange = () => { epSize.selectionLayout = laySel.value; saveEnhPrefs(); if (selTidyActive) scheduleSelectionTidy(); };
+        layRow.appendChild(laySel); grp.appendChild(layRow);
+
         const scBar = D.createElement('div'); scBar.className = 'fd-piano-subbar'; scBar.style.padding = '8px 0 2px';
         const scLbl = D.createElement('span'); scLbl.style.cssText = 'font-size:12.5px;font-weight:600'; scLbl.textContent = '标签颜色';
         const scSwatches = D.createElement('div'); scSwatches.className = 'fd-piano-swatches';
@@ -2522,12 +2583,24 @@ function floatingDockV50() {
         padIn.oninput = () => { epSize.selectionHandlePad = Number(padIn.value); padOut.textContent = epSize.selectionHandlePad + ' px'; if (selTidyActive) scheduleSelectionTidy(); };
         padIn.onchange = () => saveEnhPrefs();
         padLabel.append(padText, padOut, padIn); tabBody.appendChild(padLabel);
+
+        const scScaleLabel = D.createElement('label'); scScaleLabel.className = 'fd-size-row';
+        const scScaleText = D.createElement('span'); scScaleText.textContent = '划词栏整体缩放';
+        const scScaleOut = D.createElement('output'); scScaleOut.textContent = (epSize.selectionScale ?? 100) + '%';
+        const scScaleIn = D.createElement('input');
+        scScaleIn.type = 'range'; scScaleIn.min = 80; scScaleIn.max = 120; scScaleIn.step = 5; scScaleIn.value = epSize.selectionScale ?? 100;
+        scScaleIn.setAttribute('aria-label', '划词栏整体缩放');
+        scScaleIn.oninput = () => { epSize.selectionScale = Number(scScaleIn.value); scScaleOut.textContent = epSize.selectionScale + '%'; if (selTidyActive) scheduleSelectionTidy(); };
+        scScaleIn.onchange = () => saveEnhPrefs();
+        scScaleLabel.append(scScaleText, scScaleOut, scScaleIn); tabBody.appendChild(scScaleLabel);
         updateSelPreview();
       } else if (curTab === 'input') {
         appendPianoStyleSettings(tabBody);
       } else {
         appendIslandStyleSettings(tabBody);
       }
+      compactNotesToInfoIcons(ui);
+      enhanceSelectsIn(tabBody);
     };
     for (const [key, label] of tabDefs) {
       const btn = D.createElement('button');
@@ -4637,8 +4710,8 @@ function floatingDockV50() {
     const titleBlock = D.createElement('div'); titleBlock.className = 'fd-title-block';
     const eyebrow = D.createElement('span'); eyebrow.className = 'fd-eyebrow'; eyebrow.textContent = '悬浮球工作台';
     const h = D.createElement('h3'); h.textContent = title; titleBlock.append(eyebrow, h); heading.appendChild(titleBlock);
-    const help = D.createElement('button'); help.type = 'button'; help.className = 'fd-help'; help.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.4a2.4 2.4 0 0 1 4.5 1c0 1.6-2.2 2-2.2 3.3"/><circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none"/></svg>'; help.title = '使用教程'; help.setAttribute('aria-label', '使用教程');
-    help.onclick = () => startDockTour(ui.dataset.panel || ''); heading.appendChild(help);
+    const help = D.createElement('button'); help.type = 'button'; help.className = 'fd-help'; help.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.4a2.4 2.4 0 0 1 4.5 1c0 1.6-2.2 2-2.2 3.3"/><circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none"/></svg>'; help.title = '使用速查'; help.setAttribute('aria-label', '使用速查');
+    help.onclick = () => { if (typeof openQuickGuideModal === 'function') openQuickGuideModal(ui.dataset.panel || ''); else startDockTour(ui.dataset.panel || ''); }; heading.appendChild(help);
     const exit = D.createElement('button'); exit.type = 'button'; exit.className = 'fd-close'; exit.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7.5 7.5 9 9M16.5 7.5l-9 9"/></svg>'; exit.title = '取消并退出'; exit.setAttribute('aria-label', '取消并退出');
     exit.onclick = () => { stopLearning(); closeEditor(); }; heading.appendChild(exit);
     ui.appendChild(heading);
@@ -7270,9 +7343,13 @@ function floatingDockV50() {
     const button = action(parent,'',fn,false,disabled); button.className = 'fd-icon-action'; button.title = label; button.setAttribute('aria-label',label);
     button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + paths[icon] + '</svg>'; return button;
   }
-  async function openOrganizer(filter = organization.active, focusedRecord = null) {
+  let organizerActiveTab = 'dock';
+  let organizerIslandSub = 'island';
+  async function openOrganizer(filter = organization.active, focusedRecord = null, forceTab = null) {
     if(state.recordsLoading)await recordStorageReady;
     if(state.destroyed)return;
+    if (forceTab === 'sel') { organizerActiveTab = 'island'; organizerIslandSub = 'sel'; }
+    else if (['dock', 'piano', 'island', 'tools'].includes(forceTab)) organizerActiveTab = forceTab;
     const scrollTop = learning.ui?.dataset.organizer === 'true' ? learning.ui.scrollTop : 0;
     const openDetailKeys = new Set(
       learning.ui?.dataset.organizer === 'true'
@@ -7286,23 +7363,73 @@ function floatingDockV50() {
       if (!await saveOrganization()) { organization.active = old; return; }
     }
     syncOrganization();
+    ensureExtraStyles();
     const ui = editor('整理收纳', '顺序与收纳栏同步，改动自动保存。');
     ui.dataset.organizer = 'true'; ui.dataset.panel = 'organizer';
-    const namesOption = D.createElement('label'); namesOption.className = 'fd-grid-label-toggle';
+
+    const ordered = displayRecords();
+    const selEntries = Object.values(loadSelRegistry()).sort((a, b) => (a.order || 0) - (b.order || 0));
+    const pianoList = Array.isArray(loadEnhPrefs().pianoItems) ? loadEnhPrefs().pianoItems : [];
+    const activePiano = pianoList.filter(rec => !!resolvePianoTarget(rec));
+    const missingPiano = pianoList.filter(rec => !resolvePianoTarget(rec));
+    const islandIds = Array.isArray(loadEnhPrefs().islandSwitchIds) ? loadEnhPrefs().islandSwitchIds : [];
+    const islandLiveCount = islandIds.filter(id => state.items.some(it => !it.disposed && !it.paused && !it.record?.restored && it.record?.id === id)).length;
+
+    // Top Sticky Search + 4 Soft Pill Tabs
+    const orgNav = D.createElement('div'); orgNav.className = 'fd-org-nav';
+    const searchWrap = D.createElement('div'); searchWrap.className = 'fd-org-search-wrap';
+    searchWrap.innerHTML = '<span class="fd-org-search-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>';
+    const searchInp = D.createElement('input'); searchInp.type = 'text'; searchInp.className = 'fd-org-search';
+    searchInp.placeholder = '搜开关或功能：首字 / 划词 / 备份 / 诊断 / 清理...';
+    const searchClr = D.createElement('button'); searchClr.type = 'button'; searchClr.className = 'fd-org-search-clr'; searchClr.textContent = '×';
+    searchWrap.append(searchInp, searchClr);
+    const tabBar = D.createElement('div'); tabBar.className = 'fd-org-tabs';
+    const tabDefs = [
+      ['dock', '收纳', ordered.length],
+      ['piano', '琴键', activePiano.length],
+      ['island', '灵动岛', islandLiveCount],
+      ['tools', '工具', null]
+    ];
+    const panes = {};
+    const tabBtns = {};
+    const switchOrgTab = key => {
+      organizerActiveTab = key;
+      for (const [k, btn] of Object.entries(tabBtns)) btn.classList.toggle('is-active', k === key);
+      for (const [k, pane] of Object.entries(panes)) pane.classList.toggle('is-active', k === key);
+      hideFdTip(); closeFdDropdown();
+    };
+    for (const [k, lbl, cnt] of tabDefs) {
+      const tb = D.createElement('button'); tb.type = 'button'; tb.className = 'fd-org-tab';
+      tb.innerHTML = lbl + (cnt != null ? ' <span class="fd-tab-n">' + cnt + '</span>' : '');
+      tb.onclick = () => switchOrgTab(k);
+      tabBtns[k] = tb;
+      tabBar.appendChild(tb);
+      const pane = D.createElement('div'); pane.className = 'fd-org-pane'; pane.dataset.orgPane = k;
+      panes[k] = pane;
+    }
+    orgNav.append(searchWrap, tabBar);
+    ui.appendChild(orgNav);
+    const emptySearch = D.createElement('div'); emptySearch.className = 'fd-org-empty'; emptySearch.textContent = '没找到匹配的设置项，换个关键词试试~';
+    ui.appendChild(emptySearch);
+    for (const k of ['dock', 'piano', 'island', 'tools']) ui.appendChild(panes[k]);
+
+    // ---- TAB 1: 收纳 ----
+    const dockPane = panes.dock;
+    const namesOption = D.createElement('label'); namesOption.className = 'fd-grid-label-toggle'; namesOption.dataset.fdSearchCard = '显示图标名称 外框下方';
     const namesCheck = D.createElement('input'); namesCheck.type = 'checkbox'; namesCheck.checked = organization.showNames === true; namesCheck.setAttribute('aria-label','显示图标名称');
     const namesText = D.createElement('span'); namesText.textContent = '显示图标名称';
-    const namesHint = D.createElement('small'); namesHint.textContent = '外框下方';
-    namesOption.append(namesCheck,namesText,namesHint); ui.appendChild(namesOption);
+    const namesHint = D.createElement('small'); namesHint.textContent = '开启后在收纳图标外框下方展示简短名称';
+    namesOption.append(namesCheck,namesText,namesHint); dockPane.appendChild(namesOption);
     namesCheck.onchange = async () => {
       const previous = organization.showNames === true; organization.showNames = namesCheck.checked; namesCheck.disabled = true;
       if (!await saveOrganization()) organization.showNames = previous;
       namesCheck.checked = organization.showNames === true; namesCheck.disabled = false; syncOrganization(); restoreSavedPosition();
     };
-    const titleRow = D.createElement('label'); titleRow.className = 'fd-grid-label-toggle'; titleRow.style.gap = '8px';
+    const titleRow = D.createElement('label'); titleRow.className = 'fd-grid-label-toggle'; titleRow.style.gap = '8px'; titleRow.dataset.fdSearchCard = '收纳栏标题 书签标题 我的收纳';
     const titleLab = D.createElement('span'); titleLab.textContent = '收纳栏标题'; titleLab.style.flex = 'none';
     const titleInp = D.createElement('input'); titleInp.type = 'text'; titleInp.maxLength = 16; titleInp.placeholder = '默认：我的收纳';
     titleInp.value = String(loadEnhPrefs().dockTitle || '');
-    titleInp.style.cssText = 'flex:1;min-width:0;padding:4px 8px;border-radius:8px;border:1px solid var(--fd-border);background:color-mix(in srgb,var(--fd-bg) 70%,transparent);color:var(--fd-text);font:inherit;font-size:12px;';
+    titleInp.style.cssText = 'flex:1;min-width:0;padding:4px 10px;border-radius:999px;border:1px solid var(--fd-border);background:color-mix(in srgb,var(--fd-bg) 70%,transparent);color:var(--fd-text);font:inherit;font-size:12px;';
     titleInp.setAttribute('aria-label', '自定义收纳栏与书签标题');
     titleInp.oninput = () => {
       const ep = loadEnhPrefs();
@@ -7310,16 +7437,16 @@ function floatingDockV50() {
       saveEnhPrefs(ep);
       if (typeof syncDockTitle === 'function') syncDockTitle();
     };
-    titleRow.append(titleLab, titleInp); ui.appendChild(titleRow);
-    const ordered = displayRecords();
-    const section = editorSection(ui,'收纳顺序',String(ordered.length));
+    titleRow.append(titleLab, titleInp); dockPane.appendChild(titleRow);
+    const section = editorSection(dockPane,'收纳顺序',String(ordered.length));
+    section.dataset.fdSearchCard = '收纳顺序 排序 置顶 上移 下移 定位 改名 图标 分类';
     const select = D.createElement('select'); select.setAttribute('aria-label','整理分类筛选');
     for (const [value,name] of [['all','全部入口'],['','未分类'],...organization.groups.map(g => [g.id,g.name])]) { const option = D.createElement('option'); option.value = value; option.textContent = name; select.appendChild(option); }
     select.value = filter; select.onchange = () => openOrganizer(select.value); section.appendChild(select);
     const records = ordered.filter(record => { const item = runtimeForRecord(record); return item && item.entry.dataset.categoryHidden !== 'true'; });
     const rowFor = (record, index, parent, missing = false) => {
       const item = runtimeForRecord(record);
-      const row = D.createElement('div'); row.className = 'fd-row fd-organizer-item'; row.dataset.selected = String(record === focusedRecord); parent.appendChild(row);
+      const row = D.createElement('div'); row.className = 'fd-row fd-organizer-item'; row.dataset.selected = String(record === focusedRecord); if (missing) row.dataset.missing = '1'; parent.appendChild(row);
       const summary = D.createElement('div'); summary.className = 'fd-organizer-summary'; row.appendChild(summary);
       const order = D.createElement('span'); order.className = 'fd-order-number'; order.textContent = missing ? '—' : String(index + 1); summary.appendChild(order);
       const icon = D.createElement('span'); icon.className = 'fd-organizer-icon'; icon.setAttribute('aria-hidden','true');
@@ -7373,79 +7500,10 @@ function floatingDockV50() {
       if (organization.groups.length && category !== lastGroup) { paragraph(section,categoryName(category),'fd-organizer-group'); lastGroup = category; }
       rowFor(record,index,section);
     }
-    const selEntries = Object.values(loadSelRegistry()).sort((a, b) => (a.order || 0) - (b.order || 0));
-    const selDetails = D.createElement('details'); selDetails.className = 'fd-section fd-organizer-groups fd-sel-details'; selDetails.dataset.fdDetails = 'sel'; if (openDetailKeys.has('sel')) selDetails.open = true; ui.appendChild(selDetails);
-    const selSummary = D.createElement('summary'); selSummary.innerHTML = '<span>划词归纳</span><span class="fd-count-pill">' + selEntries.length + '</span>'; selDetails.appendChild(selSummary);
-    appendSelectionTidySection(selDetails, () => openOrganizer(filter));
 
-    const pianoList = Array.isArray(loadEnhPrefs().pianoItems) ? loadEnhPrefs().pianoItems : [];
-    const activePiano = pianoList.filter(rec => !!resolvePianoTarget(rec));
-    const missingPiano = pianoList.filter(rec => !resolvePianoTarget(rec));
-    const pianoDetails = D.createElement('details'); pianoDetails.className = 'fd-section fd-organizer-groups fd-piano-details'; pianoDetails.dataset.fdDetails = 'piano'; if (openDetailKeys.has('piano')) pianoDetails.open = true; ui.appendChild(pianoDetails);
-    const pianoSummary = D.createElement('summary'); pianoSummary.innerHTML = '<span>输入栏琴键</span><span class="fd-count-pill">' + activePiano.length + '</span>'; pianoDetails.appendChild(pianoSummary);
-    appendPianoOrganizerSection(pianoDetails, pianoSummary.querySelector('.fd-count-pill'));
-
-    const islandIds = Array.isArray(loadEnhPrefs().islandSwitchIds) ? loadEnhPrefs().islandSwitchIds : [];
-    const islandLiveCount = islandIds.filter(id => state.items.some(it => !it.disposed && !it.paused && !it.record?.restored && it.record?.id === id)).length;
-    const islandDetails = D.createElement('details'); islandDetails.className = 'fd-section fd-organizer-groups fd-island-details'; islandDetails.dataset.fdDetails = 'island'; if (openDetailKeys.has('island')) islandDetails.open = true; ui.appendChild(islandDetails);
-    const islandSummary = D.createElement('summary'); islandSummary.innerHTML = '<span>灵动岛与快切</span><span class="fd-count-pill">' + islandLiveCount + '</span>'; islandDetails.appendChild(islandSummary);
-    appendIslandOrganizerSection(islandDetails, islandSummary.querySelector('.fd-count-pill'));
-
-    const qEp = loadEnhPrefs();
-    const qPillTxt = qEp.peekQuickMode === 'long' ? '长按' : qEp.peekQuickMode === 'dbl' ? '双击' : '已关';
-    const quickDetails = D.createElement('details'); quickDetails.className = 'fd-section fd-organizer-groups fd-quick-details'; quickDetails.dataset.fdDetails = 'quick'; if (openDetailKeys.has('quick')) quickDetails.open = true; ui.appendChild(quickDetails);
-    const quickSummary = D.createElement('summary'); quickSummary.innerHTML = '<span>把手快捷直达</span><span class="fd-count-pill">' + qPillTxt + '</span>'; quickDetails.appendChild(quickSummary);
-    if (typeof state._appendPeekQuickSection === 'function') state._appendPeekQuickSection(quickDetails, quickSummary.querySelector('.fd-count-pill'));
-
-    const mediaInit = scanImportedMedia();
-    const mediaDetails = D.createElement('details'); mediaDetails.className = 'fd-section fd-organizer-groups fd-media-details'; mediaDetails.dataset.fdDetails = 'media'; if (openDetailKeys.has('media')) mediaDetails.open = true; ui.appendChild(mediaDetails);
-    const mediaSummary = D.createElement('summary'); mediaSummary.innerHTML = '<span>导入文件与空间清理</span><span class="fd-count-pill">' + mediaInit.length + '</span>'; mediaDetails.appendChild(mediaSummary);
-    appendMediaCleanupSection(mediaDetails, mediaSummary.querySelector('.fd-count-pill'));
-
-    const missing = ordered.filter(record => !runtimeForRecord(record) && (filter === 'all' || categoryOf(record) === filter));
-    const totalUnshown = missing.length + selEntries.length + missingPiano.length;
-    if (totalUnshown) {
-      const details = D.createElement('details'); details.className = 'fd-section fd-organizer-groups fd-unshown-details'; details.dataset.fdDetails = 'unshown'; if (openDetailKeys.has('unshown')) details.open = true; ui.appendChild(details);
-      const summary = D.createElement('summary'); summary.innerHTML = '<span>暂未显示的入口</span><span class="fd-count-pill">' + totalUnshown + '</span>'; details.appendChild(summary);
-      if (missing.length) {
-        paragraph(details, '悬浮球归纳（' + missing.length + '）', 'fd-organizer-group');
-        for (const record of missing) rowFor(record,-1,details,true);
-      }
-      if (selEntries.length) {
-        paragraph(details, '划线归纳（' + selEntries.length + ' · 划词时自动显现）', 'fd-organizer-group');
-        for (const item of selEntries) {
-          const sRow = D.createElement('div'); sRow.className = 'fd-row'; details.appendChild(sRow);
-          paragraph(sRow, item.customName || item.defaultName || '划词工具', 'fd-record-title');
-          organizerIcon(sRow, '改名', 'edit', () => { selDetails.open = true; selDetails.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
-          organizerIcon(sRow, '移除记录', 'delete', () => {
-            const reg = loadSelRegistry();
-            delete reg[item.key];
-            saveSelRegistry();
-            syncSelectionTidyRootAttr();
-            if (selTidyActive) runSelectionTidy();
-            openOrganizer(filter);
-          });
-        }
-      }
-      if (missingPiano.length) {
-        paragraph(details, '输入栏收纳（' + missingPiano.length + ' · 脚本重新开启后自动归位）', 'fd-organizer-group');
-        for (const rec of missingPiano) {
-          const pRow = D.createElement('div'); pRow.className = 'fd-row'; details.appendChild(pRow);
-          paragraph(pRow, rec.customName || rec.label || '快捷按钮', 'fd-record-title');
-          organizerIcon(pRow, '管理琴键', 'edit', () => { pianoDetails.open = true; pianoDetails.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
-          organizerIcon(pRow, '移除记录', 'delete', () => {
-            const ep = loadEnhPrefs();
-            ep.pianoItems = (ep.pianoItems || []).filter(x => x.key !== rec.key);
-            saveEnhPrefs();
-            syncPianoDock();
-            openOrganizer(filter);
-          });
-        }
-      }
-    }
-    const groupSection = D.createElement('details'); groupSection.className = 'fd-section fd-organizer-groups'; groupSection.dataset.fdDetails = 'groups'; if (openDetailKeys.has('groups')) groupSection.open = true; ui.appendChild(groupSection);
-    const groupSummary = D.createElement('summary'); groupSummary.textContent = '分类管理'; groupSection.appendChild(groupSummary);
-    paragraph(groupSection,'按分类顺序分段，未分类在最后；可上下调整分类顺序。','fd-note');
+    // 分类管理（放在「收纳」Tab 下方，不用翻到底部）
+    const groupSection = D.createElement('details'); groupSection.className = 'fd-section fd-organizer-groups'; groupSection.dataset.fdDetails = 'groups'; groupSection.dataset.fdSearchCard = '分类管理 文件夹 分组 新建分类 排序'; if (openDetailKeys.has('groups')) groupSection.open = true; dockPane.appendChild(groupSection);
+    const groupSummary = D.createElement('summary'); groupSummary.innerHTML = '<span>分类管理</span><span class="fd-count-pill">' + organization.groups.length + '</span>'; groupSection.appendChild(groupSummary);
     const create = action(groupSection,'＋ 新建分类',() => editGroup(null,filter),true); create.classList.add('fd-new-group'); create.setAttribute('aria-label','新建分类');
     for (const [gIdx, group] of organization.groups.entries()) {
       const row = D.createElement('div'); row.className = 'fd-row'; groupSection.appendChild(row);
@@ -7480,9 +7538,187 @@ function floatingDockV50() {
         action(confirm,'取消',() => openOrganizer(filter));
       });
     }
+
+    // 暂未显示的入口（也放「收纳」Tab 底部）
+    const missing = ordered.filter(record => !runtimeForRecord(record) && (filter === 'all' || categoryOf(record) === filter));
+    const totalUnshown = missing.length + selEntries.length + missingPiano.length;
+    if (totalUnshown) {
+      const details = D.createElement('details'); details.className = 'fd-section fd-organizer-groups fd-unshown-details'; details.dataset.fdDetails = 'unshown'; details.dataset.fdSearchCard = '暂未显示的入口 悬浮球归纳 划线归纳 输入栏收纳'; if (openDetailKeys.has('unshown')) details.open = true; dockPane.appendChild(details);
+      const summary = D.createElement('summary'); summary.innerHTML = '<span>暂未显示的入口</span><span class="fd-count-pill">' + totalUnshown + '</span>'; details.appendChild(summary);
+      if (missing.length) {
+        paragraph(details, '悬浮球归纳（' + missing.length + '）', 'fd-organizer-group');
+        for (const record of missing) rowFor(record,-1,details,true);
+      }
+      if (selEntries.length) {
+        paragraph(details, '划线归纳（' + selEntries.length + ' · 划词时自动显现）', 'fd-organizer-group');
+        for (const item of selEntries) {
+          const sRow = D.createElement('div'); sRow.className = 'fd-row'; details.appendChild(sRow);
+          paragraph(sRow, item.customName || item.defaultName || '划词工具', 'fd-record-title');
+          organizerIcon(sRow, '改名', 'edit', () => { organizerIslandSub = 'sel'; switchOrgTab('island'); });
+          organizerIcon(sRow, '移除记录', 'delete', () => {
+            const reg = loadSelRegistry();
+            delete reg[item.key];
+            saveSelRegistry();
+            syncSelectionTidyRootAttr();
+            if (selTidyActive) runSelectionTidy();
+            openOrganizer(filter);
+          });
+        }
+      }
+      if (missingPiano.length) {
+        paragraph(details, '输入栏收纳（' + missingPiano.length + ' · 脚本重新开启后自动归位）', 'fd-organizer-group');
+        for (const rec of missingPiano) {
+          const pRow = D.createElement('div'); pRow.className = 'fd-row'; details.appendChild(pRow);
+          paragraph(pRow, rec.customName || rec.label || '快捷按钮', 'fd-record-title');
+          organizerIcon(pRow, '管理琴键', 'edit', () => switchOrgTab('piano'));
+          organizerIcon(pRow, '移除记录', 'delete', () => {
+            const ep = loadEnhPrefs();
+            ep.pianoItems = (ep.pianoItems || []).filter(x => x.key !== rec.key);
+            saveEnhPrefs();
+            syncPianoDock();
+            openOrganizer(filter);
+          });
+        }
+      }
+    }
+
+    // ---- TAB 2: 琴键（猫猫头） ----
+    const pianoCard = D.createElement('div'); pianoCard.className = 'fd-section fd-piano-details'; pianoCard.dataset.fdSearchCard = '输入栏琴键 猫猫头 首字 emoji qr 快速回复 魔法棒 融合 分栏 独立设置键';
+    panes.piano.appendChild(pianoCard);
+    appendPianoOrganizerSection(pianoCard, tabBtns.piano.querySelector('.fd-tab-n'));
+
+    // ---- TAB 3: 灵动岛（子分页：灵动岛 | 划词归纳） ----
+    const islSubBar = D.createElement('div'); islSubBar.className = 'fd-org-subtabs';
+    const islSubBtn1 = D.createElement('button'); islSubBtn1.type = 'button'; islSubBtn1.className = 'fd-org-tab'; islSubBtn1.innerHTML = '灵动岛 <span class="fd-tab-n">' + islandLiveCount + '</span>';
+    const islSubBtn2 = D.createElement('button'); islSubBtn2.type = 'button'; islSubBtn2.className = 'fd-org-tab'; islSubBtn2.innerHTML = '划词归纳 <span class="fd-tab-n">' + selEntries.length + '</span>';
+    const islSubPane1 = D.createElement('div'); islSubPane1.className = 'fd-org-subpane';
+    const islSubPane2 = D.createElement('div'); islSubPane2.className = 'fd-org-subpane';
+    const syncIslSub = sub => {
+      organizerIslandSub = sub;
+      islSubBtn1.classList.toggle('is-active', sub === 'island');
+      islSubBtn2.classList.toggle('is-active', sub === 'sel');
+      islSubPane1.classList.toggle('is-active', sub === 'island');
+      islSubPane2.classList.toggle('is-active', sub === 'sel');
+    };
+    islSubBtn1.onclick = () => syncIslSub('island');
+    islSubBtn2.onclick = () => syncIslSub('sel');
+    islSubBar.append(islSubBtn1, islSubBtn2);
+    panes.island.append(islSubBar, islSubPane1, islSubPane2);
+
+    const islandCard = D.createElement('div'); islandCard.className = 'fd-section fd-island-details'; islandCard.dataset.fdSearchCard = '灵动岛 快切 液态 水滴 智绘姬 后台播报 沉浸纯读 一键清屏 接管通知 动态抓漏';
+    islSubPane1.appendChild(islandCard);
+    appendIslandOrganizerSection(islandCard, islSubBtn1.querySelector('.fd-tab-n'));
+
+    const selCard = D.createElement('div'); selCard.className = 'fd-section fd-sel-details'; selCard.dataset.fdSearchCard = '划词归纳 划线 自动列队 对齐 书摘 嘎嘎手账 重置';
+    islSubPane2.appendChild(selCard);
+    appendSelectionTidySection(selCard, () => openOrganizer(filter));
+    syncIslSub(organizerIslandSub);
+
+    // ---- TAB 4: 工具（把手直达 + 导入清理 + 主题码备份 + 排障诊断卡） ----
+    const qEp = loadEnhPrefs();
+    const qPillTxt = qEp.peekQuickMode === 'long' ? '长按' : qEp.peekQuickMode === 'dbl' ? '双击' : '已关';
+    const quickDetails = D.createElement('details'); quickDetails.className = 'fd-section fd-organizer-groups fd-quick-details'; quickDetails.dataset.fdDetails = 'quick'; quickDetails.dataset.fdSearchCard = '把手快捷直达 长按把手 双击把手 角色卡 沉浸纯读'; quickDetails.open = true; panes.tools.appendChild(quickDetails);
+    const quickSummary = D.createElement('summary'); quickSummary.innerHTML = '<span>把手快捷直达</span><span class="fd-count-pill">' + qPillTxt + '</span>'; quickDetails.appendChild(quickSummary);
+    if (typeof state._appendPeekQuickSection === 'function') state._appendPeekQuickSection(quickDetails, quickSummary.querySelector('.fd-count-pill'));
+
+    const mediaInit = scanImportedMedia();
+    const mediaDetails = D.createElement('details'); mediaDetails.className = 'fd-section fd-organizer-groups fd-media-details'; mediaDetails.dataset.fdDetails = 'media'; mediaDetails.dataset.fdSearchCard = '导入文件与空间清理 动图 webp 重新扫描 批量删除'; if (openDetailKeys.has('media')) mediaDetails.open = true; panes.tools.appendChild(mediaDetails);
+    const mediaSummary = D.createElement('summary'); mediaSummary.innerHTML = '<span>导入文件与空间清理</span><span class="fd-count-pill">' + mediaInit.length + '</span>'; mediaDetails.appendChild(mediaSummary);
+    appendMediaCleanupSection(mediaDetails, mediaSummary.querySelector('.fd-count-pill'));
+
+    // 备份恢复与外观主题码分享卡
+    const themeCard = D.createElement('div'); themeCard.className = 'fd-tool-card'; themeCard.dataset.fdSearchCard = '备份恢复 导出 导入 外观主题码 FYTHEME 分享 换手机 迁移';
+    const themeHd = D.createElement('div'); themeHd.className = 'fd-tool-card-hd';
+    const themeTitle = D.createElement('span'); themeTitle.textContent = '备份恢复与主题分享';
+    themeTitle.appendChild(makeInfoTip('完整备份含全部收纳与分类；「外观主题码」仅分享配色、尺寸与样式，不影响对方原有收纳列表。'));
+    themeHd.appendChild(themeTitle);
+    const themeBtns = D.createElement('div'); themeBtns.className = 'fd-tool-btns';
+    const fullBkBtn = D.createElement('button'); fullBkBtn.type = 'button'; fullBkBtn.className = 'fd-tool-btn is-primary'; fullBkBtn.textContent = '完整备份与恢复';
+    fullBkBtn.onclick = () => openDockBackup(() => openOrganizer(filter, null, 'tools'));
+    const copyThemeBtn = D.createElement('button'); copyThemeBtn.type = 'button'; copyThemeBtn.className = 'fd-tool-btn'; copyThemeBtn.textContent = '复制外观主题码';
+    copyThemeBtn.onclick = () => {
+      const code = buildThemeShareCode();
+      if (!code) { showTopToast('主题码生成失败', 'warn'); return; }
+      W.navigator?.clipboard?.writeText?.(code).then(() => showTopToast('已复制外观主题码，发给群友粘贴即可抄同款')).catch(() => { W.prompt('请复制下方外观主题码：', code); });
+    };
+    const pasteToggleBtn = D.createElement('button'); pasteToggleBtn.type = 'button'; pasteToggleBtn.className = 'fd-tool-btn is-full'; pasteToggleBtn.textContent = '粘贴并应用外观主题码';
+    const pasteBox = D.createElement('div'); pasteBox.style.cssText = 'display:none;flex-direction:column;gap:7px';
+    const pasteTa = D.createElement('textarea'); pasteTa.className = 'fd-theme-ta'; pasteTa.placeholder = '在此粘贴 FYTHEME:... 外观主题码';
+    const applyCodeBtn = D.createElement('button'); applyCodeBtn.type = 'button'; applyCodeBtn.className = 'fd-tool-btn is-primary'; applyCodeBtn.textContent = '识别并应用外观';
+    applyCodeBtn.onclick = () => {
+      const res = applyThemeShareCode(pasteTa.value);
+      showTopToast(res.msg, res.ok ? 'info' : 'warn', 2800);
+      if (res.ok) { pasteTa.value = ''; pasteBox.style.display = 'none'; }
+    };
+    pasteBox.append(pasteTa, applyCodeBtn);
+    pasteToggleBtn.onclick = () => { pasteBox.style.display = pasteBox.style.display === 'none' ? 'flex' : 'none'; };
+    themeBtns.append(fullBkBtn, copyThemeBtn, pasteToggleBtn);
+    themeCard.append(themeHd, themeBtns, pasteBox);
+    panes.tools.appendChild(themeCard);
+
+    // 一键排障诊断卡（10 项详细排查报告）
+    const diag = buildDiagnosticReport();
+    const diagCard = D.createElement('div'); diagCard.className = 'fd-tool-card'; diagCard.dataset.fdSearchCard = '一键排障诊断卡 诊断 报错 bug 反馈 复制 红鸟 tle 冲突';
+    const diagHd = D.createElement('div'); diagHd.className = 'fd-tool-card-hd';
+    const diagTitle = D.createElement('span'); diagTitle.textContent = '一键排障诊断卡';
+    diagTitle.appendChild(makeInfoTip('仅收集浮屿运行状态、兼容插件与最近捕获异常，不含聊天记录、角色卡或 API 密钥，可放心发群排查。'));
+    const diagStatus = D.createElement('span'); diagStatus.className = 'fd-diag-pill' + (diag.errCount === 0 ? ' is-ok' : ''); diagStatus.textContent = diag.errCount === 0 ? '正常' : ('异常 ' + diag.errCount);
+    diagHd.append(diagTitle, diagStatus);
+    const diagPills = D.createElement('div'); diagPills.className = 'fd-diag-pills';
+    for (const [txt, ok] of [
+      ['浮屿 ' + (WHATSNEW_VER || 'v50.11.0'), false],
+      [diag.foldLabel, false],
+      ['收纳 ' + diag.liveCount + ' · 特化 ' + diag.profCount, false],
+      [diag.hasRbt ? '红鸟已隔离' : '无冲突', true]
+    ]) {
+      const sp = D.createElement('span'); sp.className = 'fd-diag-pill' + (ok ? ' is-ok' : ''); sp.textContent = txt; diagPills.appendChild(sp);
+    }
+    const diagPre = D.createElement('pre'); diagPre.className = 'fd-diag-pre'; diagPre.textContent = diag.text;
+    const diagBtns = D.createElement('div'); diagBtns.className = 'fd-tool-btns';
+    const diagCopyBtn = D.createElement('button'); diagCopyBtn.type = 'button'; diagCopyBtn.className = 'fd-tool-btn is-primary'; diagCopyBtn.textContent = '复制诊断信息';
+    diagCopyBtn.onclick = () => {
+      const fresh = buildDiagnosticReport();
+      diagPre.textContent = fresh.text;
+      W.navigator?.clipboard?.writeText?.(fresh.text).then(() => showTopToast('诊断信息已复制，发给作者排查快 10 倍')).catch(() => { W.prompt('请复制诊断信息：', fresh.text); });
+    };
+    const diagPrevBtn = D.createElement('button'); diagPrevBtn.type = 'button'; diagPrevBtn.className = 'fd-tool-btn'; diagPrevBtn.textContent = '预览内容';
+    diagPrevBtn.onclick = () => { diagPre.textContent = buildDiagnosticReport().text; diagPre.classList.toggle('is-open'); };
+    diagBtns.append(diagCopyBtn, diagPrevBtn);
+    diagCard.append(diagHd, diagPills, diagBtns, diagPre);
+    panes.tools.appendChild(diagCard);
+
+    // Cross-tab live search wiring
+    const runOrgSearch = () => {
+      const q = searchInp.value.trim().toLowerCase();
+      searchClr.classList.toggle('is-show', q.length > 0);
+      const cards = [...ui.querySelectorAll('[data-fd-search-card]')];
+      if (!q) {
+        ui.classList.remove('is-org-search');
+        cards.forEach(c => { c.style.display = ''; });
+        emptySearch.classList.remove('is-show');
+        return;
+      }
+      ui.classList.add('is-org-search');
+      let hit = 0;
+      const tokens = q.split(/\s+/);
+      for (const c of cards) {
+        const hay = ((c.dataset.fdSearchCard || '') + ' ' + (c.textContent || '')).toLowerCase();
+        const ok = tokens.every(tok => hay.includes(tok));
+        c.style.display = ok ? '' : 'none';
+        if (ok) { if (c.localName === 'details') c.open = true; hit++; }
+      }
+      emptySearch.classList.toggle('is-show', hit === 0);
+    };
+    searchInp.oninput = runOrgSearch;
+    searchClr.onclick = () => { searchInp.value = ''; runOrgSearch(); searchInp.focus(); };
+
+    switchOrgTab(organizerActiveTab);
     const done = D.createElement('div'); done.className = 'fd-footer-actions'; ui.appendChild(done);
-    action(done,'备份与恢复',()=>openDockBackup(()=>openOrganizer())).classList.add('fd-backup-link');
+    action(done,'备份与恢复',()=>openDockBackup(()=>openOrganizer(filter, null, 'tools'))).classList.add('fd-backup-link');
     action(done,'完成',() => { closeEditor(); keepOpen(); },true);
+    compactNotesToInfoIcons(ui);
+    enhanceSelectsIn(ui);
+    ui.addEventListener('scroll', () => { hideFdTip(); closeFdDropdown(); }, { passive: true });
     placeOrganizer(ui); ui.scrollTop = scrollTop;
     if (focusedRecord) {
       revealOrganizedRecord(focusedRecord);
@@ -9178,7 +9414,7 @@ function floatingDockV50() {
   var SEL_REG_KEY = 'floating-dock-sel-registry-v1';
   var WHATSNEW_KEY = 'floating-dock-whatsnew-seen-v1';
   var WHATSNEW_TOUR_KEY = 'floating-dock-whatsnew-tour-v1';
-  var WHATSNEW_VER = 'v50.9';
+  var WHATSNEW_VER = 'v50.11.0';
   var DEFAULT_GUARD = { chatMessages: true, chatMedia: true, coreUi: true, oversized: true, guardRedBird: true, guardStMate: true, customSelectors: [] };
   var DEFAULT_ENH = { v: 2, petStroll: true, petMenuAnchor: true, petBubbleAnchor: true, selectionTidy: true, selectionAlign: 'left', selectionGap: 6, selectionHandlePad: 34, selectionShowBadge: true, selectionBadgeStyle: 'glass', selectionBadgeColor: '', handleMatchPanel: true, panelBgBlur: 6, panelBgOpacity: 42, panelBgName: '', pianoEnabled: false, pianoAutoHide: true, pianoAlign: 'center', pianoOffsetY: 0, pianoHideOriginal: true, pianoShowLabel: true, pianoRimStyle: 'cat', pianoRimScale: 100, pianoTheme: 'auto', pianoRimColor: '', pianoCatMood: 'cute', pianoCatFur: '', pianoCatFaceColor: '', pianoItems: [], islandToastEnabled: false, islandSwitchEnabled: false, islandBgWorkEnabled: true, islandChatu8Enabled: false, islandNetMonitorEnabled: false, islandBgWorkBlacklist: [], islandStyle: 'crystal', islandColor: '', islandTextColor: '', islandDotColor: '', islandErrDotColor: '', islandIconMode: 'dot', islandIconCustom: '', islandIconCustomName: '', islandIconCustomId: '', islandErrIconMode: 'auto', islandErrIconCustomId: '', islandAlpha: 34, islandBlur: 24, islandScale: 100, islandAlign: 'center', islandOffsetY: 8, islandDuration: 3400, islandLongWarn: true, islandAutoClosePrev: true, islandSwitchIds: [], islandExtraRules: [], zenEnabled: false, zenExitCorner: 'br', zenExitOpacity: 68 };
   var PANEL_BG_DB_KEY = '__fd_asset__:panelBg';
@@ -10171,10 +10407,442 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip{display:inl
 html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=color]{width:20px!important;min-width:20px!important;max-width:20px!important;height:20px!important;min-height:20px!important;max-height:20px!important;padding:0!important;margin:0!important;border-radius:50%!important;flex:none!important;background:transparent!important}
 html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=color]::-webkit-color-swatch-wrapper{padding:0!important;margin:0!important}
 html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=color]::-webkit-color-swatch{border:0!important;border-radius:50%!important}
+/* v50.11.0 UI Polish: 15px Info Tip, Custom Rounded Dropdown, Organizer Tabs+Search, Quick Guide, Cute Ball, Eco & Island Anim */
+.fd-tip-btn{position:relative!important;width:15px!important;min-width:15px!important;height:15px!important;min-height:15px!important;border-radius:999px!important;border:1px solid color-mix(in srgb,var(--fd-ui-text,#2c313c) 24%,transparent)!important;background:color-mix(in srgb,var(--fd-ui-control,rgba(127,127,127,.12)) 85%,transparent)!important;color:var(--fd-ui-muted,#7a8291)!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;padding:0!important;margin:0 0 0 5px!important;flex:none!important;vertical-align:middle!important;transition:background .15s ease,color .15s ease,border-color .15s ease,transform .12s ease!important}
+.fd-tip-btn::after{content:''!important;position:absolute!important;inset:-6px!important}
+.fd-tip-btn svg{width:9.5px!important;height:9.5px!important;display:block!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.fd-tip-btn:hover,.fd-tip-btn.is-open{background:var(--fd-ui-text,#2c313c)!important;color:var(--fd-ui-bg,#fff)!important;border-color:transparent!important}
+#fd-tip-popover{position:fixed!important;z-index:2147483645!important;max-width:min(248px,calc(100vw - 28px))!important;padding:8px 11px!important;border-radius:13px!important;background:rgba(28,32,40,.94)!important;color:#f8fafc!important;font-size:11.5px!important;font-weight:500!important;line-height:1.48!important;box-shadow:0 12px 30px rgba(0,0,0,.26)!important;pointer-events:none!important;opacity:0!important;transform:translateY(4px) scale(.97)!important;transition:opacity .14s ease,transform .15s ease!important;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif!important}
+#fd-tip-popover[data-light="1"]{background:rgba(250,251,253,.96)!important;color:#1d2129!important;border:1px solid rgba(15,23,42,.12)!important}
+#fd-tip-popover.is-show{opacity:1!important;transform:translateY(0) scale(1)!important}
+.fd-cdd-wrap{position:relative!important;display:inline-flex!important;align-items:center!important;max-width:100%!important}
+.fd-cdd-btn{width:100%!important;min-height:32px!important;height:32px!important;border-radius:999px!important;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.16))!important;background:var(--fd-ui-control,rgba(127,127,127,.1))!important;color:var(--fd-ui-text,#1d2129)!important;padding:0 10px 0 12px!important;font:inherit!important;font-size:12px!important;font-weight:600!important;display:inline-flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;cursor:pointer!important;transition:background .15s ease,box-shadow .15s ease,transform .12s ease!important;white-space:nowrap!important}
+.fd-cdd-btn:hover{background:color-mix(in srgb,var(--fd-ui-control,rgba(127,127,127,.12)) 135%,transparent)!important}
+.fd-cdd-btn.is-open{background:var(--fd-ui-card,#fff)!important;box-shadow:0 2px 10px rgba(15,23,42,.1)!important}
+.fd-cdd-btn .fd-cdd-val{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.fd-cdd-btn svg{width:12px!important;height:12px!important;flex:none!important;opacity:.68!important;transition:transform .16s ease!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.fd-cdd-btn.is-open svg{transform:rotate(180deg)!important;opacity:1!important}
+#fd-cdd-menu{position:fixed!important;z-index:2147483646!important;min-width:144px!important;max-height:230px!important;overflow-y:auto!important;padding:5px!important;border-radius:16px!important;background:var(--fd-cdd-bg,#fff)!important;color:var(--fd-cdd-fg,#1d2129)!important;border:1px solid var(--fd-cdd-border,rgba(15,23,42,.12))!important;box-shadow:0 16px 38px rgba(15,23,42,.18)!important;display:flex!important;flex-direction:column!important;gap:2px!important;opacity:0!important;pointer-events:none!important;transform:translateY(-4px) scale(.98)!important;transition:opacity .14s ease,transform .15s ease!important;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif!important}
+#fd-cdd-menu.is-show{opacity:1!important;pointer-events:auto!important;transform:translateY(0) scale(1)!important}
+#fd-cdd-menu .fd-cdd-opt{border:0!important;background:transparent!important;color:inherit!important;padding:7px 10px!important;border-radius:11px!important;font:inherit!important;font-size:12px!important;font-weight:500!important;text-align:left!important;cursor:pointer!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;transition:background .12s ease!important}
+#fd-cdd-menu .fd-cdd-opt:hover,#fd-cdd-menu .fd-cdd-opt.is-selected{background:var(--fd-cdd-hover,rgba(127,127,127,.11))!important}
+#fd-cdd-menu .fd-cdd-opt.is-selected{font-weight:700!important}
+#fd-cdd-menu .fd-cdd-opt svg{width:13px!important;height:13px!important;flex:none!important;opacity:0!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#fd-cdd-menu .fd-cdd-opt.is-selected svg{opacity:1!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-org-nav{display:flex!important;flex-direction:column!important;gap:8px!important;margin:2px 0 10px!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-org-search-wrap{position:relative!important;display:flex!important;align-items:center!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-org-search-ico{position:absolute!important;left:11px!important;opacity:.55!important;pointer-events:none!important;display:flex!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-org-search{width:100%!important;height:34px!important;padding:0 30px 0 32px!important;border-radius:999px!important;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.16))!important;background:var(--fd-ui-card,rgba(127,127,127,.07))!important;color:var(--fd-ui-text)!important;font:inherit!important;font-size:12.5px!important;outline:none!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-org-search-clr{position:absolute!important;right:7px!important;width:20px!important;height:20px!important;border-radius:999px!important;border:0!important;background:var(--fd-ui-control,rgba(127,127,127,.16))!important;color:var(--fd-ui-text)!important;display:none!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;padding:0!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-org-search-clr.is-show{display:inline-flex!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-org-tabs{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:4px!important;padding:3.5px!important;border-radius:999px!important;background:var(--fd-ui-control,rgba(127,127,127,.1))!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-org-tab{border:0!important;background:transparent!important;color:var(--fd-ui-muted)!important;height:30px!important;border-radius:999px!important;font:inherit!important;font-size:12px!important;font-weight:600!important;cursor:pointer!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:0 4px!important;margin:0!important;transition:background .16s ease,color .16s ease,box-shadow .16s ease,transform .12s ease!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-org-tab:active{transform:scale(.96)!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-org-tab.is-active{background:var(--fd-ui-card,#fff)!important;color:var(--fd-ui-text)!important;box-shadow:0 2px 7px rgba(15,23,42,.08)!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-org-tab .fd-tab-n{font-size:10px!important;opacity:.62!important}
+aside[data-fd-editor=true][data-organizer=true].is-org-search .fd-org-tabs{opacity:.42!important;pointer-events:none!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-org-pane{display:none!important;flex-direction:column!important;gap:10px!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-org-pane.is-active,aside[data-fd-editor=true][data-organizer=true].is-org-search .fd-org-pane{display:flex!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-org-subtabs{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px!important;padding:3.5px!important;border-radius:999px!important;background:var(--fd-ui-control,rgba(127,127,127,.1))!important;margin-bottom:2px!important}
+aside[data-fd-editor=true][data-organizer=true].is-org-search .fd-org-subtabs{display:none!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-org-subpane{display:none!important;flex-direction:column!important;gap:10px!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-org-subpane.is-active,aside[data-fd-editor=true][data-organizer=true].is-org-search .fd-org-subpane{display:flex!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-org-empty{display:none!important;text-align:center!important;padding:24px 10px!important;font-size:12px!important;color:var(--fd-ui-muted)!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-org-empty.is-show{display:block!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-organizer-position{display:none!important}
+aside[data-fd-editor=true][data-organizer=true] .fd-organizer-item[data-missing="1"] .fd-organizer-position{display:block!important}
+.fd-soft-seg{display:flex!important;gap:4px!important;padding:3.5px!important;border-radius:999px!important;background:var(--fd-ui-control,rgba(127,127,127,.1))!important;margin:4px 0!important}
+.fd-soft-seg button{flex:1!important;border:0!important;background:transparent!important;color:var(--fd-ui-muted)!important;height:29px!important;border-radius:999px!important;font:inherit!important;font-size:11.5px!important;font-weight:600!important;cursor:pointer!important;padding:0 6px!important;margin:0!important;transition:all .15s ease!important;white-space:nowrap!important}
+.fd-soft-seg button.is-on{background:var(--fd-ui-card,#fff)!important;color:var(--fd-ui-text)!important;box-shadow:0 2px 6px rgba(15,23,42,.08)!important}
+.fd-tool-card{background:var(--fd-ui-card,rgba(127,127,127,.06))!important;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.14))!important;border-radius:18px!important;padding:12px!important;display:flex!important;flex-direction:column!important;gap:9px!important}
+.fd-tool-card-hd{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;font-size:13px!important;font-weight:700!important;color:var(--fd-ui-text)!important}
+.fd-tool-btns{display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px!important}
+.fd-tool-btn{border:0!important;background:var(--fd-ui-control,rgba(127,127,127,.12))!important;color:var(--fd-ui-text)!important;height:34px!important;border-radius:999px!important;font:inherit!important;font-size:12px!important;font-weight:600!important;cursor:pointer!important;padding:0 12px!important;margin:0!important;transition:transform .12s ease,opacity .14s ease!important}
+.fd-tool-btn:active{transform:scale(.96)!important}
+.fd-tool-btn.is-primary{background:var(--fd-ui-text,#2c313c)!important;color:var(--fd-ui-bg,#fff)!important}
+.fd-tool-btn.is-full{grid-column:1/-1!important}
+.fd-diag-pills{display:flex!important;flex-wrap:wrap!important;gap:5px!important}
+.fd-diag-pill{font-size:11px!important;font-weight:600!important;padding:3px 9px!important;border-radius:999px!important;background:var(--fd-ui-control,rgba(127,127,127,.1))!important;color:var(--fd-ui-text)!important}
+.fd-diag-pill.is-ok{background:rgba(16,185,129,.14)!important;color:#10b981!important}
+.fd-diag-pre{display:none!important;font-size:10.5px!important;line-height:1.5!important;font-family:ui-monospace,Consolas,monospace!important;background:var(--fd-ui-control,rgba(127,127,127,.08))!important;border-radius:12px!important;padding:9px 10px!important;color:var(--fd-ui-muted)!important;white-space:pre-wrap!important;word-break:break-all!important;margin:0!important}
+.fd-diag-pre.is-open{display:block!important}
+.fd-theme-ta{width:100%!important;height:56px!important;resize:none!important;border-radius:12px!important;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.18))!important;background:var(--fd-ui-control,rgba(127,127,127,.08))!important;color:var(--fd-ui-text)!important;padding:7px 9px!important;font-size:11px!important;font-family:ui-monospace,monospace!important;outline:none!important;box-sizing:border-box!important}
+/* Quick Guide Searchable Modal */
+#fd-quick-guide-modal{position:fixed!important;inset:0!important;z-index:2147483644!important;background:rgba(10,14,22,.46)!important;backdrop-filter:blur(6px)!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:14px!important;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif!important}
+#fd-quick-guide-modal .fd-qg-shell{width:min(410px,100%)!important;max-height:min(84dvh,760px)!important;border-radius:26px!important;background:var(--fd-ui-bg,#f6f7fa)!important;color:var(--fd-ui-text,#1d2129)!important;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.16))!important;box-shadow:0 24px 56px rgba(0,0,0,.28)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+#fd-quick-guide-modal .fd-qg-head{padding:14px 16px 10px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
+#fd-quick-guide-modal .fd-qg-title{font-size:16px!important;font-weight:700!important;display:flex!important;align-items:center!important;gap:7px!important}
+#fd-quick-guide-modal .fd-qg-x{width:30px!important;height:30px!important;border-radius:999px!important;border:0!important;background:var(--fd-ui-card,#fff)!important;color:inherit!important;cursor:pointer!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font-size:16px!important}
+#fd-quick-guide-modal .fd-qg-body{padding:2px 13px 13px!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;gap:10px!important;flex:1!important}
+#fd-quick-guide-modal .fd-qg-sec{background:var(--fd-ui-card,#fff)!important;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.12))!important;border-radius:20px!important;padding:11px 12px!important;display:flex!important;flex-direction:column!important;gap:8px!important}
+#fd-quick-guide-modal .fd-qg-hd{font-size:11.5px!important;font-weight:700!important;color:var(--fd-ui-muted)!important;display:flex!important;align-items:center!important;justify-content:space-between!important}
+#fd-quick-guide-modal .fd-leg-grid{display:grid!important;grid-template-columns:repeat(5,1fr)!important;gap:5px!important}
+#fd-quick-guide-modal .fd-leg-item{border:1px solid var(--fd-ui-softline,rgba(127,127,127,.12))!important;background:var(--fd-ui-control,rgba(127,127,127,.07))!important;color:inherit!important;border-radius:13px!important;padding:7px 2px 6px!important;cursor:pointer!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;transition:all .14s ease!important}
+#fd-quick-guide-modal .fd-leg-item.is-active{background:var(--fd-ui-card,#fff)!important;border-color:var(--fd-ui-text)!important}
+#fd-quick-guide-modal .fd-leg-ico{width:26px!important;height:26px!important;border-radius:999px!important;background:var(--fd-ui-card,#fff)!important;display:flex!important;align-items:center!important;justify-content:center!important}
+#fd-quick-guide-modal .fd-leg-ico svg{width:13.5px!important;height:13.5px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#fd-quick-guide-modal .fd-leg-name{font-size:10px!important;font-weight:700!important;white-space:nowrap!important}
+#fd-quick-guide-modal .fd-leg-detail{font-size:11px!important;color:var(--fd-ui-muted)!important;line-height:1.45!important;background:var(--fd-ui-control,rgba(127,127,127,.07))!important;border-radius:10px!important;padding:7px 9px!important}
+#fd-quick-guide-modal .fd-leg-detail strong{color:var(--fd-ui-text)!important}
+#fd-quick-guide-modal .fd-step-row{display:flex!important;align-items:center!important;gap:8px!important;font-size:11.5px!important}
+#fd-quick-guide-modal .fd-step-row+.fd-step-row{border-top:1px solid var(--fd-ui-softline,rgba(127,127,127,.1))!important;padding-top:7px!important}
+#fd-quick-guide-modal .fd-ch-pill{font-size:10.5px!important;font-weight:600!important;padding:2px 7px!important;border-radius:7px!important;background:var(--fd-ui-control,rgba(127,127,127,.1))!important}
+#fd-quick-guide-modal .fd-gest-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important}
+#fd-quick-guide-modal .fd-gest-item{background:var(--fd-ui-control,rgba(127,127,127,.07))!important;border-radius:13px!important;padding:8px 9px!important;display:flex!important;flex-direction:column!important;gap:2px!important}
+#fd-quick-guide-modal .fd-gest-k{font-size:11.5px!important;font-weight:700!important}
+#fd-quick-guide-modal .fd-gest-v{font-size:10.5px!important;color:var(--fd-ui-muted)!important}
+#fd-quick-guide-modal .fd-qg-search{width:100%!important;height:32px!important;padding:0 12px!important;border-radius:999px!important;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.16))!important;background:var(--fd-ui-control,rgba(127,127,127,.08))!important;color:inherit!important;font:inherit!important;font-size:12px!important;outline:none!important}
+#fd-quick-guide-modal .fd-qg-hot{display:flex!important;flex-wrap:wrap!important;gap:5px!important}
+#fd-quick-guide-modal .fd-qg-chip{border:0!important;background:var(--fd-ui-control,rgba(127,127,127,.1))!important;color:var(--fd-ui-muted)!important;padding:3px 9px!important;border-radius:999px!important;font:inherit!important;font-size:11px!important;font-weight:600!important;cursor:pointer!important}
+#fd-quick-guide-modal .fd-qg-chip.is-on{background:var(--fd-ui-text)!important;color:var(--fd-ui-bg)!important}
+#fd-quick-guide-modal .fd-qg-jlist{display:flex!important;flex-direction:column!important;gap:6px!important}
+#fd-quick-guide-modal .fd-qg-jcard{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:7px 9px!important;border-radius:13px!important;background:var(--fd-ui-control,rgba(127,127,127,.07))!important}
+#fd-quick-guide-modal .fd-qg-jbtn{flex:none!important;border:0!important;background:var(--fd-ui-card,#fff)!important;color:inherit!important;height:26px!important;padding:0 10px!important;border-radius:999px!important;font:inherit!important;font-size:11px!important;font-weight:600!important;cursor:pointer!important;box-shadow:0 1px 4px rgba(0,0,0,.08)!important}
+#fd-quick-guide-modal .fd-qg-foot{padding:10px 14px 12px!important;border-top:1px solid var(--fd-ui-softline,rgba(127,127,127,.12))!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
+/* Compact 1-row bookmark preset strip */
+aside[data-fd-editor=true][data-panel=size] .fd-bm-preset-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}
+aside[data-fd-editor=true][data-panel=size] .fd-bm-preset-btn{padding:6px 4px!important;border-radius:999px!important;justify-content:center!important;gap:4px!important;font-size:11px!important}
+aside[data-fd-editor=true][data-panel=size] .fd-bm-pdot{width:12px!important;height:12px!important}
+/* Cute Jelly-Bean Ball Style + Custom Ball Width */
+#floating-dock-native.is-folded:not(.is-fold-style-strip,.is-fold-style-handle) .fd-peek,aside[data-fd-editor=true][data-panel=size] .fd-fold-ball-preview{width:var(--fd-ball-width,var(--fd-ball-size))!important}
+#floating-dock-native.is-folded.is-ball-cute:not(.is-fold-style-strip,.is-fold-style-handle) .fd-peek,aside[data-fd-editor=true][data-panel=size] .fd-rail-preview[data-ball-cute="1"] .fd-fold-ball-preview{border-radius:999px!important;box-shadow:inset 0 2px 4px rgba(255,255,255,.65),inset 0 -2px 5px rgba(0,0,0,.12),0 5px 14px color-mix(in srgb,var(--fd-shadow) 68%,transparent)!important;background-image:radial-gradient(circle at 32% 24%,rgba(255,255,255,.55),transparent 55%)!important;transition:transform .22s cubic-bezier(.34,1.56,.64,1),background-color .16s ease!important}
+#floating-dock-native.is-folded.is-ball-cute:not(.is-fold-style-strip,.is-fold-style-handle) .fd-peek:active{transform:scale(.9,.94)!important}
+/* Liquid Island Animation Styles */
+#fd-island-host[data-anim="fade"] .fd-isl-pill{transition:opacity .22s ease,transform .22s ease!important}
+#fd-island-host[data-anim="none"] .fd-isl-pill,#fd-island-host[data-anim="none"] .fd-isl-pill *{transition:none!important;animation:none!important}
+/* Eco Hibernation when tab hidden */
+html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"] #fd-bookmark-host *,html[data-fd-eco-hidden="1"] #fd-piano-host *{animation-play-state:paused!important}
 `;
     (D.head || D.documentElement).appendChild(extraStyleEl);
     return extraStyleEl;
   }
+
+  // ---- v50.11.0 Shared UI Kit: 15px Info Tip, Custom Rounded Dropdown, Theme Code, Diagnostics & Eco Engine ----
+  var fdTipPopover = null;
+  var fdTipActiveBtn = null;
+  var fdCddMenu = null;
+  var fdCddActiveBtn = null;
+  var fdErrorRing = [];
+
+  function recordFdError(mod, err) {
+    try {
+      const msg = String(err?.message || err || 'unknown').slice(0, 120);
+      const now = new Date();
+      const ts = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0');
+      fdErrorRing.unshift(ts + ' [' + mod + '] ' + msg);
+      if (fdErrorRing.length > 5) fdErrorRing.pop();
+    } catch {}
+  }
+
+  function isStGenerating() {
+    try {
+      const stopBtn = D.getElementById('mes_stop');
+      if (stopBtn && stopBtn.offsetParent !== null) {
+        const cs = W.getComputedStyle(stopBtn);
+        if (cs.display !== 'none' && cs.visibility !== 'hidden') return true;
+      }
+      if (D.body?.classList?.contains('generating')) return true;
+    } catch {}
+    return false;
+  }
+
+  function hideFdTip() {
+    if (fdTipActiveBtn) fdTipActiveBtn.classList.remove('is-open');
+    fdTipActiveBtn = null;
+    if (fdTipPopover) fdTipPopover.classList.remove('is-show');
+  }
+
+  function showFdTip(btn) {
+    const text = btn?.getAttribute?.('data-fd-tip');
+    if (!text) return;
+    ensureExtraStyles();
+    if (!fdTipPopover || !fdTipPopover.isConnected) {
+      fdTipPopover = D.createElement('div');
+      fdTipPopover.id = 'fd-tip-popover';
+      fdTipPopover.setAttribute('data-floating-dock-ignore', '1');
+      (D.body || D.documentElement).appendChild(fdTipPopover);
+    }
+    if (fdTipActiveBtn && fdTipActiveBtn !== btn) fdTipActiveBtn.classList.remove('is-open');
+    fdTipActiveBtn = btn;
+    btn.classList.add('is-open');
+    fdTipPopover.dataset.light = root.dataset.theme === 'dark' ? '1' : '0';
+    fdTipPopover.textContent = text;
+    fdTipPopover.classList.add('is-show');
+    const r = btn.getBoundingClientRect();
+    const pw = fdTipPopover.offsetWidth || 210, ph = fdTipPopover.offsetHeight || 40;
+    const vw = W.innerWidth || 390, vh = W.innerHeight || 844;
+    let left = Math.max(12, Math.min(vw - pw - 12, r.left + r.width / 2 - pw / 2));
+    let top = r.bottom + 8;
+    if (top + ph > vh - 12) top = Math.max(10, r.top - ph - 8);
+    fdTipPopover.style.left = left + 'px';
+    fdTipPopover.style.top = top + 'px';
+  }
+
+  function makeInfoTip(text) {
+    const b = D.createElement('button');
+    b.type = 'button';
+    b.className = 'fd-tip-btn';
+    b.setAttribute('data-fd-tip', String(text || '').trim());
+    b.setAttribute('aria-label', '说明');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16v-5"/><circle cx="12" cy="7.5" r=".9" fill="currentColor" stroke="none"/></svg>';
+    b.onclick = ev => {
+      ev.preventDefault(); ev.stopPropagation();
+      closeFdDropdown();
+      if (fdTipActiveBtn === b) hideFdTip();
+      else showFdTip(b);
+    };
+    b.onmouseenter = () => { if (W.matchMedia?.('(hover: hover)')?.matches) showFdTip(b); };
+    b.onmouseleave = () => { if (W.matchMedia?.('(hover: hover)')?.matches) hideFdTip(); };
+    return b;
+  }
+
+  function compactNotesToInfoIcons(container) {
+    if (!container) return;
+    // Convert .fd-editor-intro into a 15px info icon beside heading h3
+    const intro = container.querySelector(':scope > .fd-editor-intro');
+    const h3 = container.querySelector(':scope > .fd-heading h3');
+    if (intro && h3 && intro.textContent.trim() && !h3.querySelector('.fd-tip-btn')) {
+      h3.style.display = 'inline-flex';
+      h3.style.alignItems = 'center';
+      h3.appendChild(makeInfoTip(intro.textContent.trim()));
+      intro.style.display = 'none';
+    }
+    // Convert verbose <small> inside .fd-guard-row and .fd-grid-label-toggle into 15px info icons
+    const smalls = [...container.querySelectorAll('.fd-guard-row small, .fd-grid-label-toggle small')];
+    for (const sm of smalls) {
+      const txt = (sm.textContent || '').trim();
+      if (!txt || sm.dataset.fdTipConverted === '1') continue;
+      const host = sm.previousElementSibling;
+      if (host && (host.matches('strong,span'))) {
+        sm.dataset.fdTipConverted = '1';
+        sm.style.display = 'none';
+        if (!host.querySelector('.fd-tip-btn')) host.appendChild(makeInfoTip(txt));
+      }
+    }
+  }
+
+  function closeFdDropdown() {
+    if (fdCddActiveBtn) fdCddActiveBtn.classList.remove('is-open');
+    fdCddActiveBtn = null;
+    if (fdCddMenu) fdCddMenu.classList.remove('is-show');
+  }
+
+  function enhanceSelectsIn(container) {
+    if (!container) return;
+    ensureExtraStyles();
+    const selects = [...container.querySelectorAll('select')];
+    for (const sel of selects) {
+      if (sel.dataset.fdCdd === '1' || sel.hidden || sel.style.display === 'none') continue;
+      sel.dataset.fdCdd = '1';
+      const wrap = D.createElement('span');
+      wrap.className = 'fd-cdd-wrap';
+      if (sel.classList.contains('fd-compact-select')) wrap.style.minWidth = '84px';
+      else if (sel.parentElement?.classList.contains('fd-section') || sel.parentElement?.classList.contains('fd-rail-controls')) wrap.style.width = '100%';
+      else wrap.style.minWidth = '126px';
+      const btn = D.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fd-cdd-btn';
+      const valSpan = D.createElement('span');
+      valSpan.className = 'fd-cdd-val';
+      const syncLabel = () => {
+        const opt = sel.options[sel.selectedIndex];
+        valSpan.textContent = opt ? opt.textContent : '';
+      };
+      syncLabel();
+      btn.appendChild(valSpan);
+      btn.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
+      sel.parentNode.insertBefore(wrap, sel);
+      wrap.append(btn, sel);
+      sel.style.display = 'none';
+      btn.onclick = ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        hideFdTip();
+        if (fdCddActiveBtn === btn) { closeFdDropdown(); return; }
+        closeFdDropdown();
+        if (!fdCddMenu || !fdCddMenu.isConnected) {
+          fdCddMenu = D.createElement('div');
+          fdCddMenu.id = 'fd-cdd-menu';
+          fdCddMenu.setAttribute('data-floating-dock-ignore', '1');
+          (D.body || D.documentElement).appendChild(fdCddMenu);
+        }
+        const dark = root.dataset.theme === 'dark';
+        fdCddMenu.style.setProperty('--fd-cdd-bg', dark ? '#1f232d' : '#ffffff');
+        fdCddMenu.style.setProperty('--fd-cdd-fg', dark ? '#eef1f6' : '#1d2129');
+        fdCddMenu.style.setProperty('--fd-cdd-border', dark ? 'rgba(255,255,255,.14)' : 'rgba(15,23,42,.12)');
+        fdCddMenu.style.setProperty('--fd-cdd-hover', dark ? 'rgba(255,255,255,.08)' : 'rgba(15,23,42,.06)');
+        fdCddActiveBtn = btn;
+        btn.classList.add('is-open');
+        fdCddMenu.innerHTML = '';
+        for (const opt of [...sel.options]) {
+          const ob = D.createElement('button');
+          ob.type = 'button';
+          ob.className = 'fd-cdd-opt' + (opt.value === sel.value ? ' is-selected' : '');
+          const sp = D.createElement('span');
+          sp.textContent = opt.textContent;
+          ob.appendChild(sp);
+          ob.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>');
+          ob.onclick = e2 => {
+            e2.preventDefault(); e2.stopPropagation();
+            if (sel.value !== opt.value) {
+              sel.value = opt.value;
+              syncLabel();
+              sel.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            closeFdDropdown();
+          };
+          fdCddMenu.appendChild(ob);
+        }
+        const r = btn.getBoundingClientRect();
+        const mw = Math.max(r.width, 148);
+        fdCddMenu.style.width = mw + 'px';
+        fdCddMenu.style.left = Math.max(10, Math.min((W.innerWidth || 390) - mw - 10, r.left)) + 'px';
+        fdCddMenu.classList.add('is-show');
+        const mh = fdCddMenu.offsetHeight || 160;
+        let top = r.bottom + 6;
+        if (top + mh > (W.innerHeight || 844) - 10) top = Math.max(10, r.top - mh - 6);
+        fdCddMenu.style.top = top + 'px';
+      };
+    }
+  }
+
+  function buildThemeShareCode() {
+    try {
+      const ep = loadEnhPrefs();
+      const payload = {
+        v: 1,
+        theme: themePreference || 'auto',
+        surface: state.surfaceStyle || 'glass',
+        fold: state.foldStyle || 'peek',
+        size: sizePrefs,
+        enh: {
+          ballCute: !!ep.ballCute,
+          handleMatchPanel: ep.handleMatchPanel !== false,
+          pianoLayout: ep.pianoLayout,
+          pianoTheme: ep.pianoTheme,
+          pianoRimStyle: ep.pianoRimStyle,
+          pianoRimScale: ep.pianoRimScale,
+          pianoRimColor: ep.pianoRimColor,
+          islandStyle: ep.islandStyle,
+          islandTint: ep.islandTint,
+          islandTextColor: ep.islandTextColor,
+          islandDotColor: ep.islandDotColor,
+          islandErrColor: ep.islandErrColor,
+          islandOpacity: ep.islandOpacity,
+          islandBlur: ep.islandBlur,
+          islandScale: ep.islandScale,
+          islandAnimStyle: ep.islandAnimStyle,
+          selectionBadgeStyle: ep.selectionBadgeStyle,
+          selectionBadgeColor: ep.selectionBadgeColor,
+          selectionGap: ep.selectionGap,
+          selectionPreferDir: ep.selectionPreferDir,
+          selectionScale: ep.selectionScale,
+          selectionLayout: ep.selectionLayout
+        }
+      };
+      const json = JSON.stringify(payload);
+      const b64 = W.btoa(unescape(encodeURIComponent(json)));
+      return 'FYTHEME:' + b64;
+    } catch (err) {
+      recordFdError('theme-export', err);
+      return '';
+    }
+  }
+
+  function applyThemeShareCode(raw) {
+    const str = String(raw || '').trim();
+    if (!str.startsWith('FYTHEME:')) return { ok: false, msg: '不是有效的 FYTHEME 外观主题码' };
+    try {
+      const json = decodeURIComponent(escape(W.atob(str.slice(8).trim())));
+      const data = JSON.parse(json);
+      if (!data || typeof data !== 'object') return { ok: false, msg: '主题码内容解析失败' };
+      if (['auto', 'light', 'dark', 'custom'].includes(data.theme)) {
+        try { applyThemePreference(data.theme); } catch {}
+      }
+      if (['glass', 'keycap', 'aurora'].includes(data.surface)) {
+        try { applySurfaceStyle(data.surface, true); } catch {}
+      }
+      if (['peek', 'strip', 'handle', 'bookmark'].includes(data.fold)) {
+        state.foldStyle = data.fold;
+        try { W.localStorage.setItem(FOLD_STYLE_KEY, state.foldStyle); } catch {}
+        applyFoldStyle();
+      }
+      if (data.size && typeof data.size === 'object') {
+        Object.assign(sizePrefs, data.size);
+        applyDockSize(true);
+        saveDockSize();
+      }
+      if (data.enh && typeof data.enh === 'object') {
+        const ep = loadEnhPrefs();
+        Object.assign(ep, data.enh);
+        saveEnhPrefs();
+        try { syncPianoDock(); } catch {}
+        try { syncLiquidIsland(); } catch {}
+        try { syncHandleMatchPanelAttr(); } catch {}
+      }
+      return { ok: true, msg: '已应用外观主题码（不影响你原有的收纳列表）' };
+    } catch (err) {
+      recordFdError('theme-import', err);
+      return { ok: false, msg: '主题码损坏或格式不正确' };
+    }
+  }
+
+  function buildDiagnosticReport() {
+    const ep = loadEnhPrefs();
+    const gp = loadGuardPrefs();
+    const liveItems = state.items.filter(it => it && !it.disposed && !it.paused && !it.record?.restored);
+    const missingCnt = Math.max(0, displayRecords().length - liveItems.length);
+    const profHits = [];
+    for (const it of liveItems) {
+      const p = selectedProfile(it.target || it.node);
+      if (p?.id && !profHits.includes(p.id)) profHits.push(p.id);
+    }
+    const isExt = !!(W.__fuyuExtRuntime || D.querySelector('script[src*="ST-FuYu"]'));
+    const ua = String(W.navigator?.userAgent || '');
+    const uaShort = /Tauri/i.test(ua) ? 'TauriTavern' : (/Edg\//.test(ua) ? 'Edge' : /Chrome\/(\d+)/.test(ua) ? 'Chrome ' + RegExp.$1 : /Safari\//.test(ua) ? 'Safari' : /Firefox\/(\d+)/.test(ua) ? 'Firefox ' + RegExp.$1 : 'WebView');
+    const osShort = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iOS/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'macOS' : 'Other';
+    const hasJsr = !!(W.TavernHelper || D.querySelector('#tavern_helper_scripts'));
+    const hasRbt = !!(D.querySelector('[id^="rbt_"],[id^="rbt-"],[class*="redbird-"],#rbt-dock'));
+    const hasTle = !!(W.__tleBootstrapped || D.querySelector('[id*="tle-"],[class*="tle-"]'));
+    const hasTauri = !!(W.__TAURI__ || W.__TAURI_INTERNALS__ || /Tauri/i.test(ua));
+    let storageOk = '正常';
+    try { W.localStorage.setItem('__fd_diag_t', '1'); W.localStorage.removeItem('__fd_diag_t'); } catch { storageOk = '受限'; }
+    const mediaList = typeof scanImportedMedia === 'function' ? scanImportedMedia() : [];
+    const mediaKb = Math.round(mediaList.reduce((s, m) => s + (m.bytes || 0), 0) / 1024);
+    const foldNames = { peek: '小球', strip: '贴边短条', handle: '长把手', bookmark: '实体书签' };
+    const pianoCnt = Array.isArray(ep.pianoItems) ? ep.pianoItems.length : 0;
+    const islCnt = Array.isArray(ep.islandSwitchIds) ? ep.islandSwitchIds.length : 0;
+    const selCnt = Object.keys(loadSelRegistry()).length;
+    const lines = [
+      '=== 浮屿排障诊断卡 ===',
+      '[版本] ' + (WHATSNEW_VER || 'v50.11.0') + ' · ' + (isExt ? '插件版' : '脚本版'),
+      '[设备] ' + (desktopQuery.matches ? 'PC' : 'Mobile') + ' · ' + (W.innerWidth || 0) + '×' + (W.innerHeight || 0) + ' @' + (W.devicePixelRatio || 1).toFixed(1) + 'x · ' + uaShort + ' (' + osShort + ')',
+      '[外观] ' + (foldNames[state.foldStyle] || state.foldStyle) + ' · ' + (root.dataset.theme === 'dark' ? '夜间' : '日间') + ' · 贴边: ' + (root.dataset.edge || 'right') + ' · 隐藏桌面条: ' + (ep.pianoHideDock ? '开' : '关'),
+      '[收纳] 活跃 ' + liveItems.length + ' / 暂未加载 ' + missingCnt + ' / 分类 ' + (organization.groups?.length || 0),
+      '[特化] 命中 ' + profHits.length + ' 项' + (profHits.length ? ': ' + profHits.join(', ') : ''),
+      '[猫猫头] ' + (ep.pianoEnabled ? '开' : '关') + ' · 钉选 ' + pianoCnt + ' · QR: ' + (ep.pianoQrMode || (ep.pianoIncludeQr ? 'piano' : 'default')) + ' · 融合(收进猫猫头:' + (ep.pianoIncludeDock ? '开' : '关') + '/收进悬浮条:' + (ep.dockIncludePiano ? '开' : '关') + ') · 独立设置键: ' + (ep.pianoShowSettingsKey ? '开' : '关'),
+      '[灵动岛] ' + (ep.islandToastEnabled ? '开' : '关') + ' · 快切 ' + islCnt + ' · 划词归纳: ' + (ep.selectionTidy ? '开(' + selCnt + ')' : '关') + ' · 纯读: ' + (ep.zenEnabled ? '开' : '关'),
+      '[周边环境] 酒馆助手:' + (hasJsr ? '有' : '无') + ' | 红鸟:' + (hasRbt ? (gp.guardRedBird ? '有(已隔离)' : '有') : '无') + ' | TLE:' + (hasTle ? '有' : '无') + ' | Tauri:' + (hasTauri ? '有' : '无'),
+      '[存储健康] 读写:' + storageOk + ' | 导入缓存:' + mediaList.length + ' 文件 (' + mediaKb + ' KB)',
+      '[最近异常] ' + (fdErrorRing.length ? fdErrorRing.length + ' 条:\n  ' + fdErrorRing.join('\n  ') : '0 条 (不含聊天内容与密钥)')
+    ];
+    return {
+      text: lines.join('\n'),
+      liveCount: liveItems.length,
+      missingCount: missingCnt,
+      profCount: profHits.length,
+      errCount: fdErrorRing.length,
+      hasRbt,
+      foldLabel: foldNames[state.foldStyle] || '小球'
+    };
+  }
+
+  D.addEventListener('click', ev => {
+    if (!ev.target?.closest?.('.fd-tip-btn')) hideFdTip();
+    if (!ev.target?.closest?.('.fd-cdd-wrap') && !ev.target?.closest?.('#fd-cdd-menu')) closeFdDropdown();
+  }, true);
+  D.addEventListener('visibilitychange', () => {
+    try { D.documentElement.dataset.fdEcoHidden = D.hidden ? '1' : '0'; } catch {}
+  });
 
   function syncToastTheme(host) {
     const cs = W.getComputedStyle(root);
@@ -10969,6 +11637,172 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     }
   }
 
+  var quickGuideHost = null;
+  function closeQuickGuideModal() {
+    if (quickGuideHost) {
+      try { if (quickGuideHost.matches?.(':popover-open')) quickGuideHost.hidePopover(); } catch {}
+      quickGuideHost.remove();
+      quickGuideHost = null;
+    }
+  }
+  function openQuickGuideModal(contextPanel = '') {
+    if (state.destroyed) return;
+    closeQuickGuideModal();
+    ensureExtraStyles();
+    const host = D.createElement('div');
+    host.id = 'fd-quick-guide-modal';
+    host.setAttribute('data-floating-dock-ignore', '1');
+    host.setAttribute('role', 'dialog');
+    host.setAttribute('aria-label', '使用速查');
+    applyAdaptiveModalTheme(host);
+
+    const shell = D.createElement('div'); shell.className = 'fd-qg-shell';
+    const head = D.createElement('div'); head.className = 'fd-qg-head';
+    head.innerHTML = '<div class="fd-qg-title">使用速查 <span class="fd-count-pill">一看就会</span></div>';
+    const xBtn = D.createElement('button'); xBtn.type = 'button'; xBtn.className = 'fd-qg-x'; xBtn.textContent = '×'; xBtn.setAttribute('aria-label', '关闭');
+    xBtn.onclick = closeQuickGuideModal;
+    head.appendChild(xBtn);
+
+    const body = D.createElement('div'); body.className = 'fd-qg-body';
+
+    // 0. 10-icon toolbar legend
+    const secLeg = D.createElement('div'); secLeg.className = 'fd-qg-sec';
+    secLeg.innerHTML = '<div class="fd-qg-hd"><span>工具栏按钮都是干嘛的？</span><span>点图标看详情</span></div>';
+    const legGrid = D.createElement('div'); legGrid.className = 'fd-leg-grid';
+    const legDetail = D.createElement('div'); legDetail.className = 'fd-leg-detail';
+    const legDefs = [
+      ['收新球', '＋ 收纳新球', '点一下「＋」，再点页面上任意悬浮球即可收进栏里（收错 5 秒内可撤销吐回）。', '<path d="M12 5v14M5 12h14"/>'],
+      ['放回', '－ 放回桌面', '先点「−」，再点栏里某个图标，把它原地放回页面。', '<path d="M5 12h14"/>'],
+      ['更多工具', '··· 展开工具', '展开或藏起下方一排小工具按钮，平时收起来更省空间。', '<circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none"/>'],
+      ['切横竖', '横竖 / 布局切换', '在竖条、横条、电脑网格之间切换（竖条适合贴左右边，横条适合放底边）。', '<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10 17h4"/>'],
+      ['校准修', '校准与修复', '遇到球点不开、图标没抓对、或外面还残留底壳时，点这里一键修复。', '<path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2"/><circle cx="15" cy="16" r="2"/>'],
+      ['整理', '整理收纳（长按排序）', '短按打开整理面板（分类/猫猫头/灵动岛/备份/诊断）；长按 0.4 秒进入晃动拖动排序。', '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><path d="M16.7 13.5v6.5m-2.5-2.5 2.5 2.5 2.5-2.5"/>'],
+      ['换造型', '切换收起样式', '在「小球 / 贴边短条 / 长把手 / 实体书签」之间一键轮换。', '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>'],
+      ['调样式', '窗口与样式调整', '调外框大小、图标间距、背景图、书签样式、小猫表情和灵动岛配色。', '<path d="M6 18 18 6M11 18l7-7M16 18l2-2"/>'],
+      ['纯读', '沉浸纯读（清屏）', '一键隐藏顶栏、输入框和挂件，安静看文；支持暖纸/柔夜滤镜与自动慢滚。', '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2V5.5Z"/>'],
+      ['公告', '更新公告', '查看最新版本更新一览，也能在这里重看新手引导。', '<path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2Z"/><path d="M8 9h8M8 13h5"/>']
+    ];
+    const legBtns = [];
+    legDefs.forEach(([shortName, title, desc, svgPath], idx) => {
+      const b = D.createElement('button'); b.type = 'button'; b.className = 'fd-leg-item' + (idx === 0 ? ' is-active' : '');
+      b.innerHTML = '<span class="fd-leg-ico"><svg viewBox="0 0 24 24">' + svgPath + '</svg></span><span class="fd-leg-name">' + shortName + '</span>';
+      b.onclick = () => {
+        legBtns.forEach(x => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        legDetail.innerHTML = '<strong>' + title + '：</strong>' + desc;
+      };
+      legBtns.push(b); legGrid.appendChild(b);
+    });
+    legDetail.innerHTML = '<strong>' + legDefs[0][1] + '：</strong>' + legDefs[0][2];
+    secLeg.append(legGrid, legDetail);
+    body.appendChild(secLeg);
+
+    // 1. 4-step action chains + 2x2 gestures
+    const secSteps = D.createElement('div'); secSteps.className = 'fd-qg-sec';
+    secSteps.innerHTML = '<div class="fd-qg-hd"><span>基础操作与手势</span><span>照着点就行</span></div>' +
+      '<div class="fd-step-row"><strong>收球</strong><span class="fd-ch-pill">点 ＋</span><span>→</span><span class="fd-ch-pill">点页面悬浮球</span><span>→</span><span class="fd-ch-pill">5秒可撤销</span></div>' +
+      '<div class="fd-step-row"><strong>放回</strong><span class="fd-ch-pill">点 −</span><span>→</span><span class="fd-ch-pill">点要放回图标</span><span>→</span><span class="fd-ch-pill">回原位</span></div>' +
+      '<div class="fd-step-row"><strong>排序</strong><span class="fd-ch-pill">长按整理 0.4s</span><span>→</span><span class="fd-ch-pill">图标晃动</span><span>→</span><span class="fd-ch-pill">拖动换位</span></div>' +
+      '<div class="fd-gest-grid">' +
+        '<div class="fd-gest-item"><span class="fd-gest-k">轻点图标</span><span class="fd-gest-v">打开或关闭原插件</span></div>' +
+        '<div class="fd-gest-item"><span class="fd-gest-k">长按图标</span><span class="fd-gest-v">触发原插件长按菜单</span></div>' +
+        '<div class="fd-gest-item"><span class="fd-gest-k">长按把手/顶标</span><span class="fd-gest-v">一键清屏纯读（可改绑）</span></div>' +
+        '<div class="fd-gest-item"><span class="fd-gest-k">书签顶栏横拖</span><span class="fd-gest-v">沿屏幕顶边自由挪位</span></div>' +
+      '</div>';
+    body.appendChild(secSteps);
+
+    // 2. Searchable "我想干嘛？" with live one-click jump buttons
+    const secJump = D.createElement('div'); secJump.className = 'fd-qg-sec';
+    const jumpHd = D.createElement('div'); jumpHd.className = 'fd-qg-hd';
+    const jumpTitle = D.createElement('span'); jumpTitle.textContent = '我想干嘛？搜一下就有教程';
+    const jumpCnt = D.createElement('span');
+    jumpHd.append(jumpTitle, jumpCnt);
+    const qgSearch = D.createElement('input'); qgSearch.type = 'text'; qgSearch.className = 'fd-qg-search';
+    qgSearch.placeholder = '搜关键词：首字 / 书签 / QR / 纯读 / 点不开 / 主题码...';
+    const hotBar = D.createElement('div'); hotBar.className = 'fd-qg-hot';
+    const jumpList = D.createElement('div'); jumpList.className = 'fd-qg-jlist';
+    const goTo = target => {
+      closeQuickGuideModal();
+      if (target === 'org-dock') openOrganizer(organization.active, null, 'dock');
+      else if (target === 'org-piano') openOrganizer(organization.active, null, 'piano');
+      else if (target === 'org-island') openOrganizer(organization.active, null, 'island');
+      else if (target === 'org-sel') openOrganizer(organization.active, null, 'sel');
+      else if (target === 'org-tools') openOrganizer(organization.active, null, 'tools');
+      else if (target === 'size-dock') openSizeEditor('dock');
+      else if (target === 'size-bm') openSizeEditor('dock', { openFold: 'bookmark' });
+      else if (target === 'size-input') openSizeEditor('input');
+      else if (target === 'manager') openManager();
+    };
+    const GUIDE_KB = [
+      { hot: true, q: '把输入栏按钮 / QR 收进猫猫头', steps: '整理收纳 → 琴键 → 开「启用猫猫头快启」→ 底部勾选按钮', btn: '琴键页', go: 'org-piano', kw: '猫猫头 琴键 输入栏 魔法棒 qr 快速回复 收纳' },
+      { hot: true, q: '换成古风书签 / 手账便签', steps: '窗口与样式 → 悬浮球 → 收起样式选「书签」→ 挑底模挂坠', btn: '书签页', go: 'size-bm', kw: '书签 便签 古风 挂坠 流苏 宣纸 造型 切换' },
+      { hot: true, q: '某个球收进来点不开 / 残留外面', steps: '校准与修复 → 点该球右侧滑杆 → 点「一键兼容」或裁切隐藏', btn: '去校准', go: 'manager', kw: '点不开 打不开 残留 外面 修复 兼容 校准 没反应' },
+      { hot: true, q: '换背景图 / 调图标大小和间距', steps: '窗口与样式 → 悬浮球 → 导入背景图 / 展开尺寸滑块', btn: '样式页', go: 'size-dock', kw: '背景图 大小 尺寸 间距 外框 拥挤 缩放 小球 糖豆' },
+      { hot: false, q: '把琴键图标改成首字或 Emoji', steps: '整理收纳 → 琴键 → 开「图标改为首字」→ 逐条改字或点原图', btn: '琴键页', go: 'org-piano', kw: '首字 emoji 字标 极简 猫猫头 隐藏名字 手机端' },
+      { hot: false, q: '不想收 QR 也不想它挡输入框', steps: '整理收纳 → 琴键 → 快速回复（QR）选「直接隐藏」', btn: '琴键页', go: 'org-piano', kw: 'qr 快速回复 隐藏 挡住 输入框' },
+      { hot: false, q: '悬浮球和猫猫头合二为一（或反向收）', steps: '整理收纳 → 琴键 →「和悬浮球怎么摆」三选一即可', btn: '琴键页', go: 'org-piano', kw: '合并 融合 猫猫头 悬浮球 双向 分栏 隐藏悬浮条' },
+      { hot: false, q: '猫猫头拼豆形状 & 小猫表情装扮', steps: '窗口与样式 → 输入 → 键帽排列选「猫猫头拼豆」或点小猫装扮', btn: '输入页', go: 'size-input', kw: '拼豆 猫猫头 形状 排序 拖动 小猫 表情 装扮' },
+      { hot: false, q: '一键清屏沉浸纯读 & 护眼慢滚', steps: '点书本钮或长按把手清屏 → 点右下小猫展开滤镜与慢滚', btn: '灵动岛', go: 'org-island', kw: '纯读 清屏 护眼 滤镜 慢滚 滚动 退出 小猫 免打扰' },
+      { hot: false, q: '开液态灵动岛 / 换像素动图', steps: '整理收纳 → 灵动岛开总开关；去样式页换水滴染色与 GIF', btn: '灵动岛', go: 'org-island', kw: '灵动岛 水滴 通知 动图 gif 智绘姬 后台 播报' },
+      { hot: false, q: '划词工具条乱飞 / 避开选词水滴', steps: '整理收纳 → 灵动岛切「划词归纳」；样式页可设上方优先与缩放', btn: '划词页', go: 'org-sel', kw: '划词 划线 书摘 手账 列队 遮挡 水滴 上方 横排 缩放' },
+      { hot: false, q: '长按把手直开常用球（按角色卡）', steps: '整理收纳 → 工具 → 把手快捷直达选「长按」→ 绑常用球', btn: '工具页', go: 'org-tools', kw: '把手 快捷 直达 长按 双击 角色卡' },
+      { hot: false, q: '图标没抓对 / 想换自己的图片', steps: '整理收纳 → 点该球小笔改名，或去校准页更换图片/文字/Emoji', btn: '收纳页', go: 'org-dock', kw: '图标 换图 空白 不显示 改名 名字' },
+      { hot: false, q: '分文件夹 & 给分类排序', steps: '整理收纳 → 收纳 → 展开「分类管理」新建分类并上下排顺序', btn: '收纳页', go: 'org-dock', kw: '分类 文件夹 分组 排序 拖动' },
+      { hot: false, q: '换手机备份 & 抄群友外观主题码', steps: '整理收纳 → 工具 → 导出完整备份，或复制/粘贴 FYTHEME 主题码', btn: '工具页', go: 'org-tools', kw: '备份 恢复 导出 导入 主题码 分享 换手机 迁移' },
+      { hot: false, q: '遇到报错 / 冲突怎么发作者排查', steps: '整理收纳 → 工具 → 点「复制诊断信息」直接发群，不含隐私', btn: '工具页', go: 'org-tools', kw: '报错 bug 诊断 排查 红鸟 tle 冲突 炸了 反馈' }
+    ];
+    const hotBtns = [];
+    const renderKb = () => {
+      const q = qgSearch.value.trim().toLowerCase();
+      hotBtns.forEach(b => b.classList.toggle('is-on', (b.dataset.q || '').toLowerCase() === q));
+      const matched = q ? GUIDE_KB.filter(it => (it.q + ' ' + it.steps + ' ' + it.kw).toLowerCase().includes(q)) : GUIDE_KB.filter(it => it.hot);
+      jumpCnt.textContent = q ? ('找到 ' + matched.length + ' 条') : ('精选 4 条 · 共 ' + GUIDE_KB.length + ' 条');
+      jumpList.innerHTML = '';
+      if (!matched.length) {
+        const emp = D.createElement('div'); emp.style.cssText = 'text-align:center;padding:12px 6px;font-size:11.5px;opacity:.65';
+        emp.textContent = '没搜到相关教程，试试短词：书签 / 首字 / 排序 / 备份';
+        jumpList.appendChild(emp); return;
+      }
+      for (const it of matched) {
+        const card = D.createElement('div'); card.className = 'fd-qg-jcard';
+        const copy = D.createElement('div'); copy.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px';
+        copy.innerHTML = '<strong style="font-size:11.5px">' + it.q + '</strong><span style="font-size:10.5px;opacity:.72">' + it.steps + '</span>';
+        const jb = D.createElement('button'); jb.type = 'button'; jb.className = 'fd-qg-jbtn'; jb.textContent = it.btn + ' ›';
+        jb.onclick = () => goTo(it.go);
+        card.append(copy, jb); jumpList.appendChild(card);
+      }
+    };
+    for (const [lbl, q] of [['精选', ''], ['猫猫头', '猫猫头'], ['书签', '书签'], ['点不开', '点不开'], ['纯读', '纯读'], ['备份/主题', '主题码']]) {
+      const hb = D.createElement('button'); hb.type = 'button'; hb.className = 'fd-qg-chip'; hb.dataset.q = q; hb.textContent = lbl;
+      hb.onclick = () => { qgSearch.value = q; renderKb(); };
+      hotBtns.push(hb); hotBar.appendChild(hb);
+    }
+    qgSearch.oninput = renderKb;
+    renderKb();
+    secJump.append(jumpHd, qgSearch, hotBar, jumpList);
+    body.appendChild(secJump);
+
+    const foot = D.createElement('div'); foot.className = 'fd-qg-foot';
+    const hlBtn = D.createElement('button'); hlBtn.type = 'button'; hlBtn.className = 'fd-tool-btn'; hlBtn.textContent = '▶ 跟着高亮走一遍';
+    hlBtn.onclick = () => {
+      closeQuickGuideModal();
+      const target = contextPanel || (state.foldStyle === 'bookmark' ? 'bookmark' : '');
+      startDockTour(target);
+    };
+    const okBtn = D.createElement('button'); okBtn.type = 'button'; okBtn.className = 'fd-tool-btn is-primary'; okBtn.textContent = '我知道了';
+    okBtn.onclick = closeQuickGuideModal;
+    foot.append(hlBtn, okBtn);
+
+    shell.append(head, body, foot);
+    host.appendChild(shell);
+    host.onclick = e => { if (e.target === host) closeQuickGuideModal(); };
+    (D.body || D.documentElement).appendChild(host);
+    if (typeof host.showPopover === 'function') {
+      try { host.setAttribute('popover', 'manual'); host.showPopover(); } catch {}
+    }
+    quickGuideHost = host;
+  }
+
   function openWhatsNewModal(force = false) {
     if (state.destroyed) return;
     const seenKey = WHATSNEW_KEY || 'floating-dock-whatsnew-seen-v1';
@@ -10999,10 +11833,10 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     const body = D.createElement('div');
     body.className = 'fd-wn-body';
     const list = [
-      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"/></svg>', '实体书签 / 手账便签 + 通用挂件把手', '内置 4 套日夜自适应底模与 8 款精致挂件/夹子，支持多张底图导入改名、自动裁黑边与自定义字体配色；贴边把手也全面复用挂件与透明底图，后台生成时沿轮廓呼吸发光。'],
-      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19c1-5 3.5-9 6-10 1.5-.5 2.5 1.5 4 2h0c1.5-.5 2.5-2.5 4-2 2.5 1 5 5 6 10"/></svg>', '猫猫头 ↔ 悬浮栏双向互收 + 极简首字键帽', '支持把悬浮球/QR 收进猫猫头，也支持反过来把猫猫头里的魔法棒/QR 放进悬浮球收纳栏（可选分栏或与悬浮球混排拖动，大小 1:1 统一且可在「校准与编辑」里改名/换图/换 Emoji）；猫猫头新增「极简首字/Emoji 键帽」与手机端隐藏下方文字开关。'],
-      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>', '把手直达 + 晃动拖拽自动翻页 + 图标间距与 HSV 调色', '整理收纳可开「把手快捷直达」（按角色卡记忆直开常用球）；长按整理按钮晃动拖动排序，拖到边缘会自动翻页；尺寸面板新增「图标间距」滑块，自定义配色升级为现代 HSV 实时拾色器。'],
-      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.2 4.6 6.5 8.1 6.5 11.2a6.5 6.5 0 1 1-13 0C5.5 11.1 7.8 7.6 12 3Z"/></svg>', '灵动岛增强 & 沉浸纯读 2.0 + 全环境兼容加固', '灵动岛整合奶龙数据库/烟火气泡、同类请求叠加 ×N、透光度支持 100% 且公告一键跳转；纯读模式升级 2px 顶部阅读进度丝带与小猫阅读胶囊（长按或点微点展开：护眼暖纸/柔夜/暗角滤镜、3 档自动慢滚看文、一键回顶/回底）；全面加固 TauriTavern / TLE / RedBird 兼容与稳定性。']
+      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>', '双面板极简重构 + 跨页搜索 + 自绘圆角下拉', '整理收纳拆为「收纳 / 琴键 / 灵动岛(含划词) / 工具」4 页并支持顶部实时搜开关；琴键 5 个融合开关简化为三选一；大段灰字说明收成 15px 小 i 图标；小球新增宽度滑块与「软萌糖豆」新款。'],
+      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>', '图解速查卡（搜啥出啥教程）+ 10 按钮图鉴', '点任意面板右上角「?」即开使用速查卡：10 枚工具栏图标点谁看谁、4 步箭头操作、手势速查与 16 条「我想干嘛」实时搜索一键直达，同时保留原逐页高亮引导。'],
+      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>', '外观主题码分享 + 10 项一键排障诊断卡', '工具页新增「FYTHEME 外观主题码」一键复制/粘贴，轻松抄群友配色尺寸不影响收纳列表；新增 10 项无隐私一键排障诊断卡，反馈问题快十倍。'],
+      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>', '划词秒排提速 + 灵动岛免打扰 + 后台节能引擎', '划词归纳提速至下一帧立排并新增「上方优先 / 横排并列 / 整体缩放」；灵动岛新增「纯读免打扰 / 按住暂停倒计时 / 弹出动效切换」；后台自动节能休眠更省电跟手。']
     ];
     for (const [ico, title, desc] of list) {
       const box = D.createElement('div'); box.className = 'fd-wn-item';
@@ -11016,8 +11850,8 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     skipBtn.type = 'button'; skipBtn.className = 'fd-wn-btn is-ghost'; skipBtn.textContent = '我知道了';
     skipBtn.onclick = () => closeWhatsNewModal(true);
     const baseTourBtn = D.createElement('button');
-    baseTourBtn.type = 'button'; baseTourBtn.className = 'fd-wn-btn is-ghost'; baseTourBtn.textContent = state.foldStyle === 'bookmark' ? '书签教程' : '使用教程';
-    baseTourBtn.onclick = () => { closeWhatsNewModal(true); startDockTour(state.foldStyle === 'bookmark' ? 'bookmark' : ''); };
+    baseTourBtn.type = 'button'; baseTourBtn.className = 'fd-wn-btn is-ghost'; baseTourBtn.textContent = '使用速查';
+    baseTourBtn.onclick = () => { closeWhatsNewModal(true); openQuickGuideModal(state.foldStyle === 'bookmark' ? 'bookmark' : ''); };
     const tourBtn = D.createElement('button');
     tourBtn.type = 'button'; tourBtn.className = 'fd-wn-btn'; tourBtn.textContent = hasSeenWhatsNewTour() ? '重看新功能' : '新功能引导';
     tourBtn.onclick = () => startWhatsNewTour();
@@ -11669,13 +12503,15 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     return rec;
   }
 
-  function applySelectionOffset(el, rec, dx, dy) {
-    if (rec.applied && Math.abs(rec.dx - dx) < 1 && Math.abs(rec.dy - dy) < 1) return;
+  function applySelectionOffset(el, rec, dx, dy, scalePct = 100) {
+    const sc = Math.max(80, Math.min(120, Number(scalePct) || 100)) / 100;
+    if (rec.applied && Math.abs(rec.dx - dx) < 1 && Math.abs(rec.dy - dy) < 1 && Math.abs((rec.sc || 1) - sc) < 0.005) return;
     const prevApplying = selTidyApplying;
     selTidyApplying = true;
     try {
       rec.dx = dx;
       rec.dy = dy;
+      rec.sc = sc;
       rec.applied = true;
       if (rec.hidForExit) {
         if (rec.origOpacity) el.style.opacity = rec.origOpacity;
@@ -11685,12 +12521,16 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
         rec.hidForExit = false;
       }
       el.setAttribute('data-fd-sel-tidy', '1');
-      if (rec.mode === 'translate') {
+      const scPart = sc !== 1 ? (' scale(' + sc.toFixed(2) + ')') : '';
+      if (rec.mode === 'translate' && sc === 1) {
         el.style.transition = rec.origTransition || 'none';
         el.style.translate = dx + 'px ' + dy + 'px';
+        if (rec.origTransform) el.style.transform = rec.origTransform;
+        else el.style.removeProperty('transform');
       } else {
         el.style.transition = rec.origTransition || 'none';
-        el.style.transform = (rec.origTransform ? rec.origTransform + ' ' : '') + 'translate3d(' + dx + 'px,' + dy + 'px,0)';
+        if (rec.mode === 'translate') el.style.removeProperty('translate');
+        el.style.transform = (rec.origTransform ? rec.origTransform + ' ' : '') + 'translate3d(' + dx + 'px,' + dy + 'px,0)' + scPart;
       }
     } finally {
       selTidyObserver?.takeRecords?.();
@@ -11777,6 +12617,10 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     const ep = loadEnhPrefs();
     const gap = Math.max(4, Number(ep.selectionGap) || 6);
     const handlePad = Math.max(20, Number(ep.selectionHandlePad) || 34);
+    const selScale = Math.max(80, Math.min(120, Number(ep.selectionScale) || 100));
+    const scaleFactor = selScale / 100;
+    const isRowLayout = ep.selectionLayout === 'row';
+    const preferDir = ep.selectionPreferDir || 'bottom';
     const margin = 8;
     const badgeW = 68;
     const badgeGap = 6;
@@ -11786,21 +12630,32 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
       const regEntry = registerSelectionPopup(el, defaultName);
       if (!selTidyOrderMap.has(el)) selTidyOrderMap.set(el, ++selTidyOrderSeq);
       const rec = measureNaturalPopup(el);
-      return { el, rec, order: Number(regEntry?.order) || selTidyOrderMap.get(el), w: rec.w, h: rec.h, natLeft: rec.baseLeft, natTop: rec.baseTop, source: (regEntry?.customName || regEntry?.defaultName || defaultName) };
+      return { el, rec, order: Number(regEntry?.order) || selTidyOrderMap.get(el), w: Math.round(rec.w * scaleFactor), h: Math.round(rec.h * scaleFactor), natLeft: rec.baseLeft, natTop: rec.baseTop, source: (regEntry?.customName || regEntry?.defaultName || defaultName) };
     });
     items.sort((a, b) => a.order - b.order);
     const maxRowW = items.reduce((m, it) => Math.max(m, it.w), 0);
-    const showSideBadge = (ep.selectionShowBadge !== false) && ((badgeW + badgeGap + maxRowW + margin * 2) <= vp.width);
-    const totalH = items.reduce((s, it) => s + Math.max(it.h, 26), 0) + gap * (items.length - 1);
+    const totalRowW = items.reduce((s, it) => s + it.w, 0) + gap * Math.max(0, items.length - 1);
+    const canHorizontal = isRowLayout && (totalRowW + margin * 2 <= vp.width);
+    const showSideBadge = !canHorizontal && (ep.selectionShowBadge !== false) && ((badgeW + badgeGap + maxRowW + margin * 2) <= vp.width);
+    const totalH = canHorizontal
+      ? items.reduce((m, it) => Math.max(m, Math.max(it.h, 26)), 0)
+      : items.reduce((s, it) => s + Math.max(it.h, 26), 0) + gap * (items.length - 1);
     const vpTopSafe = vp.top + safe.top + margin;
     const vpBottomSafe = vp.bottom - safe.bottom - margin;
-    let startY = selRect.bottom + handlePad;
-    if (startY + totalH > vpBottomSafe) {
-      const aboveY = selRect.top - 16 - totalH;
+    const belowY = selRect.bottom + handlePad;
+    const aboveY = selRect.top - 14 - totalH;
+    let startY = belowY;
+    if (preferDir === 'top') {
+      startY = aboveY >= vpTopSafe + 24 ? aboveY : (belowY + totalH <= vpBottomSafe ? belowY : Math.max(vpTopSafe, vpBottomSafe - totalH));
+    } else if (preferDir === 'auto') {
+      const spaceBelow = vpBottomSafe - belowY;
+      const spaceAbove = selRect.top - 14 - vpTopSafe;
+      startY = (spaceBelow >= totalH || spaceBelow >= spaceAbove) ? Math.min(belowY, Math.max(vpTopSafe, vpBottomSafe - totalH)) : Math.max(vpTopSafe, aboveY);
+    } else if (startY + totalH > vpBottomSafe) {
       if (aboveY >= vpTopSafe + 48) startY = aboveY;
       else startY = Math.max(vpTopSafe, vpBottomSafe - totalH);
     }
-    const blockW = (showSideBadge ? (badgeW + badgeGap) : 0) + maxRowW;
+    const blockW = canHorizontal ? totalRowW : ((showSideBadge ? (badgeW + badgeGap) : 0) + maxRowW);
     const selCenterX = selRect.left + selRect.width / 2;
     const rawBlockLeft = ep.selectionAlign === 'center' ? (selCenterX - blockW / 2) : selRect.left;
     const blockLeft = Math.max(vp.left + margin, Math.min(vp.right - blockW - margin, rawBlockLeft));
@@ -11809,26 +12664,38 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     badgeLayer.setAttribute('data-badge-style', ep.selectionBadgeStyle || 'glass');
     selTidyApplying = true;
     try {
-      badgeLayer.innerHTML = '';
-      let curY = startY;
-      for (const it of items) {
-        const rowH = Math.max(it.h, 26);
-        const targetX = Math.max(vp.left + margin, Math.min(vp.right - it.w - margin, barColumnLeft));
-        const targetY = curY + Math.round((rowH - it.h) / 2);
-        const dx = Math.round(targetX - it.natLeft);
-        const dy = Math.round(targetY - it.natTop);
-        applySelectionOffset(it.el, it.rec, dx, dy);
-        if (showSideBadge) {
-          const tag = D.createElement('span');
-          tag.className = 'fd-sel-src-tag';
-          tag.textContent = it.source;
-          tag.style.width = badgeW + 'px';
-          tag.style.left = Math.round(blockLeft) + 'px';
-          tag.style.top = Math.round(curY + (rowH - 24) / 2) + 'px';
-          badgeLayer.appendChild(tag);
+      const existingTags = [...badgeLayer.children];
+      let tagIdx = 0;
+      if (canHorizontal) {
+        let curX = blockLeft;
+        for (const it of items) {
+          const targetY = startY + Math.round((totalH - it.h) / 2);
+          const dx = Math.round(curX - it.natLeft);
+          const dy = Math.round(targetY - it.natTop);
+          applySelectionOffset(it.el, it.rec, dx, dy, selScale);
+          curX += it.w + gap;
         }
-        curY += rowH + gap;
+      } else {
+        let curY = startY;
+        for (const it of items) {
+          const rowH = Math.max(it.h, 26);
+          const targetX = Math.max(vp.left + margin, Math.min(vp.right - it.w - margin, barColumnLeft));
+          const targetY = curY + Math.round((rowH - it.h) / 2);
+          const dx = Math.round(targetX - it.natLeft);
+          const dy = Math.round(targetY - it.natTop);
+          applySelectionOffset(it.el, it.rec, dx, dy, selScale);
+          if (showSideBadge) {
+            let tag = existingTags[tagIdx++];
+            if (!tag) { tag = D.createElement('span'); tag.className = 'fd-sel-src-tag'; badgeLayer.appendChild(tag); }
+            if (tag.textContent !== it.source) tag.textContent = it.source;
+            tag.style.width = badgeW + 'px';
+            tag.style.left = Math.round(blockLeft) + 'px';
+            tag.style.top = Math.round(curY + (rowH - 24) / 2) + 'px';
+          }
+          curY += rowH + gap;
+        }
       }
+      while (badgeLayer.children.length > tagIdx) badgeLayer.lastElementChild.remove();
     } finally {
       selTidyObserver?.takeRecords?.();
       selTidyApplying = false;
@@ -13924,13 +14791,68 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     };
 
     addSwitch('启用输入栏琴键快启', '开启后可在「调整大小 → 输入」里定制外观与配色', 'pianoEnabled');
-    addSwitch('钉选后隐藏输入栏原按钮', '仅隐藏收进琴键的第三方输入栏按钮，绝不动原生 4 键', 'pianoHideOriginal');
-    addSwitch('猫猫头显示独立「整理收纳」设置键', '无需把悬浮球收进猫猫头即可直达设置；若仅开启猫猫头会默认显示，长按可拖动挪位', 'pianoShowSettingsKey');
-    addSwitch('把已收纳的悬浮球也放进猫猫头', '魔法棒与悬浮球合二为一，全部收进底下猫猫头快启条（适合入口不多）', 'pianoIncludeDock');
-    addSwitch('放进猫猫头后隐藏桌面悬浮条', '隐藏桌面悬浮条/书签，猫猫头末尾会自动留一枚「···」工具箱，也可下方自选常驻功能键', 'pianoHideDock');
+
+    // Simplified 3-way placement pill replacing 5 confusing fusion switches (100% state-compatible!)
+    const modeWrap = D.createElement('div');
+    modeWrap.style.cssText = 'padding:6px 0 4px;border-top:1px solid var(--fd-ui-softline,rgba(127,127,127,.14));margin-top:4px';
+    const modeHd = D.createElement('div');
+    modeHd.style.cssText = 'font-size:11.5px;font-weight:700;opacity:.78;margin-bottom:5px;display:flex;align-items:center';
+    modeHd.textContent = '和悬浮球怎么摆';
+    modeHd.appendChild(makeInfoTip('选择猫猫头与桌面悬浮栏/书签的组合方式，只展开当前模式的相关开关'));
+    const modeSeg = D.createElement('div'); modeSeg.className = 'fd-soft-seg';
+    const curMode = ep.pianoIncludeDock ? 'to-cat' : (ep.dockIncludePiano ? 'to-dock' : 'split');
+    const modeBtns = {};
+    const subCatBox = D.createElement('div');
+    const subDockBox = D.createElement('div');
+    const syncModeBoxes = m => {
+      for (const [k, b] of Object.entries(modeBtns)) b.classList.toggle('is-on', k === m);
+      subCatBox.style.display = m === 'to-cat' ? '' : 'none';
+      subDockBox.style.display = m === 'to-dock' ? '' : 'none';
+    };
+    for (const [k, lbl] of [['split', '各管各的'], ['to-cat', '全收进猫猫头'], ['to-dock', '全收进悬浮条']]) {
+      const b = D.createElement('button'); b.type = 'button'; b.textContent = lbl;
+      b.onclick = () => {
+        if (k === 'split') {
+          ep.pianoIncludeDock = false; ep.pianoHideDock = false;
+          ep.dockIncludePiano = false; ep.dockHidePiano = false;
+        } else if (k === 'to-cat') {
+          ep.pianoIncludeDock = true;
+          ep.dockIncludePiano = false; ep.dockHidePiano = false;
+        } else {
+          ep.dockIncludePiano = true;
+          ep.pianoIncludeDock = false; ep.pianoHideDock = false;
+        }
+        if (switchMap.pianoHideDock) switchMap.pianoHideDock.checked = !!ep.pianoHideDock;
+        if (switchMap.dockHidePiano) switchMap.dockHidePiano.checked = !!ep.dockHidePiano;
+        if (switchMap.dockSplitPiano) switchMap.dockSplitPiano.checked = !!ep.dockSplitPiano;
+        saveEnhPrefs();
+        syncPianoDock();
+        syncModeBoxes(k);
+        renderPinnedTools();
+        updateCount();
+      };
+      modeBtns[k] = b; modeSeg.appendChild(b);
+    }
+    modeWrap.append(modeHd, modeSeg, subCatBox, subDockBox);
+    sec.appendChild(modeWrap);
+
+    const addSwitchTo = (targetEl, title, desc, key) => {
+      const row = D.createElement('div'); row.className = 'fd-guard-row';
+      const lbl = D.createElement('label');
+      const cb = D.createElement('input'); cb.type = 'checkbox'; cb.checked = !!ep[key];
+      switchMap[key] = cb;
+      cb.onchange = () => {
+        ep[key] = cb.checked;
+        saveEnhPrefs(); syncPianoDock(); updateCount();
+        if (key === 'pianoHideDock') renderPinnedTools();
+      };
+      const meta = D.createElement('span'); meta.innerHTML = '<strong>' + title + '</strong><small>' + desc + '</small>';
+      lbl.append(cb, meta); row.appendChild(lbl); targetEl.appendChild(row);
+    };
+    addSwitchTo(subCatBox, '隐藏桌面悬浮条', '隐藏桌面悬浮条/书签，猫猫头末尾会自动留一枚「···」工具箱，也可下方自选常驻功能键', 'pianoHideDock');
 
     const pinnedToolsWrap = D.createElement('div');
-    sec.appendChild(pinnedToolsWrap);
+    subCatBox.appendChild(pinnedToolsWrap);
     const renderPinnedTools = () => {
       pinnedToolsWrap.innerHTML = '';
       if (!(ep.pianoIncludeDock && ep.pianoHideDock)) return;
@@ -13961,12 +14883,12 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
       pinnedToolsWrap.appendChild(box);
     };
     renderPinnedTools();
-    if (switchMap.pianoIncludeDock) { const old1 = switchMap.pianoIncludeDock.onchange; switchMap.pianoIncludeDock.onchange = (...a) => { old1?.(...a); renderPinnedTools(); }; }
-    if (switchMap.pianoHideDock) { const old2 = switchMap.pianoHideDock.onchange; switchMap.pianoHideDock.onchange = (...a) => { old2?.(...a); renderPinnedTools(); }; }
+    addSwitchTo(subDockBox, '与悬浮球分栏显示', '关闭（默认）可与悬浮球自由混排拖拽排序；开启后用分隔线分栏，各自独立排序', 'dockSplitPiano');
+    addSwitchTo(subDockBox, '隐藏底栏猫猫头', '隐藏底部猫猫头，只保留悬浮条/书签里的统一入口（原输入栏与 QR 仍保持隐藏）', 'dockHidePiano');
+    syncModeBoxes(curMode);
 
-    addSwitch('把猫猫头按钮放进悬浮球收纳栏 / 书签', '反向融合：把下方钉选的输入栏按钮与 QR 同步收进侧边悬浮条或顶部书签', 'dockIncludePiano');
-    addSwitch('悬浮收纳里与悬浮球分栏显示', '关闭（默认）可与悬浮球自由混排拖拽排序；开启后用分隔线分栏，各自独立排序', 'dockSplitPiano');
-    addSwitch('放进悬浮收纳后隐藏底栏猫猫头', '隐藏底部猫猫头，只保留悬浮条/书签里的统一入口（原输入栏与 QR 仍保持隐藏）', 'dockHidePiano');
+    addSwitch('隐藏已收进的原按钮', '仅隐藏收进琴键的第三方输入栏按钮，绝不动原生 4 键', 'pianoHideOriginal');
+    addSwitch('显示「整理收纳」键', '无需把悬浮球收进猫猫头即可直达设置；若仅开启猫猫头会默认显示，长按可拖动挪位', 'pianoShowSettingsKey');
 
     const qrModeRow = D.createElement('div');
     qrModeRow.className = 'fd-guard-row';
@@ -14964,9 +15886,13 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     if (pulse) triggerIslandPulse();
   }
 
+  var islandHoldPaused = false;
+  var islandLastDur = 3400;
   function pushIslandToast(kind, text, opts = null) {
     if (state.destroyed) return;
     const ep = loadEnhPrefs();
+    const isAlert = kind === 'err' || kind === 'warn';
+    if (ep.islandZenQuiet && D.documentElement.dataset.fdZen === '1' && !isAlert) return;
     const clean = String(text || '').replace(/\s+/g, ' ').trim();
     if (!clean) return;
     if (/^(?:.*[:：]\s*)?(?:尚)?未开始记录[。.!！…\s]*$/.test(clean)) return;
@@ -14982,7 +15908,6 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
       actionFn: typeof opts?.actionFn === 'function' ? opts.actionFn : null,
       actionLabel: opts?.actionLabel || ''
     };
-    const isAlert = kind === 'err' || kind === 'warn';
     const isBootNoise = !isAlert && !opts?.keepHistory && ((Date.now() - islandBootAt < 8000) || /已加载|已启动|已初始化|加载完成|初始化完成|loaded|initialized/i.test(clean));
     let mergedSilent = false;
     if (!isBootNoise) {
@@ -15035,13 +15960,40 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     }
     W.clearTimeout(islandToastTimer);
     renderLiquidIsland(true);
+    if (islandHost) {
+      islandHost.dataset.anim = ep.islandAnimStyle || 'bounce';
+      if (islandHost.dataset.fdHoldBound !== '1') {
+        islandHost.dataset.fdHoldBound = '1';
+        const pauseHold = () => {
+          if (loadEnhPrefs().islandHoldPause === false || !islandActiveToast) return;
+          islandHoldPaused = true;
+          W.clearTimeout(islandToastTimer);
+        };
+        const resumeHold = () => {
+          if (!islandHoldPaused) return;
+          islandHoldPaused = false;
+          if (!islandExpanded && islandActiveToast) {
+            W.clearTimeout(islandToastTimer);
+            islandToastTimer = W.setTimeout(() => {
+              if (!islandExpanded && !islandHoldPaused) { islandActiveToast = null; renderLiquidIsland(false); }
+            }, Math.min(2000, islandLastDur));
+          }
+        };
+        islandHost.addEventListener('pointerenter', pauseHold, { passive: true });
+        islandHost.addEventListener('pointerleave', resumeHold, { passive: true });
+        islandHost.addEventListener('pointerdown', pauseHold, { passive: true });
+        islandHost.addEventListener('pointerup', resumeHold, { passive: true });
+        islandHost.addEventListener('pointercancel', resumeHold, { passive: true });
+      }
+    }
     const baseDur = Math.max(1500, Number(ep.islandDuration) || 3400);
     const hasAbort = !!(opts?.abortBtn && opts.abortBtn.isConnected);
     const hasAction = typeof opts?.actionFn === 'function';
     const customDur = Number(opts?.duration) > 0 ? Number(opts.duration) : 0;
     const dur = customDur ? Math.max(baseDur, customDur) : (hasAbort ? Math.max(baseDur, 18000) : (hasAction ? Math.max(baseDur, 7000) : (((kind === 'err' || kind === 'warn') && ep.islandLongWarn !== false) ? Math.max(baseDur, 5600) : baseDur)));
+    islandLastDur = dur;
     islandToastTimer = W.setTimeout(() => {
-      if (!islandExpanded) { islandActiveToast = null; renderLiquidIsland(false); }
+      if (!islandExpanded && !islandHoldPaused) { islandActiveToast = null; renderLiquidIsland(false); }
     }, dur);
   }
 
@@ -16659,6 +17611,21 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
     addSw('后台插件干活播报', '已收纳插件（如烟火/数据库）在后台运行时自动亮起转圈水滴，干完提醒', 'islandBgWorkEnabled');
     addSw('报错/警告自动延长停留', '红/黄提示多停留几秒方便看清原因', 'islandLongWarn');
     addSw('切面板时自动关闭上一个', '手机全屏面板建议开启，电脑想并排对比可关闭', 'islandAutoClosePrev');
+    addSw('按住/悬停暂停倒计时', '长通知来不及看完时，按住或悬停在水滴上暂不消失', 'islandHoldPause');
+    const quietRow = D.createElement('div'); quietRow.className = 'fd-guard-row';
+    const quietLbl = D.createElement('label');
+    const quietCb = D.createElement('input'); quietCb.type = 'checkbox'; quietCb.checked = !!ep.islandZenQuiet;
+    quietCb.onchange = () => { ep.islandZenQuiet = quietCb.checked; saveEnhPrefs(); };
+    const quietMeta = D.createElement('span'); quietMeta.innerHTML = '<strong>纯读时免打扰（仅保留报错）</strong><small>开启沉浸纯读看文时，自动屏蔽普通提示，只放行报错提醒</small>';
+    quietLbl.append(quietCb, quietMeta); quietRow.appendChild(quietLbl); sec.appendChild(quietRow);
+
+    const animRow = D.createElement('div'); animRow.className = 'fd-guard-row';
+    animRow.innerHTML = '<span><strong>弹出动效风格</strong><small>喜欢灵动感选 Q 弹，喜欢极简省电选顺滑或无动画</small></span>';
+    const animSel = D.createElement('select'); animSel.className = 'fd-select';
+    animSel.innerHTML = '<option value="bounce">Q 弹水滴（默认）</option><option value="fade">顺滑淡入</option><option value="none">极简无动画</option>';
+    animSel.value = ep.islandAnimStyle || 'bounce';
+    animSel.onchange = () => { ep.islandAnimStyle = animSel.value; saveEnhPrefs(); if (islandHost) islandHost.dataset.anim = ep.islandAnimStyle; };
+    animRow.appendChild(animSel); sec.appendChild(animRow);
 
     if (ep.zenEnabled) {
       const zCornerRow = D.createElement('div'); zCornerRow.className = 'fd-guard-row';
@@ -19440,10 +20407,12 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     const onSelEnd = () => {
       W.clearTimeout(selTidyScanTimer);
       runSelectionTidy();
+      W.requestAnimationFrame(() => {
+        if (!state.destroyed) runSelectionTidy();
+      });
       selTidyScanTimer = W.setTimeout(() => {
         runSelectionTidy();
-        selTidyScanTimer = W.setTimeout(scheduleSelectionTidy, 150);
-      }, 45);
+      }, 60);
     };
     const onSelScroll = () => {
       if (selTidyActive) scheduleSelectionTidy();

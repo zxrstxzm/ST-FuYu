@@ -5,9 +5,9 @@
   "optional": [],
   "js": "index.js",
   "author": "克制",
-  "version": "50.10.13",
-  "build": 202612280656,
-  "changelog": "猫猫头支持拼豆/多排、单项保原图、工具箱与隐藏QR",
+  "version": "50.11.0",
+  "build": 202612291301,
+  "changelog": "双面板重构+速查搜索+划词提速+主题码与排障卡",
   "homePage": "https://github.com/zxrstxzm/ST-FuYu",
   "auto_update": false,
   "hooks": {
