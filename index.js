@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612291429;
+const __FUYU_EXT_BUILD = 202612291431;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -10535,6 +10535,9 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
 html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=color]::-webkit-color-swatch{border:0!important;border-radius:50%!important}
 /* v50.11.0 UI Polish: Compact Panel, High-Specificity Controls (mounted on html), Hidden Scrollbars, Custom Dropdown, Corner Resizer */
 html aside[data-fd-editor=true]{width:min(338px,calc(100vw - 20px))!important;max-width:calc(100vw - 16px)!important;padding:11px 12px!important;font-size:12px!important;line-height:1.45!important;scrollbar-width:none!important;-ms-overflow-style:none!important}
+html aside[data-fd-editor=true]:is([data-panel=size],[data-organizer=true]){display:flex!important;flex-direction:column!important}
+html aside[data-fd-editor=true]:is([data-panel=size],[data-organizer=true]) > *{flex-shrink:0!important}
+html aside[data-fd-editor=true]:is([data-panel=size],[data-organizer=true]) > :is(.fd-size-done,.fd-footer-actions){margin-top:auto!important;padding-top:12px!important;padding-right:10px!important}
 html aside[data-fd-editor=true]::-webkit-scrollbar,html aside[data-fd-editor=true] *::-webkit-scrollbar,#fd-quick-guide-modal .fd-qg-body::-webkit-scrollbar,#fd-cdd-menu::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 #fd-quick-guide-modal .fd-qg-body,#fd-cdd-menu{scrollbar-width:none!important;-ms-overflow-style:none!important}
 html aside[data-fd-editor=true] .fd-size-row{margin:9px 0!important;gap:4px 8px!important}
