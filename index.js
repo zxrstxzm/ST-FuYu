@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612291332;
+const __FUYU_EXT_BUILD = 202612291334;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -4744,46 +4744,65 @@ function floatingDockV50() {
     D.documentElement.appendChild(ui); learning.ui = ui;
     setupEditorSurface(ui,compact);
     applyWorkbenchTheme();
-    const applyEdZoom = (raw, persist = false) => {
-      const z = Math.round(Math.max(0.70, Math.min(1.25, Number(raw) || 1)) * 100) / 100;
+    const ED_RECT_KEY = 'floating-dock-editor-rect-v1';
+    const BASE_ED_W = 338;
+    const applyEdRect = (rect, persist = false) => {
+      const b = editorViewport();
+      if (!rect || (!Number.isFinite(rect.w) && !Number.isFinite(rect.h))) {
+        ui.dataset.fdZoom = '1';
+        ui.style.zoom = '';
+        ui.style.removeProperty('width');
+        ui.style.removeProperty('max-width');
+        ui.style.removeProperty('height');
+        ui.style.setProperty('max-height', b.height + 'px', 'important');
+        ui.style.setProperty('--fd-editor-height', b.height + 'px');
+        if (persist) { try { W.localStorage.removeItem(ED_RECT_KEY); } catch {} }
+        return null;
+      }
+      const w = Math.round(Math.max(240, Math.min(b.width, Number(rect.w) || BASE_ED_W)));
+      const h = Math.round(Math.max(240, Math.min(b.height, Number(rect.h) || 520)));
+      const z = w < BASE_ED_W ? Math.round(Math.max(0.70, w / BASE_ED_W) * 100) / 100 : 1;
       ui.dataset.fdZoom = String(z);
       ui.style.zoom = z === 1 ? '' : String(z);
-      const b = editorViewport();
+      const cssW = Math.round(w / z), cssH = Math.round(h / z);
+      ui.style.setProperty('max-width', Math.round(b.width / z) + 'px', 'important');
+      ui.style.setProperty('width', cssW + 'px', 'important');
+      ui.style.setProperty('height', cssH + 'px', 'important');
+      ui.style.setProperty('max-height', Math.round(b.height / z) + 'px', 'important');
       ui.style.setProperty('--fd-editor-height', Math.round(b.height / z) + 'px');
-      if (persist) { try { W.localStorage.setItem('floating-dock-editor-zoom-v1', String(z)); } catch {} }
-      return z;
+      if (persist) { try { W.localStorage.setItem(ED_RECT_KEY, JSON.stringify({ w, h })); } catch {} }
+      return { w, h, z };
     };
     if (!compact) {
-      let savedZ = 1;
-      try { const v = parseFloat(W.localStorage.getItem('floating-dock-editor-zoom-v1') || ''); if (Number.isFinite(v) && v >= 0.70 && v <= 1.25) savedZ = v; } catch {}
-      if (savedZ !== 1) applyEdZoom(savedZ, false);
+      let savedRect = null;
+      try { const o = JSON.parse(W.localStorage.getItem(ED_RECT_KEY) || 'null'); if (o && Number.isFinite(o.w) && Number.isFinite(o.h)) savedRect = o; } catch {}
+      if (savedRect) applyEdRect(savedRect, false);
       const resizer = D.createElement('div');
       resizer.className = 'fd-editor-resizer';
-      resizer.title = '按住拖动放大/缩小面板（双击恢复默认）';
-      resizer.setAttribute('aria-label', '按住拖动放大或缩小面板');
-      resizer.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5l-5 5M6.5 13.5h-4v-4M2.5 13.5l5-5"/></svg><span class="fd-zoom-badge">100%</span>';
+      resizer.title = '拖动自由调整宽高（缩窄自动等比缩放，双击恢复默认）';
+      resizer.setAttribute('aria-label', '拖动调整面板大小');
+      resizer.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M10.5 4.5L4.5 10.5M10.5 8L8 10.5"/></svg><span class="fd-zoom-badge"></span>';
       const zBadge = resizer.querySelector('.fd-zoom-badge');
       let rz = null;
       resizer.addEventListener('pointerdown', ev => {
         if (ev.button !== 0 && ev.pointerType === 'mouse') return;
         ev.preventDefault(); ev.stopPropagation();
-        const curZ = parseFloat(ui.dataset.fdZoom) || 1;
-        rz = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, z: curZ, baseW: Math.max(260, ui.offsetWidth || 338) };
+        const r = ui.getBoundingClientRect();
+        rz = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, w: r.width, h: r.height };
         resizer.setPointerCapture?.(ev.pointerId);
         resizer.classList.add('is-dragging');
-        if (zBadge) zBadge.textContent = Math.round(curZ * 100) + '%';
+        if (zBadge) zBadge.textContent = Math.round(r.width) + '×' + Math.round(r.height);
       });
       resizer.addEventListener('pointermove', ev => {
         if (!rz || rz.id !== ev.pointerId) return;
         ev.preventDefault(); ev.stopPropagation();
-        const delta = ((ev.clientX - rz.x) + (ev.clientY - rz.y) * 0.45) / rz.baseW;
-        const nz = applyEdZoom(rz.z + delta, false);
-        if (zBadge) zBadge.textContent = Math.round(nz * 100) + '%';
+        const res = applyEdRect({ w: rz.w + (ev.clientX - rz.x), h: rz.h + (ev.clientY - rz.y) }, false);
+        if (zBadge && res) zBadge.textContent = res.w + '×' + res.h;
       });
       const endRz = ev => {
         if (!rz || (ev && ev.pointerId !== undefined && rz.id !== ev.pointerId)) return;
-        const nz = parseFloat(ui.dataset.fdZoom) || 1;
-        applyEdZoom(nz, true);
+        const r = ui.getBoundingClientRect();
+        applyEdRect({ w: r.width, h: r.height }, true);
         rz = null;
         resizer.classList.remove('is-dragging');
       };
@@ -4791,8 +4810,8 @@ function floatingDockV50() {
       resizer.addEventListener('pointercancel', endRz);
       resizer.addEventListener('dblclick', ev => {
         ev.preventDefault(); ev.stopPropagation();
-        applyEdZoom(1, true);
-        if (zBadge) { zBadge.textContent = '100%'; resizer.classList.add('is-dragging'); W.setTimeout(() => resizer.classList.remove('is-dragging'), 650); }
+        applyEdRect(null, true);
+        if (zBadge) { zBadge.textContent = '默认'; resizer.classList.add('is-dragging'); W.setTimeout(() => resizer.classList.remove('is-dragging'), 650); }
       });
       W.requestAnimationFrame(() => { if (ui.isConnected) ui.appendChild(resizer); });
     }
@@ -10493,11 +10512,11 @@ html aside[data-fd-editor=true] button.fd-cdd-btn.is-open,.fd-cdd-btn.is-open{ba
 .fd-cdd-btn .fd-cdd-val{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
 .fd-cdd-btn svg{width:11px!important;height:11px!important;flex:none!important;opacity:.68!important;transition:transform .16s ease!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 .fd-cdd-btn.is-open svg{transform:rotate(180deg)!important;opacity:1!important}
-/* Panel Corner Proportional Resizer */
-html aside[data-fd-editor=true] .fd-editor-resizer{position:sticky!important;bottom:-4px!important;margin-left:auto!important;margin-right:-4px!important;margin-top:-22px!important;width:22px!important;height:22px!important;border-radius:8px!important;background:color-mix(in srgb,var(--fd-ui-control,rgba(127,127,127,.14)) 75%,transparent)!important;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.18))!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;cursor:nwse-resize!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;z-index:30!important;color:var(--fd-ui-muted,#7a8291)!important;opacity:.75!important;transition:opacity .15s ease,transform .15s ease,background .15s ease!important}
-html aside[data-fd-editor=true] .fd-editor-resizer:hover,html aside[data-fd-editor=true] .fd-editor-resizer.is-dragging{opacity:1!important;color:var(--fd-ui-text,#1d2129)!important;background:var(--fd-ui-card,#fff)!important;box-shadow:0 2px 8px rgba(15,23,42,.12)!important}
-html aside[data-fd-editor=true] .fd-editor-resizer svg{width:12px!important;height:12px!important;display:block!important;fill:none!important;stroke:currentColor!important;stroke-width:1.75!important;stroke-linecap:round!important;stroke-linejoin:round!important;pointer-events:none!important}
-html aside[data-fd-editor=true] .fd-editor-resizer .fd-zoom-badge{position:absolute!important;right:26px!important;bottom:1px!important;padding:2px 7px!important;border-radius:999px!important;background:var(--fd-ui-text,#1d2129)!important;color:var(--fd-ui-bg,#fff)!important;font-size:10px!important;font-weight:700!important;line-height:1.25!important;white-space:nowrap!important;pointer-events:none!important;display:none!important}
+/* Subtle Corner Resizer (Free W/H + Auto Scale when narrow) */
+html aside[data-fd-editor=true] .fd-editor-resizer{position:sticky!important;bottom:-6px!important;margin-left:auto!important;margin-right:-6px!important;margin-top:-18px!important;width:18px!important;height:18px!important;border-radius:0!important;background:transparent!important;border:0!important;box-shadow:none!important;display:flex!important;align-items:flex-end!important;justify-content:flex-end!important;padding:2px!important;cursor:nwse-resize!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;z-index:30!important;color:var(--fd-ui-muted,#7a8291)!important;opacity:.24!important;transition:opacity .16s ease!important}
+html aside[data-fd-editor=true] .fd-editor-resizer:hover,html aside[data-fd-editor=true] .fd-editor-resizer.is-dragging{opacity:.72!important;color:var(--fd-ui-text,#1d2129)!important;background:transparent!important;box-shadow:none!important}
+html aside[data-fd-editor=true] .fd-editor-resizer svg{width:9px!important;height:9px!important;display:block!important;fill:none!important;stroke:currentColor!important;stroke-width:1.4!important;stroke-linecap:round!important;pointer-events:none!important}
+html aside[data-fd-editor=true] .fd-editor-resizer .fd-zoom-badge{position:absolute!important;right:18px!important;bottom:1px!important;padding:2px 6px!important;border-radius:999px!important;background:var(--fd-ui-text,#1d2129)!important;color:var(--fd-ui-bg,#fff)!important;font-size:9.5px!important;font-weight:700!important;line-height:1.25!important;white-space:nowrap!important;pointer-events:none!important;display:none!important}
 html aside[data-fd-editor=true] .fd-editor-resizer.is-dragging .fd-zoom-badge{display:inline-block!important}
 #fd-cdd-menu{position:fixed!important;z-index:2147483646!important;min-width:144px!important;max-height:230px!important;overflow-y:auto!important;padding:5px!important;border-radius:16px!important;background:var(--fd-cdd-bg,#fff)!important;color:var(--fd-cdd-fg,#1d2129)!important;border:1px solid var(--fd-cdd-border,rgba(15,23,42,.12))!important;box-shadow:0 16px 38px rgba(15,23,42,.18)!important;display:flex!important;flex-direction:column!important;gap:2px!important;opacity:0!important;pointer-events:none!important;transform:translateY(-4px) scale(.98)!important;transition:opacity .14s ease,transform .15s ease!important;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif!important}
 #fd-cdd-menu.is-show{opacity:1!important;pointer-events:auto!important;transform:translateY(0) scale(1)!important}
