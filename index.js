@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612300149;
+const __FUYU_EXT_BUILD = 202612300534;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -1246,6 +1246,41 @@ function floatingDockV50() {
   panel.addEventListener('pointerdown', keepOpen);
   D.addEventListener('pointerdown', collapseFromOutside, true);
 
+  const fdBootTs = Date.now();
+  let fdBusyInteractUntil = 0;
+  const markFdBusyInteract = () => { fdBusyInteractUntil = Date.now() + 360; };
+  const isFdBusyInteract = () => !!(state.dragging || Date.now() < fdBusyInteractUntil);
+  D.addEventListener('scroll', markFdBusyInteract, { capture: true, passive: true });
+  D.addEventListener('touchmove', markFdBusyInteract, { capture: true, passive: true });
+
+  const sigScanCooldown = new Map();
+  function findBySignatureFast(doc, docKey, sig, selectorHint) {
+    if (!sig || !doc?.body) return null;
+    const now = Date.now();
+    const cacheKey = docKey + '|' + sig;
+    const last = sigScanCooldown.get(cacheKey) || 0;
+    if (now - last < 3500) return null;
+    sigScanCooldown.set(cacheKey, now);
+    const chat = doc === D ? D.getElementById('chat') : null;
+    const mayInChat = !!(selectorHint && /#chat|\.mes\b|\.mes_/.test(selectorHint));
+    const skipChat = !!(chat && !mayInChat && !state.items.some(it => it.doc === doc && within(chat, it.node)));
+    const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_ELEMENT, {
+      acceptNode(n) {
+        if (own(n)) return NodeFilter.FILTER_REJECT;
+        if (skipChat && n === chat) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    let candidateNode;
+    while ((candidateNode = walker.nextNode())) {
+      if (signature(candidateNode) === sig && candidate(candidateNode)) {
+        sigScanCooldown.delete(cacheKey);
+        return candidateNode;
+      }
+    }
+    return null;
+  }
+
   function reconnectDocument(doc, docKey) {
     if (state.destroyed) return;
     const quickBarRecord = state.savedItems.find(record => record.kind !== 'learned-v1' && !record.restored && !state.items.some(item => item.paused && item.record === record) && record.docKey === docKey && (record.selector.includes('ih-floating-ball') || record.signature?.includes('ih-floating-ball')));
@@ -1273,11 +1308,7 @@ function floatingDockV50() {
         node = doc.querySelector('#rlog-badge-host');
       }
       if (!node && record.signature) {
-        for (const candidateNode of doc.body.querySelectorAll('*')) {
-          if (signature(candidateNode) !== record.signature || !candidate(candidateNode)) continue;
-          node = candidateNode;
-          break;
-        }
+        node = findBySignatureFast(doc, docKey, record.signature, record.selector);
       }
       if (node) add(node, null, record);
     }
@@ -1293,11 +1324,7 @@ function floatingDockV50() {
           hideNode(replacement);
           watchSpecialSuppression(item);
         } else if (item.signature) {
-          for (const candidateNode of doc.body.querySelectorAll('*')) {
-            if (signature(candidateNode) !== item.signature || !candidate(candidateNode)) continue;
-            replacement = candidateNode;
-            break;
-          }
+          replacement = findBySignatureFast(doc, docKey, item.signature, item.selector);
           if (replacement) {
             item.node = replacement;
             item.target = item.targetSelector === ':scope' ? replacement : querySelectedControl(replacement,item.targetSelector) || findTarget(replacement);
@@ -1370,8 +1397,10 @@ function floatingDockV50() {
         if (state.destroyed) return;
         reconnectDocument(doc, docKey);
       };
-      if (hasMissing) W.queueMicrotask(flush);
-      else requestAnimationFrame(flush);
+      if (hasMissing) {
+        if (Date.now() - fdBootTs < 3000) W.queueMicrotask(flush);
+        else W.setTimeout(flush, 220);
+      } else requestAnimationFrame(flush);
     });
     observer.observe(doc.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style', 'id'] });
     state.documents.set(doc, { doc, docKey, frame, style: localStyle, observer });
@@ -2753,9 +2782,9 @@ function floatingDockV50() {
     const rect = node.getBoundingClientRect();
     return rect.width > 0 && rect.height > 0 && visibleVisual(node,node);
   }
-  function refreshEntryVisual(item) {
+  function refreshEntryVisual(item, fromTimer = false) {
     if (!item.entry?.isConnected || item.disposed) return;
-    applyEntryIconSize(item);
+    if (!fromTimer || !item.entry.style.getPropertyValue('--fd-entry-icon-scale')) applyEntryIconSize(item);
     const savedRecord = recordForItem(item);
     if (savedRecord) item.record = savedRecord;
     const old = item.entry.querySelector('.fd-icon,.fd-yuzi-visual');
@@ -2811,8 +2840,8 @@ function floatingDockV50() {
     applyEntryIconSize(item);applyIconContrast(item);
   }
   const appearanceTimer = W.setInterval(() => {
-    if (state.destroyed || state.folded || D.hidden) return;
-    for (const item of state.items) refreshEntryVisual(item);
+    if (state.destroyed || state.folded || D.hidden || isFdBusyInteract()) return;
+    for (const item of state.items) refreshEntryVisual(item, true);
   }, 2500);
   function destroyAppearance() {
     toolbarTouch = null;
@@ -4303,9 +4332,31 @@ function floatingDockV50() {
   }
   function accessibleRoots() {
     const result = [], visited = new Set();
+    const mainChat = D.getElementById('chat');
     function walk(scope) {
       if (!scope || visited.has(scope)) return;
       visited.add(scope); result.push(scope);
+      const isMainDoc = scope === D;
+      if (isMainDoc && mainChat) {
+        for (const frame of mainChat.querySelectorAll('iframe')) {
+          if (own(frame)) continue;
+          try { if (frame.contentDocument?.body) walk(frame.contentDocument); } catch {}
+        }
+        const rootEl = D.body || D.documentElement;
+        if (!rootEl) return;
+        const walker = D.createTreeWalker(rootEl, NodeFilter.SHOW_ELEMENT, {
+          acceptNode(n) {
+            if (own(n) || n === mainChat) return NodeFilter.FILTER_REJECT;
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        });
+        let node;
+        while ((node = walker.nextNode())) {
+          if (dockShadowRoot(node)) walk(dockShadowRoot(node));
+          if (node.localName === 'iframe') { try { if (node.contentDocument?.body) walk(node.contentDocument); } catch {} }
+        }
+        return;
+      }
       for (const node of scope.querySelectorAll('*')) {
         if (own(node)) continue;
         if (dockShadowRoot(node)) walk(dockShadowRoot(node));
@@ -9430,8 +9481,11 @@ function floatingDockV50() {
   }, true);
 
 
-  state.observer = new MutationObserver(scheduleFrameScan);
-  state.observer.observe(D.body, { subtree: true, childList: true });
+  // Main document D.body is already observed by installDocument(D) which calls scheduleFrameScan(filtered).
+  // Keep a lightweight handle here to avoid running a duplicate subtree MutationObserver on D.body.
+  state.observer = state.documents.has(D)
+    ? { disconnect() {} }
+    : (() => { const o = new MutationObserver(scheduleFrameScan); o.observe(D.body, { subtree: true, childList: true }); return o; })();
 
   let themeSyncFrame = 0;
   const scheduleThemeSync = () => {
@@ -11625,7 +11679,7 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
         const curBm = state.foldStyle === 'bookmark';
         const curPiano = !!(curEp.pianoEnabled && curEp.pianoIncludeDock);
         if (state.destroyed || (!state.folded && !curWant && !curBm && !curPiano)) { W.clearInterval(bgWorkTimer); bgWorkTimer = 0; return; }
-        if (D.visibilityState === 'hidden') return;
+        if (D.visibilityState === 'hidden' || isFdBusyInteract()) return;
         syncFoldedBgWorking();
       }, 1200);
     }
@@ -16921,7 +16975,7 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
         if (islandChatu8Timer) { W.clearInterval(islandChatu8Timer); islandChatu8Timer = 0; }
         return;
       }
-      if (D.visibilityState === 'hidden') return;
+      if (D.visibilityState === 'hidden' || isFdBusyInteract()) return;
       const next = detectChatu8Generating();
       if (next !== islandChatu8Status) {
         const wasRunning = !!islandChatu8Status;
@@ -17175,7 +17229,7 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
       if (!islandPanelPoll) {
         islandPanelPoll = W.setInterval(() => {
           if (state.destroyed || !loadEnhPrefs().islandSwitchEnabled) { W.clearInterval(islandPanelPoll); islandPanelPoll = 0; return; }
-          if (D.visibilityState === 'hidden') return;
+          if (D.visibilityState === 'hidden' || isFdBusyInteract()) return;
           const openIt = findOpenIslandItem();
           const nextId = openIt?.record?.id || '';
           if (nextId !== islandDismissedPanelId) islandDismissedPanelId = '';
@@ -21891,6 +21945,8 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     W.clearInterval(state.lifecycleTimer);
     W.clearTimeout(state.restoreTimer);
     W.cancelAnimationFrame(dragFrame);
+    D.removeEventListener('scroll', markFdBusyInteract, true);
+    D.removeEventListener('touchmove', markFdBusyInteract, true);
     state.observer.disconnect();
     state.themeObserver.disconnect();
     W.cancelAnimationFrame(themeSyncFrame);
