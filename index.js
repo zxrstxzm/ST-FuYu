@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612300534;
+const __FUYU_EXT_BUILD = 202612300545;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -11798,22 +11798,22 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
           isBm ? bmMore() : organizeButton,
           isBm ? bmCard() : panel
         ),
-        title: '猫猫头新增「楼层 ···」0ms 快捷直达',
-        text: '在「整理收纳 → 琴键」的来源标签里新增了「楼层」：自动扫出最新一条消息右上角与「···」里的原生及第三方插件按钮，勾选即进猫猫头，点击速度和原生一样快，0 侵入楼层美化。'
+        title: '猫猫头新增「楼层 ···」0ms 直达 + 原生图标同步',
+        text: '在「整理收纳 → 琴键」的来源标签里新增了「楼层」：自动扫出最新消息右上角与「···」里的原生及第三方插件按钮并同步原生图标，勾选即进猫猫头，点击速度和原生一样快且 0 侵入楼层美化。'
       },
       {
         target: () => isBm
           ? pickVisible(bmCard(), bmMore())
           : pickVisible(sizeButton, isPc ? panel : toolsButton, root),
-        title: '软萌糖豆小球 + 精致滑块 + 划词/灵动岛新自定义',
-        text: (isBm ? '点书签「··· → 窗口与样式」' : '点这里打开「窗口与样式调整」') + '：小球新增宽度滑块与「软萌糖豆」新款；全套滑块升级为 5px 细轨配主题色进度条；划词新增上方优先/横排/缩放，灵动岛新增纯读免打扰与按住暂停。'
+        title: '6 款原创透明新吊坠 + 软萌糖豆小球 + 精致滑块',
+        text: (isBm ? '点书签「··· → 窗口与样式」' : '点这里打开「窗口与样式调整」') + '：书签尾坠与通用挂件新增霜玉蝶坠、奶糕垂耳狗等 6 款原创透明吊坠；小球新增宽度与「软萌糖豆」新款；全套滑块升级为 5px 细轨配主题色进度条。'
       },
       {
         target: () => isBm
           ? pickVisible(bmMore(), bmCard())
           : pickVisible(whatsNewButton, calibrateButton, toolsButton, root),
         title: '搜啥出啥图解速查卡 + 主题码 & 排障诊断卡',
-        text: '点任意设置面板右上角「?」或这里的「使用速查」即可打开 10 图标图鉴与 16 条可搜索速查卡；工具页还新增了 FYTHEME 外观主题码分享与 10 项一键排障诊断卡。'
+        text: '点任意设置面板右上角「?」或这里的「使用速查」即可打开 10 图标图鉴与 17 条可搜索速查卡；工具页还新增了 FYTHEME 外观主题码分享与 10 项一键排障诊断卡。'
       }
     ];
 
@@ -12012,8 +12012,8 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
       else if (target === 'manager') openManager();
     };
     const GUIDE_KB = [
-      { hot: true, q: '把输入栏按钮 / QR 收进猫猫头', steps: '整理收纳 → 琴键 → 开「启用猫猫头快启」→ 底部勾选按钮', btn: '琴键页', go: 'org-piano', kw: '猫猫头 琴键 输入栏 魔法棒 qr 快速回复 收纳' },
-      { hot: true, q: '换成古风书签 / 手账便签', steps: '窗口与样式 → 悬浮球 → 收起样式选「书签」→ 挑底模挂坠', btn: '书签页', go: 'size-bm', kw: '书签 便签 古风 挂坠 流苏 宣纸 造型 切换' },
+      { hot: true, q: '把输入栏 / 楼层 ··· 按钮收进猫猫头', steps: '整理收纳 → 琴键 → 开「启用猫猫头快启」→ 来源切「楼层/输入栏」勾选', btn: '琴键页', go: 'org-piano', kw: '猫猫头 琴键 输入栏 魔法棒 选项 楼层 三个点 qr 快速回复 收纳 图标' },
+      { hot: true, q: '换成古风书签 / 挑 6 款原创透明吊坠', steps: '窗口与样式 → 悬浮球 → 收起样式选「书签」→ 挑底模与挂坠（含 6 款原创透明吊坠）', btn: '书签页', go: 'size-bm', kw: '书签 便签 古风 挂坠 吊坠 流苏 宣纸 造型 切换 蝶坠 垂耳狗 云鹤 星兰 白桃 小熊' },
       { hot: true, q: '某个球收进来点不开 / 残留外面', steps: '校准与修复 → 点该球右侧滑杆 → 点「一键兼容」或裁切隐藏', btn: '去校准', go: 'manager', kw: '点不开 打不开 残留 外面 修复 兼容 校准 没反应' },
       { hot: true, q: '换背景图 / 调图标大小和间距', steps: '窗口与样式 → 悬浮球 → 导入背景图 / 展开尺寸滑块', btn: '样式页', go: 'size-dock', kw: '背景图 大小 尺寸 间距 外框 拥挤 缩放 小球 糖豆' },
       { hot: false, q: '把琴键图标改成首字或 Emoji', steps: '整理收纳 → 琴键 → 开「图标改为首字」→ 逐条改字或点原图', btn: '琴键页', go: 'org-piano', kw: '首字 emoji 字标 极简 猫猫头 隐藏名字 手机端' },
@@ -12027,6 +12027,7 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
       { hot: false, q: '图标没抓对 / 想换自己的图片', steps: '整理收纳 → 点该球小笔改名，或去校准页更换图片/文字/Emoji', btn: '收纳页', go: 'org-dock', kw: '图标 换图 空白 不显示 改名 名字' },
       { hot: false, q: '分文件夹 & 给分类排序', steps: '整理收纳 → 收纳 → 展开「分类管理」新建分类并上下排顺序', btn: '收纳页', go: 'org-dock', kw: '分类 文件夹 分组 排序 拖动' },
       { hot: false, q: '换手机备份 & 抄群友外观主题码', steps: '整理收纳 → 工具 → 导出完整备份，或复制/粘贴 FYTHEME 主题码', btn: '工具页', go: 'org-tools', kw: '备份 恢复 导出 导入 主题码 分享 换手机 迁移' },
+      { hot: false, q: '自由拉宽拉长设置面板（防拖出屏幕）', steps: '按住任意设置面板右下角淡淡斜纹自由拖拽，双击斜纹恢复默认大小', btn: '样式页', go: 'size-dock', kw: '面板 大小 拉宽 拉长 缩放 全屏 拖拽 斜纹 窗口 太大' },
       { hot: false, q: '遇到报错 / 冲突怎么发作者排查', steps: '整理收纳 → 工具 → 点「复制诊断信息」直接发群，不含隐私', btn: '工具页', go: 'org-tools', kw: '报错 bug 诊断 排查 红鸟 tle 冲突 炸了 反馈' }
     ];
     const hotBtns = [];
@@ -12111,10 +12112,10 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     const body = D.createElement('div');
     body.className = 'fd-wn-body';
     const list = [
-      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>', '双面板重构 + 跨页搜索 + 右下角自由拉宽加长', '整理收纳拆为「收纳 / 琴键 / 灵动岛(含划词) / 工具」4 页并支持顶部实时搜索；设置面板支持右下角自由拉宽加长、自绘圆角下拉、5px 细轨主题滑块与 15px 小 i 说明；小球新增宽度与「软萌糖豆」新款。'],
-      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r="1"/><circle cx="12" cy="10" r="1"/><circle cx="15" cy="10" r="1"/></svg>', '猫猫头新增「楼层 ···」0ms 快捷直达', '「整理收纳 → 琴键」新增第 4 来源「楼层」，自动扫描最新消息右上角及「···」内全部原生与第三方插件按钮，勾选即进猫猫头，点击速度和原生一样快且 0 侵入楼层美化。'],
-      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>', '图解速查卡（搜啥出啥）+ 主题码与 10 项排障卡', '点任意面板右上角「?」即开使用速查卡：10 枚工具栏图标图鉴 + 16 条「我想干嘛」实时搜索一键直达；工具页新增 FYTHEME 外观主题码分享与 10 项无隐私排障诊断卡。'],
-      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>', '划词秒排提速 + 灵动岛免打扰 + 后台节能引擎', '划词归纳提速至下一帧立排并新增「上方优先 / 横排并列 / 整体缩放」；灵动岛新增「纯读免打扰 / 按住暂停倒计时 / 弹出动效切换」；后台自动节能休眠更省电跟手。']
+      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>', '双面板极简重构 + 自由拉大小 + 6 款原创透明新吊坠', '整理收纳拆为 4 页并支持顶部防遮挡实时搜索；设置面板支持右下角自由拉宽加长、自绘置顶下拉、5px 细轨滑块与 15px 小 i 说明；书签尾坠与通用挂件新增霜玉蝶坠、奶糕垂耳狗、冰珀云鹤、月露星兰、银露白桃、星糖小熊 6 款原创透明吊坠；小球新增宽度与「软萌糖豆」新款。'],
+      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r="1"/><circle cx="12" cy="10" r="1"/><circle cx="15" cy="10" r="1"/></svg>', '猫猫头「楼层 ···」0ms 直达 + 原生图标同步', '「整理收纳 → 琴键」新增第 4 来源「楼层」，自动扫描最新消息右上角及「···」内全部原生与第三方插件按钮并同步原生图标（告别小方框），点击速度和原生一样快且 0 侵入楼层美化；同时修复手机端误触弹出输入键盘与下拉框置底问题。'],
+      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>', '图解速查卡（搜啥出啥）+ 主题码与 10 项排障卡', '点任意面板右上角「?」即开使用速查卡：10 枚工具栏图标图鉴 + 17 条「我想干嘛」实时搜索一键直达；工具页新增 FYTHEME 外观主题码分享与 10 项无隐私排障诊断卡。'],
+      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>', '底层流畅度专项提速 + 划词秒排 & 灵动岛免打扰', '全页扫描跳过聊天正文区并合并重复监听、缺失项重连节流、手指滚动避让巡检、消除定时图标回流，长对话与流式吐字更顺滑省电；划词提速并新增上方优先/横排/缩放，灵动岛新增纯读免打扰与按住暂停。']
     ];
     for (const [ico, title, desc] of list) {
       const box = D.createElement('div'); box.className = 'fd-wn-item';
