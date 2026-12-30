@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612291431;
+const __FUYU_EXT_BUILD = 202612300149;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -10536,7 +10536,10 @@ html body aside[data-fd-editor=true] .fd-color-studio .fd-color-chip input[type=
 /* v50.11.0 UI Polish: Compact Panel, High-Specificity Controls (mounted on html), Hidden Scrollbars, Custom Dropdown, Corner Resizer */
 html aside[data-fd-editor=true]{width:min(338px,calc(100vw - 20px))!important;max-width:calc(100vw - 16px)!important;padding:11px 12px!important;font-size:12px!important;line-height:1.45!important;scrollbar-width:none!important;-ms-overflow-style:none!important}
 html aside[data-fd-editor=true]:is([data-panel=size],[data-organizer=true]){display:flex!important;flex-direction:column!important}
-html aside[data-fd-editor=true]:is([data-panel=size],[data-organizer=true]) > *{flex-shrink:0!important}
+html aside[data-fd-editor=true]:is([data-panel=size],[data-organizer=true]) > *{flex-grow:0!important;flex-shrink:0!important}
+html aside[data-fd-editor=true] > .fd-piano-tabs{flex:0 0 auto!important;height:auto!important}
+html aside[data-fd-editor=true] .fd-piano-bar .fd-piano-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html aside[data-fd-editor=true] .fd-piano-tabs > .fd-piano-tab{height:28px!important;min-height:28px!important;max-height:30px!important;padding:0 4px!important}
 html aside[data-fd-editor=true]:is([data-panel=size],[data-organizer=true]) > :is(.fd-size-done,.fd-footer-actions){margin-top:auto!important;padding-top:12px!important;padding-right:10px!important}
 html aside[data-fd-editor=true]::-webkit-scrollbar,html aside[data-fd-editor=true] *::-webkit-scrollbar,#fd-quick-guide-modal .fd-qg-body::-webkit-scrollbar,#fd-cdd-menu::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 #fd-quick-guide-modal .fd-qg-body,#fd-cdd-menu{scrollbar-width:none!important;-ms-overflow-style:none!important}
@@ -10583,11 +10586,11 @@ html aside[data-fd-editor=true] .fd-editor-resizer.is-dragging .fd-zoom-badge{di
 #fd-cdd-menu .fd-cdd-opt svg{width:13px!important;height:13px!important;flex:none!important;opacity:0!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 #fd-cdd-menu .fd-cdd-opt.is-selected svg{opacity:1!important}
 aside[data-fd-editor=true][data-organizer=true] .fd-org-nav{display:flex!important;flex-direction:column!important;gap:8px!important;margin:2px 0 10px!important}
-aside[data-fd-editor=true][data-organizer=true] .fd-org-search-wrap{position:relative!important;display:flex!important;align-items:center!important}
-aside[data-fd-editor=true][data-organizer=true] .fd-org-search-ico{position:absolute!important;left:11px!important;opacity:.55!important;pointer-events:none!important;display:flex!important}
-aside[data-fd-editor=true][data-organizer=true] .fd-org-search{width:100%!important;height:34px!important;padding:0 30px 0 32px!important;border-radius:999px!important;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.16))!important;background:var(--fd-ui-card,rgba(127,127,127,.07))!important;color:var(--fd-ui-text)!important;font:inherit!important;font-size:12.5px!important;outline:none!important}
-aside[data-fd-editor=true][data-organizer=true] .fd-org-search-clr{position:absolute!important;right:7px!important;width:20px!important;height:20px!important;border-radius:999px!important;border:0!important;background:var(--fd-ui-control,rgba(127,127,127,.16))!important;color:var(--fd-ui-text)!important;display:none!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;padding:0!important}
-aside[data-fd-editor=true][data-organizer=true] .fd-org-search-clr.is-show{display:inline-flex!important}
+html aside[data-fd-editor=true][data-organizer=true] .fd-org-search-wrap{position:relative!important;display:flex!important;align-items:center!important;gap:7px!important;height:32px!important;padding:0 8px 0 11px!important;border-radius:999px!important;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.16))!important;background:var(--fd-ui-card,rgba(127,127,127,.07))!important;box-sizing:border-box!important}
+html aside[data-fd-editor=true][data-organizer=true] .fd-org-search-ico{position:static!important;left:auto!important;flex:none!important;opacity:.55!important;pointer-events:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;width:14px!important;height:14px!important}
+html aside[data-fd-editor=true][data-organizer=true] .fd-org-search,html aside[data-fd-editor=true][data-organizer=true] input.fd-org-search{flex:1!important;min-width:0!important;width:auto!important;height:100%!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--fd-ui-text)!important;font:inherit!important;font-size:12px!important;outline:none!important;text-indent:0!important}
+html aside[data-fd-editor=true][data-organizer=true] .fd-org-search-clr{position:static!important;right:auto!important;flex:none!important;width:20px!important;min-width:20px!important;height:20px!important;min-height:20px!important;border-radius:999px!important;border:0!important;background:var(--fd-ui-control,rgba(127,127,127,.16))!important;color:var(--fd-ui-text)!important;display:none!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;padding:0!important}
+html aside[data-fd-editor=true][data-organizer=true] .fd-org-search-clr.is-show{display:inline-flex!important}
 aside[data-fd-editor=true][data-organizer=true] .fd-org-tabs{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:4px!important;padding:3.5px!important;border-radius:999px!important;background:var(--fd-ui-control,rgba(127,127,127,.1))!important}
 aside[data-fd-editor=true][data-organizer=true] .fd-org-tab{border:0!important;background:transparent!important;color:var(--fd-ui-muted)!important;height:30px!important;border-radius:999px!important;font:inherit!important;font-size:12px!important;font-weight:600!important;cursor:pointer!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:0 4px!important;margin:0!important;transition:background .16s ease,color .16s ease,box-shadow .16s ease,transform .12s ease!important}
 aside[data-fd-editor=true][data-organizer=true] .fd-org-tab:active{transform:scale(.96)!important}
@@ -10609,7 +10612,6 @@ html aside[data-fd-editor=true] .fd-soft-seg button,.fd-soft-seg button{flex:1!i
 html aside[data-fd-editor=true] .fd-soft-seg button.is-on,.fd-soft-seg button.is-on{background:var(--fd-ui-card,#fff)!important;color:var(--fd-ui-text)!important;box-shadow:0 2px 6px rgba(15,23,42,.08)!important}
 html aside[data-fd-editor=true] .fd-org-tab{min-height:27px!important;height:27px!important;font-size:11.5px!important;padding:0 4px!important}
 html aside[data-fd-editor=true] .fd-tool-btn{min-height:30px!important;height:30px!important;font-size:11.5px!important;padding:0 10px!important}
-html aside[data-fd-editor=true] input.fd-org-search,html aside[data-fd-editor=true] .fd-org-search{min-height:30px!important;height:30px!important;padding:0 30px 0 34px!important;text-indent:0!important;font-size:12px!important;box-sizing:border-box!important}
 .fd-tool-card{background:var(--fd-ui-card,rgba(127,127,127,.06))!important;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.14))!important;border-radius:18px!important;padding:12px!important;display:flex!important;flex-direction:column!important;gap:9px!important}
 .fd-tool-card-hd{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;font-size:13px!important;font-weight:700!important;color:var(--fd-ui-text)!important}
 .fd-tool-btns{display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px!important}
@@ -13060,11 +13062,40 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
         const cleanFa = [...(faEl.classList || [])].filter(c => /^(fa|fas|far|fab|fal|fat|fad|fa-.+)$/.test(c));
         const ic = D.createElement('i');
         ic.className = cleanFa.length ? cleanFa.join(' ') : faEl.className;
-        ic.style.cssText = 'font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin:0;padding:0;position:static;opacity:1;visibility:visible';
+        let fam = '', fw = '';
+        try {
+          const bcs = W.getComputedStyle(faEl, '::before');
+          const ecs = W.getComputedStyle(faEl);
+          fam = (bcs && bcs.fontFamily && /awesome|icon|symbol|glyph|fa/i.test(bcs.fontFamily)) ? bcs.fontFamily : (ecs?.fontFamily || '');
+          fw = (bcs && bcs.fontWeight && bcs.fontWeight !== 'normal') ? bcs.fontWeight : (ecs?.fontWeight || '');
+        } catch {}
+        if (!fw) {
+          if (cleanFa.some(c => c === 'fa-solid' || c === 'fas')) fw = '900';
+          else if (cleanFa.some(c => c === 'fa-regular' || c === 'far' || c === 'fa-brands' || c === 'fab')) fw = '400';
+        }
+        ic.style.cssText = 'font-size:13px;font-style:normal;line-height:1;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin:0;padding:0;position:static;opacity:1;visibility:visible';
+        if (fam) ic.style.setProperty('font-family', fam, 'important');
+        if (fw) ic.style.setProperty('font-weight', String(fw), 'important');
         ic.setAttribute('aria-hidden', 'true');
         wrap.appendChild(ic);
         return wrap;
       }
+      try {
+        const bcs = W.getComputedStyle(el, '::before');
+        const rawCnt = bcs?.content || '';
+        if (rawCnt && rawCnt !== 'none' && rawCnt !== 'normal' && rawCnt !== '""' && rawCnt !== "''") {
+          const glyph = rawCnt.replace(/^["']|["']$/g, '');
+          if (glyph && glyph.length <= 4) {
+            const sp = D.createElement('span');
+            sp.textContent = glyph;
+            sp.style.cssText = 'font-size:13px;font-style:normal;line-height:1;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px';
+            if (bcs.fontFamily) sp.style.setProperty('font-family', bcs.fontFamily, 'important');
+            if (bcs.fontWeight) sp.style.setProperty('font-weight', String(bcs.fontWeight), 'important');
+            wrap.appendChild(sp);
+            return wrap;
+          }
+        }
+      } catch {}
       try {
         const bgImg = stylesOf(el).backgroundImage;
         if (bgImg && bgImg !== 'none' && bgImg.includes('url(')) {
@@ -18782,7 +18813,13 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     "pendantDragon": new URL("./assets/pendantDragon.png", __FUYU_PLUGIN_URL).href,
     "pendantBell": new URL("./assets/pendantBell.png", __FUYU_PLUGIN_URL).href,
     "pendantBasket": new URL("./assets/pendantBasket.png", __FUYU_PLUGIN_URL).href,
-    "pendantSakura": new URL("./assets/pendantSakura.png", __FUYU_PLUGIN_URL).href
+    "pendantSakura": new URL("./assets/pendantSakura.png", __FUYU_PLUGIN_URL).href,
+    "pendantTulip": new URL("./assets/pendantTulip.png", __FUYU_PLUGIN_URL).href,
+    "pendantBear": new URL("./assets/pendantBear.png", __FUYU_PLUGIN_URL).href,
+    "pendantPeach": new URL("./assets/pendantPeach.png", __FUYU_PLUGIN_URL).href,
+    "pendantCrane": new URL("./assets/pendantCrane.png", __FUYU_PLUGIN_URL).href,
+    "pendantPuppy": new URL("./assets/pendantPuppy.png", __FUYU_PLUGIN_URL).href,
+    "pendantButterfly": new URL("./assets/pendantButterfly.png", __FUYU_PLUGIN_URL).href
   };
   var BM_PREFS_KEY = 'floating-dock-bookmark-prefs-v1';
   var BM_BG_DB_KEY = '__fd_bm_bg__';
@@ -19074,6 +19111,12 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     if (kind === 'clip') return BM_BUILTIN_ASSETS.pendantClip;
     if (kind === 'binder') return BM_BUILTIN_ASSETS.pendantBinder;
     if (kind === 'sakura') return BM_BUILTIN_ASSETS.pendantSakura;
+    if (kind === 'butterfly') return BM_BUILTIN_ASSETS.pendantButterfly;
+    if (kind === 'puppy') return BM_BUILTIN_ASSETS.pendantPuppy;
+    if (kind === 'crane') return BM_BUILTIN_ASSETS.pendantCrane;
+    if (kind === 'tulip') return BM_BUILTIN_ASSETS.pendantTulip;
+    if (kind === 'peach') return BM_BUILTIN_ASSETS.pendantPeach;
+    if (kind === 'bear') return BM_BUILTIN_ASSETS.pendantBear;
     if (kind === 'custom') return getRailDecoCustomAsset()?.url || '';
     return '';
   }
@@ -19159,7 +19202,8 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
 
     const choices = [
       ['none','默认图形'], ['jade','青玉流苏'], ['cord','白玉红穗'], ['dragon','金龙双佩'],
-      ['bell','珠帘金铃'], ['basket','朱果花篮'], ['clip','曲别针'], ['binder','长尾夹'], ['sakura','樱花夹']
+      ['bell','珠帘金铃'], ['basket','朱果花篮'], ['clip','曲别针'], ['binder','长尾夹'], ['sakura','樱花夹'],
+      ['butterfly','霜玉蝶坠'], ['puppy','奶糕垂耳狗'], ['crane','冰珀云鹤'], ['tulip','月露星兰'], ['peach','银露白桃'], ['bear','星糖小熊']
     ];
     if (getRailDecoCustomAsset()) choices.push(['custom','透明图：' + (p.railDecoName || '自选').slice(0, 6)]);
     const row = D.createElement('div'); row.className = 'fd-bm-chips';
@@ -19616,6 +19660,12 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     if (kind === 'dragon') return mkTassel(BM_BUILTIN_ASSETS.pendantDragon, '#cfa14c');
     if (kind === 'bell') return mkTassel(BM_BUILTIN_ASSETS.pendantBell, '#c89f54');
     if (kind === 'basket') return mkTassel(BM_BUILTIN_ASSETS.pendantBasket, '#c89f54');
+    if (kind === 'butterfly') return mkTassel(BM_BUILTIN_ASSETS.pendantButterfly, '#9fb6ad');
+    if (kind === 'puppy') return mkTassel(BM_BUILTIN_ASSETS.pendantPuppy, '#d8b775');
+    if (kind === 'crane') return mkTassel(BM_BUILTIN_ASSETS.pendantCrane, '#6f877d');
+    if (kind === 'tulip') return mkTassel(BM_BUILTIN_ASSETS.pendantTulip, '#9aa2c8');
+    if (kind === 'peach') return mkTassel(BM_BUILTIN_ASSETS.pendantPeach, '#b6855c');
+    if (kind === 'bear') return mkTassel(BM_BUILTIN_ASSETS.pendantBear, '#d6ba8b');
     if (kind === 'customImg' && customP) return mkTassel(customP, '#c89f54');
     if (kind === 'clip') {
       return {
@@ -20427,8 +20477,11 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
         } catch { showTopToast('挂坠读取失败，请重试'); }
       };
       pLbl.appendChild(pIn);
-      const sDeco = makeSec('古风垂坠（展开挂尾部）', pLbl);
-      const tasselChoices = [['jade','青玉流苏'],['cord','白玉红穗'],['dragon','金龙双佩'],['bell','珠帘金铃'],['basket','朱果花篮']];
+      const sDeco = makeSec('书签垂坠（展开挂尾部）', pLbl);
+      const tasselChoices = [
+        ['jade','青玉流苏'],['cord','白玉红穗'],['dragon','金龙双佩'],['bell','珠帘金铃'],['basket','朱果花篮'],
+        ['butterfly','霜玉蝶坠'],['puppy','奶糕垂耳狗'],['crane','冰珀云鹤'],['tulip','月露星兰'],['peach','银露白桃'],['bear','星糖小熊']
+      ];
       if (getBmCustomPendantAsset()) tasselChoices.push(['customImg','专属挂坠']);
       makeChips(sDeco, tasselChoices, p.deco || 'jade', v => { p.deco = v; commit(true); });
 
