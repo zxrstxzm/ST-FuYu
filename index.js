@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612300640;
+const __FUYU_EXT_BUILD = 202612300651;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -19479,11 +19479,11 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
   position:fixed;top:var(--bm-top);left:clamp(28px,calc(var(--bm-ax) * 1vw),calc(100vw - 28px));
   border:0;background:transparent;padding:0;margin:0;cursor:grab;pointer-events:none;
   display:flex;flex-direction:column;align-items:center;touch-action:none;
-  transform:translate(-50%,-110%);opacity:0;
-  transition:transform .36s cubic-bezier(.22,1.22,.36,1),opacity .2s ease;
+  transform:translate3d(-50%,-110%,0);opacity:0;will-change:transform,opacity;
+  transition:transform .18s cubic-bezier(.2,.95,.3,1),opacity .14s ease;
 }
-#fd-bookmark-host .fd-bm-pull.visible{transform:translate(-50%,0);opacity:1;pointer-events:auto}
-#fd-bookmark-host .fd-bm-pull:hover{transform:translate(-50%,4px)}
+#fd-bookmark-host .fd-bm-pull.visible{transform:translate3d(-50%,0,0);opacity:1;pointer-events:auto}
+#fd-bookmark-host .fd-bm-pull:hover{transform:translate3d(-50%,4px,0)}
 @keyframes fdBmPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(56,214,142,.65)}50%{transform:scale(1.18);box-shadow:0 0 0 6px rgba(56,214,142,0)}}
 @keyframes fdBmWorkGlow{0%,100%{filter:drop-shadow(0 4px 8px rgba(32,20,14,.28)) drop-shadow(0 0 3px rgba(52,211,153,.35)) brightness(1);opacity:.74}50%{filter:drop-shadow(0 4px 10px rgba(32,20,14,.32)) drop-shadow(0 0 11px rgba(52,211,153,.9)) drop-shadow(0 0 20px rgba(52,211,153,.48)) brightness(1.16);opacity:1}}
 #fd-bookmark-host .fd-bm-pull[data-working="1"] .fd-bm-pull-tag{animation:fdBmWorkGlow 1.5s ease-in-out infinite}
@@ -19497,12 +19497,13 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
 #fd-bookmark-host .fd-bm-stage{
   position:fixed;top:var(--bm-top);left:clamp(6px,calc(var(--bm-ax) * 1vw - var(--bm-w) / 2),calc(100vw - var(--bm-w) - 6px));
   display:flex;flex-direction:column;align-items:center;pointer-events:auto;
-  transform-origin:top center;
-  transition:transform .42s cubic-bezier(.22,1.16,.36,1),opacity .24s ease;
+  transform-origin:top center;will-change:transform,opacity;
+  transform:translate3d(0,0,0);
+  transition:transform .2s cubic-bezier(.2,.96,.32,1),opacity .14s ease;
 }
-#fd-bookmark-host .fd-bm-stage.folded{transform:translateY(calc(-100% - 40px));opacity:0;pointer-events:none}
-@keyframes fdBmSway{0%{transform:rotate(0)}28%{transform:rotate(-1.6deg)}58%{transform:rotate(1deg)}82%{transform:rotate(-.35deg)}100%{transform:rotate(0)}}
-#fd-bookmark-host .fd-bm-stage.sway{animation:fdBmSway .68s ease-out}
+#fd-bookmark-host .fd-bm-stage.folded{transform:translate3d(0,calc(-100% - 28px),0);opacity:0;pointer-events:none}
+@keyframes fdBmTailSway{0%{transform:rotate(0)}32%{transform:rotate(-3.2deg)}66%{transform:rotate(1.8deg)}100%{transform:rotate(0)}}
+#fd-bookmark-host .fd-bm-stage.sway .fd-bm-tail-deco{animation:fdBmTailSway .42s ease-out .16s}
 
 #fd-bookmark-host .fd-bm-top-deco{
   position:relative;z-index:8;display:flex;justify-content:center;align-items:flex-start;
@@ -19863,9 +19864,14 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
       stage.classList.remove('sway');
       stage.classList.toggle('folded', bmFolded);
       if (!bmFolded) {
-        void stage.offsetWidth;
         stage.classList.add('sway');
-        W.requestAnimationFrame(fitBmLabels);
+        const listEl = stage.querySelector('.fd-bm-list');
+        if (listEl && listEl.dataset.fdLabelsFit !== '1') {
+          W.requestAnimationFrame(() => {
+            fitBmLabels();
+            if (listEl.isConnected) listEl.dataset.fdLabelsFit = '1';
+          });
+        }
       }
     }
     if (pull) pull.classList.toggle('visible', bmFolded);
@@ -20058,8 +20064,9 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
         for (const entry of pianoMirrors) listEl.appendChild(buildBmMirrorBtn(entry));
       }
     }
+    if (listEl) listEl.dataset.fdLabelsFit = '0';
     syncBookmarkStatus();
-    W.requestAnimationFrame(fitBmLabels);
+    if (!bmFolded) W.requestAnimationFrame(fitBmLabels);
     } catch (e) { try { console.warn('[FD bookmark render]', e); } catch {} }
   }
   function syncBookmarkStatus(workingItemsOverride = null) {
@@ -20173,7 +20180,9 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     if (sealEl) sealEl.textContent = (p.seal || '藏').slice(0, 1);
     const customDockTitle = String(loadEnhPrefs().dockTitle || '').trim();
     if (titleEl) titleEl.textContent = p.title || customDockTitle || (p.preset === 'note' ? 'MEMO · 收纳便签' : '浮屿书签');
-    W.requestAnimationFrame(fitBmLabels);
+    const bmListReset = bmHost.querySelector('.fd-bm-list');
+    if (bmListReset) bmListReset.dataset.fdLabelsFit = '0';
+    if (!bmFolded) W.requestAnimationFrame(fitBmLabels);
     } catch (e) { try { console.warn('[FD bookmark theme]', e); } catch {} }
   }
   function bindBmGestures(pull, stage, card) {
@@ -20208,7 +20217,7 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
           try { pull.setPointerCapture(e.pointerId); } catch {}
           pull.classList.add('is-dragging');
           stage.classList.add('is-dragging');
-        } else if (dy > 16 && dy > Math.abs(dx)) {
+        } else if (dy > 10 && dy > Math.abs(dx)) {
           pDrag.mode = 'pullOpen';
           bmSuppressClickUntil = Date.now() + 350;
           setBmFolded(false);
