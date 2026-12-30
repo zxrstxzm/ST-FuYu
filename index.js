@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612300750;
+const __FUYU_EXT_BUILD = 202612300835;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -19500,13 +19500,33 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
 }
 #fd-bookmark-host .fd-bm-pull.visible{transform:translate3d(-50%,0,0);opacity:1;pointer-events:auto}
 #fd-bookmark-host .fd-bm-pull:hover{transform:translate3d(-50%,4px,0)}
-@keyframes fdBmPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(56,214,142,.65)}50%{transform:scale(1.18);box-shadow:0 0 0 6px rgba(56,214,142,0)}}
-@keyframes fdBmWorkGlow{0%,100%{filter:drop-shadow(0 4px 8px rgba(32,20,14,.28)) drop-shadow(0 0 3px rgba(52,211,153,.35)) brightness(1);opacity:.74}50%{filter:drop-shadow(0 4px 10px rgba(32,20,14,.32)) drop-shadow(0 0 11px rgba(52,211,153,.9)) drop-shadow(0 0 20px rgba(52,211,153,.48)) brightness(1.16);opacity:1}}
-#fd-bookmark-host .fd-bm-pull[data-working="1"] .fd-bm-pull-tag{animation:fdBmWorkGlow 1.5s ease-in-out infinite}
+@keyframes fdBmStarFloatA{0%,100%{opacity:.28;transform:translate3d(0,0,0) scale(.82)}50%{opacity:1;transform:translate3d(0,-5px,0) scale(1.08)}}
+@keyframes fdBmStarFloatB{0%,100%{opacity:.22;transform:translate3d(0,0,0) scale(.76)}50%{opacity:.95;transform:translate3d(0,-6px,0) scale(1.06)}}
+@keyframes fdBmWorkGlowLight{
+  0%,100%{filter:drop-shadow(0 4px 8px rgba(32,20,14,.24)) drop-shadow(0 0 3px rgba(132,164,236,.16)) drop-shadow(0 0 7px rgba(196,174,242,.08)) brightness(1)}
+  50%{filter:drop-shadow(0 4px 9px rgba(32,20,14,.24)) drop-shadow(0 0 9px rgba(132,164,236,.46)) drop-shadow(0 0 17px rgba(196,174,242,.24)) brightness(1.045)}
+}
+@keyframes fdBmWorkGlowDark{
+  0%,100%{filter:drop-shadow(0 4px 8px rgba(18,14,10,.32)) drop-shadow(0 0 3px rgba(216,232,255,.20)) drop-shadow(0 0 7px rgba(248,224,255,.10)) brightness(1)}
+  50%{filter:drop-shadow(0 4px 10px rgba(18,14,10,.34)) drop-shadow(0 0 9px rgba(216,232,255,.56)) drop-shadow(0 0 17px rgba(248,224,255,.32)) brightness(1.05)}
+}
+#fd-bookmark-host .fd-bm-pull[data-working="1"] .fd-bm-pull-tag{animation:fdBmWorkGlowLight 3s ease-in-out infinite}
+#fd-bookmark-host[data-dark="1"] .fd-bm-pull[data-working="1"] .fd-bm-pull-tag{animation:fdBmWorkGlowDark 3s ease-in-out infinite}
 #fd-bookmark-host .fd-bm-pull[data-working="1"]::after{
-  content:'';position:absolute;top:4px;right:-3px;width:8px;height:8px;border-radius:50%;
-  background:#34d399;border:1.5px solid rgba(255,255,255,.92);pointer-events:none;
-  animation:fdBmPulse 1.5s ease-in-out infinite;
+  content:'✦';position:absolute;top:2px;right:-4px;font-size:10px;line-height:1;
+  color:#6382d6;text-shadow:0 0 5px rgba(129,156,232,.62);pointer-events:none;
+  animation:fdBmStarFloatA 3s ease-in-out infinite;
+}
+#fd-bookmark-host .fd-bm-pull[data-working="1"]::before{
+  content:'✧';position:absolute;bottom:10px;left:-5px;font-size:8.5px;line-height:1;
+  color:#d99b38;text-shadow:0 0 4px rgba(217,155,56,.56);pointer-events:none;
+  animation:fdBmStarFloatB 3s ease-in-out -1.05s infinite;
+}
+#fd-bookmark-host[data-dark="1"] .fd-bm-pull[data-working="1"]::after{
+  color:#e0ecff;text-shadow:0 0 6px rgba(186,216,255,.95);
+}
+#fd-bookmark-host[data-dark="1"] .fd-bm-pull[data-working="1"]::before{
+  color:#fde68a;text-shadow:0 0 5px rgba(253,230,138,.9);
 }
 #fd-bookmark-host .fd-bm-pull-tag{display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 4px 8px rgba(32,20,14,.28))}
 
