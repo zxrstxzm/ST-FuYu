@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612300651;
+const __FUYU_EXT_BUILD = 202612300750;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -639,20 +639,36 @@ function floatingDockV50() {
     scheduleAcuOverlayPosition();
   }
 
+  let unfoldPostFrame = 0;
   function unfold() {
     state.userUnfolded = true;
     state.folded = false;
     root.classList.remove('is-folded');
     syncFoldedCompatNotices();
     updateEdgeControl();
-    const expandedRect = root.getBoundingClientRect();
-    setPosition(expandedRect.left, expandedRect.top);
-    restoreSavedPosition();
-    if(state.entrySizesReady){syncEntryFrameLayout();for(const item of state.items)applyEntryIconSize(item)}
-    if(typeof refreshEntryVisual==='function'){for(const item of state.items)refreshEntryVisual(item)}
+    if (hasSavedPosition) {
+      restoreSavedPosition();
+    } else {
+      const expandedRect = root.getBoundingClientRect();
+      setPosition(expandedRect.left, expandedRect.top);
+    }
     keepOpen();
-    syncFoldedBgWorking();
-    scheduleAcuOverlayPosition();
+    W.cancelAnimationFrame(unfoldPostFrame);
+    unfoldPostFrame = W.requestAnimationFrame(() => {
+      unfoldPostFrame = 0;
+      if (state.destroyed || state.folded) return;
+      if (state.entrySizesReady) {
+        syncEntryFrameLayout();
+        for (const item of state.items) {
+          if (!item.entry?.style.getPropertyValue('--fd-entry-icon-scale')) applyEntryIconSize(item);
+        }
+      }
+      if (typeof refreshEntryVisual === 'function') {
+        for (const item of state.items) refreshEntryVisual(item, true);
+      }
+      syncFoldedBgWorking();
+      scheduleAcuOverlayPosition();
+    });
   }
 
   function keepOpen() {
@@ -22040,6 +22056,7 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     W.clearInterval(state.lifecycleTimer);
     W.clearTimeout(state.restoreTimer);
     W.cancelAnimationFrame(dragFrame);
+    W.cancelAnimationFrame(unfoldPostFrame);
     D.removeEventListener('scroll', markFdBusyInteract, true);
     D.removeEventListener('touchmove', markFdBusyInteract, true);
     state.observer.disconnect();
