@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612300545;
+const __FUYU_EXT_BUILD = 202612300631;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -10453,6 +10453,12 @@ aside[data-fd-editor=true] .fd-isl-gif-btn img.is-pixel{image-rendering:pixelate
 #fd-island-host .fd-isl-act-btn{padding:2px 8px;border-radius:999px;border:0;font-size:10.5px;font-weight:700;background:color-mix(in srgb,var(--fd-isl-accent,#10b981) 24%,transparent);color:var(--fd-isl-accent,#10b981);cursor:pointer;flex:none;line-height:1.35;transition:background .15s ease,transform .12s ease}
 #fd-island-host .fd-isl-act-btn:hover,#fd-island-host .fd-isl-act-btn:active{background:color-mix(in srgb,var(--fd-isl-accent,#10b981) 38%,transparent);transform:scale(.96)}
 #fd-island-host .fd-isl-pill[data-style="dynamic"] .fd-isl-act-btn{background:rgba(52,211,153,.24);color:#6ee7b7}
+#fd-island-host .fd-isl-copy-btn{padding:2px 8px;border-radius:999px;border:0;font-size:10.5px;font-weight:700;background:rgba(239,68,68,.2);color:var(--fd-isl-err-dot-custom,#ef4444);cursor:pointer;flex:none;line-height:1.35;white-space:nowrap;transition:background .15s ease,color .15s ease,transform .12s ease}
+#fd-island-host .fd-isl-copy-btn:hover,#fd-island-host .fd-isl-copy-btn:active{background:rgba(239,68,68,.32);transform:scale(.96)}
+#fd-island-host .fd-isl-copy-btn.is-copied{background:rgba(16,185,129,.24);color:#10b981}
+#fd-island-host .fd-isl-pill[data-style="dynamic"] .fd-isl-copy-btn{background:rgba(248,113,113,.24);color:#fca5a5}
+#fd-island-host .fd-isl-pill[data-style="dynamic"] .fd-isl-copy-btn.is-copied{background:rgba(52,211,153,.26);color:#6ee7b7}
+#fd-island-host .fd-isl-hist .fd-isl-copy-btn{padding:1px 6px;font-size:10px;margin-left:2px}
 aside[data-fd-editor=true] .fd-isl-mon-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
 aside[data-fd-editor=true] .fd-isl-mon-chip{display:inline-flex!important;align-items:center!important;gap:4px!important;min-height:26px!important;padding:3px 9px!important;margin:0!important;border-radius:999px!important;font-size:11.5px!important;font-weight:600!important;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.22))!important;background:var(--fd-ui-control,rgba(127,127,127,.08))!important;color:var(--fd-ui-muted,inherit)!important;cursor:pointer!important;transition:all .15s ease!important}
 aside[data-fd-editor=true] .fd-isl-mon-chip[data-on="true"]{background:color-mix(in srgb,var(--fd-ui-accent,var(--fd-accent,#5648c4)) 16%,transparent)!important;border-color:color-mix(in srgb,var(--fd-ui-accent,var(--fd-accent,#5648c4)) 46%,transparent)!important;color:var(--fd-ui-accent,var(--fd-accent,#5648c4))!important}
@@ -12115,7 +12121,7 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
       ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>', '双面板极简重构 + 自由拉大小 + 6 款原创透明新吊坠', '整理收纳拆为 4 页并支持顶部防遮挡实时搜索；设置面板支持右下角自由拉宽加长、自绘置顶下拉、5px 细轨滑块与 15px 小 i 说明；书签尾坠与通用挂件新增霜玉蝶坠、奶糕垂耳狗、冰珀云鹤、月露星兰、银露白桃、星糖小熊 6 款原创透明吊坠；小球新增宽度与「软萌糖豆」新款。'],
       ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r="1"/><circle cx="12" cy="10" r="1"/><circle cx="15" cy="10" r="1"/></svg>', '猫猫头「楼层 ···」0ms 直达 + 原生图标同步', '「整理收纳 → 琴键」新增第 4 来源「楼层」，自动扫描最新消息右上角及「···」内全部原生与第三方插件按钮并同步原生图标（告别小方框），点击速度和原生一样快且 0 侵入楼层美化；同时修复手机端误触弹出输入键盘与下拉框置底问题。'],
       ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>', '图解速查卡（搜啥出啥）+ 主题码与 10 项排障卡', '点任意面板右上角「?」即开使用速查卡：10 枚工具栏图标图鉴 + 17 条「我想干嘛」实时搜索一键直达；工具页新增 FYTHEME 外观主题码分享与 10 项无隐私排障诊断卡。'],
-      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>', '底层流畅度专项提速 + 划词秒排 & 灵动岛免打扰', '全页扫描跳过聊天正文区并合并重复监听、缺失项重连节流、手指滚动避让巡检、消除定时图标回流，长对话与流式吐字更顺滑省电；划词提速并新增上方优先/横排/缩放，灵动岛新增纯读免打扰与按住暂停。']
+      ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>', '底层流畅度专项提速 + 划词秒排 & 灵动岛报错一键复制', '全页扫描跳过聊天正文区并合并重复监听、缺失项重连节流、手指滚动避让巡检、消除定时图标回流，长对话与流式吐字更顺滑省电；划词提速并新增上方优先/横排/缩放；灵动岛新增报错一键复制、纯读免打扰与按住暂停。']
     ];
     for (const [ico, title, desc] of list) {
       const box = D.createElement('div'); box.className = 'fd-wn-item';
@@ -16040,6 +16046,43 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     return dot;
   }
 
+  function copyIslandErrorText(rawText, btn) {
+    const payload = String(rawText || '').trim();
+    if (!payload) return;
+    const markOk = () => {
+      if (!btn || !btn.isConnected) return;
+      btn.textContent = '已复制';
+      btn.classList.add('is-copied');
+      W.clearTimeout(btn._fdCopyT);
+      btn._fdCopyT = W.setTimeout(() => {
+        if (!btn.isConnected) return;
+        btn.textContent = '复制';
+        btn.classList.remove('is-copied');
+      }, 1400);
+    };
+    const fallback = () => {
+      try {
+        const ta = D.createElement('textarea');
+        ta.value = payload;
+        ta.setAttribute('readonly', 'readonly');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none';
+        (D.body || D.documentElement).appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, payload.length);
+        const ok = D.execCommand('copy');
+        ta.remove();
+        if (ok) markOk();
+      } catch {}
+    };
+    try {
+      if (W.navigator?.clipboard?.writeText) {
+        W.navigator.clipboard.writeText(payload).then(markOk, fallback);
+        return;
+      }
+    } catch {}
+    fallback();
+  }
+
   function renderLiquidIsland(pulse = false) {
     const ep = loadEnhPrefs();
     const anyIslandOn = !!(ep.islandToastEnabled || ep.islandSwitchEnabled || ep.islandChatu8Enabled || ep.islandNetMonitorEnabled);
@@ -16107,6 +16150,18 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
           try { islandActiveToast.actionFn(); } catch {}
         };
         targetRow.appendChild(actB);
+      }
+      if (islandActiveToast.kind === 'err' || islandActiveToast.kind === 'warn') {
+        const copyB = D.createElement('button');
+        copyB.type = 'button'; copyB.className = 'fd-isl-copy-btn';
+        copyB.textContent = '复制'; copyB.title = '一键复制完整报错内容';
+        copyB.setAttribute('aria-label', '一键复制报错内容');
+        const copyPayload = [islandActiveToast.fullText || islandActiveToast.text, islandActiveToast.subText].filter(Boolean).join('\n');
+        copyB.onclick = e => {
+          e.stopPropagation();
+          copyIslandErrorText(copyPayload, copyB);
+        };
+        targetRow.appendChild(copyB);
       }
       if (islandToastHistory.length > 1) {
         const bd = D.createElement('span');
@@ -16247,7 +16302,7 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
             go.textContent = '↗';
             go.style.cssText = 'font-size:11px;opacity:.72;flex:none;color:var(--fd-accent,#677cff)';
             itemEl.onclick = e => {
-              if (e.target.closest('.fd-isl-hist-del')) return;
+              if (e.target.closest('.fd-isl-hist-del,.fd-isl-copy-btn')) return;
               e.stopPropagation();
               islandExpanded = false;
               renderLiquidIsland(false);
@@ -16257,13 +16312,24 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
           } else {
             itemEl.append(d, sp, tm);
           }
+          if (h.kind === 'err' || h.kind === 'warn') {
+            const hCopy = D.createElement('button'); hCopy.type = 'button'; hCopy.className = 'fd-isl-copy-btn';
+            hCopy.textContent = '复制'; hCopy.title = '一键复制此条报错内容';
+            hCopy.setAttribute('aria-label', '一键复制此条报错内容');
+            const hPayload = [h.fullText || h.text, h.subText].filter(Boolean).join('\n');
+            hCopy.onclick = e => {
+              e.stopPropagation();
+              copyIslandErrorText(hPayload, hCopy);
+            };
+            itemEl.appendChild(hCopy);
+          }
           const delB = D.createElement('button'); delB.type = 'button'; delB.className = 'fd-isl-hist-del';
           delB.textContent = '×'; delB.title = '删除此条通知'; delB.setAttribute('aria-label', '删除此条通知');
           delB.onclick = e => {
             e.stopPropagation();
             const removed = islandToastHistory.splice(hIdx, 1)[0];
             if (removed && islandActiveToast && islandActiveToast.text === removed.text && islandActiveToast.time === removed.time) {
-              islandActiveToast = islandToastHistory[0] ? { kind: islandToastHistory[0].kind, text: islandToastHistory[0].text, time: islandToastHistory[0].time, actionFn: islandToastHistory[0].actionFn || null, actionLabel: islandToastHistory[0].actionLabel || '' } : null;
+              islandActiveToast = islandToastHistory[0] ? { kind: islandToastHistory[0].kind, text: islandToastHistory[0].text, fullText: islandToastHistory[0].fullText || islandToastHistory[0].text, subText: islandToastHistory[0].subText || '', time: islandToastHistory[0].time, actionFn: islandToastHistory[0].actionFn || null, actionLabel: islandToastHistory[0].actionLabel || '' } : null;
             }
             if (!islandToastHistory.length && !showSwitch && !showChatu8 && !showBgWork && !showNetWork) islandExpanded = false;
             renderLiquidIsland(false);
@@ -16295,6 +16361,7 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     islandActiveToast = {
       kind: kind || 'info',
       text: clean.slice(0, 240),
+      fullText: clean.slice(0, 4000),
       subText: String(opts?.subText || '').replace(/\s+/g, ' ').trim().slice(0, 80),
       time,
       abortBtn: opts?.abortBtn || null,
@@ -16314,6 +16381,8 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
         prev.baseText = baseText;
         prev.count = nextCount;
         prev.text = displayText;
+        prev.fullText = islandActiveToast.fullText || prev.fullText || baseText;
+        prev.subText = islandActiveToast.subText || prev.subText || '';
         prev.time = time;
         prev.lastTs = Date.now();
         if (islandActiveToast.actionFn) {
@@ -16334,6 +16403,8 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
           baseText,
           count: 1,
           text: baseText,
+          fullText: islandActiveToast.fullText || baseText,
+          subText: islandActiveToast.subText || '',
           time,
           lastTs: Date.now(),
           actionFn: islandActiveToast.actionFn || null,
