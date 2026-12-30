@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612300631;
+const __FUYU_EXT_BUILD = 202612300640;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -1382,6 +1382,7 @@ function floatingDockV50() {
     doc.addEventListener('pointerup', captureUp, true);
     doc.addEventListener('click', choose, true);
     let queued = false;
+    let pendingTimer = 0;
     const observer = new MutationObserver(records => {
       const chat = doc === D ? D.getElementById('chat') : null;
       const skipChat = chat && !state.items.some(item => item.doc === doc && within(chat, item.node));
@@ -1389,17 +1390,30 @@ function floatingDockV50() {
       if (!filtered.length) return;
       scheduleFrameScan(filtered);
       if (!needsEntryRefresh(filtered,doc)) return;
-      if (queued) return;
-      queued = true;
-      const hasMissing = state.savedItems.some(record => !state.items.some(item => item.record === record || item.learned && item.record.id === record.id));
+      const docItems = state.items.filter(item => !item.disposed && !item.paused && item.doc === doc);
+      const urgent = docItems.some(item => !item.node?.isConnected) || filtered.some(record => {
+        if (record.type === 'childList' && record.addedNodes.length) return true;
+        return docItems.some(item => [item.node, item.target, item.hideNode].some(n => n && (within(n, record.target) || within(record.target, n))));
+      });
       const flush = () => {
         queued = false;
+        pendingTimer = 0;
         if (state.destroyed) return;
         reconnectDocument(doc, docKey);
       };
+      if (urgent) {
+        if (pendingTimer) { W.clearTimeout(pendingTimer); pendingTimer = 0; queued = false; }
+        if (queued) return;
+        queued = true;
+        W.queueMicrotask(flush);
+        return;
+      }
+      if (queued) return;
+      queued = true;
+      const hasMissing = state.savedItems.some(record => !state.items.some(item => item.record === record || item.learned && item.record.id === record.id));
       if (hasMissing) {
         if (Date.now() - fdBootTs < 3000) W.queueMicrotask(flush);
-        else W.setTimeout(flush, 220);
+        else pendingTimer = W.setTimeout(flush, 220);
       } else requestAnimationFrame(flush);
     });
     observer.observe(doc.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style', 'id'] });
