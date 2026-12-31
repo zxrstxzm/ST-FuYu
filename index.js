@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612310739;
+const __FUYU_EXT_BUILD = 202612310852;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -3534,7 +3534,7 @@ function floatingDockV50() {
   }
 
   const dockBackupFormat = 'floating-dock-full-backup';
-  const dockBackupLimit = 32 * 1024 * 1024;
+  const dockBackupLimit = 64 * 1024 * 1024;
   const backupStrategy = ['click','pointer','mouse','mouse-release','touch-release','drag-tap','double','pointer-click','touch-double','native','hover','press-hold','enter-space'];
   const backupString = (v,max) => typeof v==='string' && v.length<=max;
   function validDockLocation(steps) {
@@ -3549,7 +3549,7 @@ function floatingDockV50() {
   function validBackupIcon(icon) {
     if (icon===null) return true;
     if (icon?.kind==='text') return backupString(icon.text,24);
-    if (icon?.kind==='image') return backupString(icon.url,3000000) && /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(icon.url);
+    if (icon?.kind==='image') return backupString(icon.url,8000000) && /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(icon.url);
     return icon?.kind==='source' && validDockLocation(icon.location) && (icon.whole===undefined || typeof icon.whole==='boolean');
   }
   function validBackupRecord(r,allowPrevious = true) {
@@ -3590,15 +3590,92 @@ function floatingDockV50() {
       size[mode]=next;
     }
     const active=value.organization.active;
-    return {...value,organization:{groups:groups.map(({id,name})=>({id,name})),active:active==='' || groupIds.has(active)?active:'all',showNames:value.organization.showNames===true},
+    let extras;
+    if (value.extras !== undefined) {
+      if (!value.extras || typeof value.extras !== 'object' || Array.isArray(value.extras)) throw new Error('备份中的扩展设置有误。');
+      extras = {};
+      if (value.extras.enhPrefs && typeof value.extras.enhPrefs === 'object' && !Array.isArray(value.extras.enhPrefs)) extras.enhPrefs = value.extras.enhPrefs;
+      if (value.extras.bmPrefs && typeof value.extras.bmPrefs === 'object' && !Array.isArray(value.extras.bmPrefs)) extras.bmPrefs = value.extras.bmPrefs;
+    }
+    let customAssets;
+    if (value.customAssets !== undefined) {
+      if (!Array.isArray(value.customAssets) || value.customAssets.length > 200 || !value.customAssets.every(pair =>
+        Array.isArray(pair) && pair.length === 2 && backupString(pair[0], 256) && pair[0].startsWith('__fd_') &&
+        pair[1] && typeof pair[1] === 'object' && !Array.isArray(pair[1])
+      )) throw new Error('备份中的自定义素材有误。');
+      customAssets = value.customAssets;
+    }
+    const checked = {...value,organization:{groups:groups.map(({id,name})=>({id,name})),active:active==='' || groupIds.has(active)?active:'all',showNames:value.organization.showNames===true},
       preferences:{mode:p.mode,theme:p.theme,customColors,fold:p.fold,surface,idle:p.idle,tools:p.tools===true,size,positions}};
+    if (extras !== undefined) checked.extras = extras;
+    if (customAssets !== undefined) checked.customAssets = customAssets;
+    return checked;
+  }
+  function collectBackupExtras() {
+    const readJson = k => { try { const v = JSON.parse(W.localStorage.getItem(k) || 'null'); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch { return null; } };
+    const out = {};
+    const enh = readJson(typeof ENH_KEY === 'string' ? ENH_KEY : 'floating-dock-enh-v1');
+    const bm = readJson(typeof BM_PREFS_KEY === 'string' ? BM_PREFS_KEY : 'floating-dock-bookmark-prefs-v1');
+    if (enh) out.enhPrefs = enh;
+    if (bm) out.bmPrefs = bm;
+    return out;
+  }
+  function collectBackupCustomAssets() {
+    const list = [];
+    for (const [k, v] of iconPreferences.entries()) {
+      if (typeof k === 'string' && k.startsWith('__fd_') && v && typeof v === 'object' && !Array.isArray(v)) {
+        list.push([k, v]);
+      }
+    }
+    return list;
+  }
+  async function restoreBackupCustomAssets(assets) {
+    if (!Array.isArray(assets)) return;
+    await iconPreferencesReady;
+    const db = await openIconDatabase();
+    const keepKeys = new Set(assets.map(([k]) => k));
+    const oldKeys = [...iconPreferences.keys()].filter(k => typeof k === 'string' && k.startsWith('__fd_') && !keepKeys.has(k));
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('preferences', 'readwrite');
+      const store = tx.objectStore('preferences');
+      for (const k of oldKeys) store.delete(k);
+      for (const [k, v] of assets) store.put(v, k);
+      tx.oncomplete = resolve;
+      tx.onabort = tx.onerror = () => reject(tx.error || new Error('自定义素材写入未完成。'));
+    });
+    for (const k of oldKeys) iconPreferences.delete(k);
+    for (const [k, v] of assets) iconPreferences.set(k, v);
+    iconStorageError = null;
+  }
+  function applyBackupExtras() {
+    try { enhPrefs = null; } catch {}
+    try { bmPrefsMem = null; } catch {}
+    try { if (typeof syncPanelBgCache === 'function') syncPanelBgCache(); } catch {}
+    try { if (typeof applyPanelBgImage === 'function') applyPanelBgImage(); } catch {}
+    try { if (typeof syncRailDecoHandle === 'function') syncRailDecoHandle(); } catch {}
+    try {
+      if (typeof getActivePianoRimAsset === 'function' && typeof writePianoRimCache === 'function') {
+        writePianoRimCache(loadEnhPrefs().pianoRimStyle === 'custom' ? getActivePianoRimAsset() : null);
+      }
+      if (typeof syncPianoDock === 'function') syncPianoDock();
+    } catch {}
+    try {
+      if (typeof cacheActiveIslandGifs === 'function') cacheActiveIslandGifs();
+      if (typeof syncLiquidIsland === 'function') syncLiquidIsland();
+      if (typeof islandHost !== 'undefined' && islandHost && islandHost.isConnected && typeof renderLiquidIsland === 'function') renderLiquidIsland(false);
+    } catch {}
+    try {
+      if (typeof syncBookmarkDock === 'function') syncBookmarkDock();
+      if (state.foldStyle === 'bookmark' && typeof syncBookmarkTheme === 'function') syncBookmarkTheme();
+    } catch {}
   }
   function currentDockBackup() {
     const positions={...presentationPrefs.positions};
     if (hasSavedPosition && savedPosition) positions[presentationPrefs.mode]=savedPosition;
     return JSON.parse(JSON.stringify({format:dockBackupFormat,version:1,createdAt:new Date().toISOString(),
       entries:state.savedItems.map(record=>({record,icon:iconPreference(record) || null})),organization,
-      preferences:{mode:presentationPrefs.mode,positions,size:sizePrefs,theme:workbenchMode,customColors:state.customColors,fold:state.foldStyle,surface:state.surfaceStyle,idle:dockIdleSetting(),tools:toolsExpanded}}));
+      preferences:{mode:presentationPrefs.mode,positions,size:sizePrefs,theme:workbenchMode,customColors:state.customColors,fold:state.foldStyle,surface:state.surfaceStyle,idle:dockIdleSetting(),tools:toolsExpanded},
+      extras:collectBackupExtras(),customAssets:collectBackupCustomAssets()}));
   }
   async function readyDockBackup() {
     await Promise.all([recordStorageReady,iconPreferencesReady,recordWriteTail,positionWriteTail]);
@@ -3616,13 +3693,15 @@ function floatingDockV50() {
   }
   function downloadDockBackup(value) {
     const blob=new Blob([JSON.stringify(value)],{type:'application/json'});
-    if(blob.size>dockBackupLimit)throw new Error('整栏备份超过 32 MB，请先减少几个较大的自定义图片。');
+    if(blob.size>dockBackupLimit)throw new Error('整栏备份超过 64 MB，请先减少几个较大的自定义图片或动图。');
     const link=D.createElement('a'),url=W.URL.createObjectURL(blob);link.href=url;link.download='悬浮收纳-整栏备份-'+value.createdAt.slice(0,10)+'.json';link.style.display='none';(D.body || D.documentElement).appendChild(link);link.click();link.remove();W.setTimeout(()=>W.URL.revokeObjectURL(url),30000);
   }
-  function storeBackupPreferences(p,position) {
+  function storeBackupPreferences(p,position,extras) {
     const values=new Map([[PRESENTATION_KEY,JSON.stringify({mode:p.mode,positions:p.positions})],[SIZE_KEY,JSON.stringify(p.size)],[WORKBENCH_THEME_KEY,p.theme],
       [CUSTOM_COLORS_KEY,JSON.stringify(p.customColors || {bg:null,accent:null,text:null,syncDock:true})],
       [FOLD_STYLE_KEY,p.fold],[SURFACE_STYLE_KEY,p.surface || 'glass'],[TOOLS_KEY,p.tools?'expanded':'collapsed'],['floating-dock-idle-ms',p.idle],[KEY,position?JSON.stringify(position):null]]);
+    if (extras?.enhPrefs) values.set(typeof ENH_KEY === 'string' ? ENH_KEY : 'floating-dock-enh-v1', JSON.stringify(extras.enhPrefs));
+    if (extras?.bmPrefs) values.set(typeof BM_PREFS_KEY === 'string' ? BM_PREFS_KEY : 'floating-dock-bookmark-prefs-v1', JSON.stringify(extras.bmPrefs));
     if(!position)for(const key of LEGACY_KEYS)values.set(key,null);
     const storage=W.localStorage, saved=new Map(), write=(k,v)=>v===null?storage.removeItem(k):storage.setItem(k,v);
     const rollback=()=>{for(const [k,v] of [...saved].reverse())try{write(k,v)}catch{}};
@@ -3678,16 +3757,17 @@ function floatingDockV50() {
     const commit=recordWriteTail.then(async()=>{
       let rollback=null;
       try {
-        if(full)rollback=storeBackupPreferences(prefs,position);
+        if(full)rollback=storeBackupPreferences(prefs,position,backup.extras);
         await dockBackupTransaction('readwrite',store=>{
           store.put({version:1,records,organization:groups},'active');store.put([...iconAssets],'restored-icons');
           if(full){store.put(old,'pre-update');if(position)store.put(position,'position');else store.delete('position')}
         });
+        if (full && Array.isArray(backup.customAssets)) await restoreBackupCustomAssets(backup.customAssets);
       } catch(error){rollback?.();throw error}
       recordDatabaseActive=true;restoredIconAssets=iconAssets;
       for(const item of affected)if(!item.disposed)removeRuntimeItem(item,false,true);
       state.savedItems=records;organization=groups;
-      if(full)applyBackupPreferences(prefs,position);
+      if(full){applyBackupPreferences(prefs,position);applyBackupExtras();}
       scanDocuments();reconnectLearned();syncOrganization();
     });
     recordWriteTail=commit.catch(()=>{});
@@ -3711,13 +3791,13 @@ function floatingDockV50() {
       const report=text=>{status.hidden=false;status.textContent=text};
       const safeRun=run=>async()=>{try{await run()}catch(error){report(error?.message || '操作未完成，原收纳保留。')}};
       const row=D.createElement('div');row.className='fd-chip-row';section.appendChild(row);
-      action(row,'导出整栏',safeRun(async()=>{await readyDockBackup();downloadDockBackup(checkedDockBackup(currentDockBackup()));report('已导出整栏备份。')}));
+      action(row,'导出整栏',safeRun(async()=>{await readyDockBackup();const exported=checkedDockBackup(currentDockBackup());downloadDockBackup(exported);const n=exported.customAssets?.length||0;report(n?`已导出整栏备份（含 ${n} 个自定义素材/动图）。`:'已导出整栏备份。')}));
       const input=D.createElement('input');input.type='file';input.accept='.json,application/json';input.hidden=true;input.setAttribute('aria-label','选择整栏备份文件');section.appendChild(input);
       action(row,'导入备份',()=>input.click());
       input.onchange=async()=>{
         const file=input.files?.[0];input.value='';if(!file)return;
         try {
-          if(file.size>dockBackupLimit)throw new Error('备份文件超过 32 MB。');
+          if(file.size>dockBackupLimit)throw new Error('备份文件超过 64 MB。');
           const value=checkedDockBackup(JSON.parse(await file.text(),(key,v)=>['__proto__','constructor','prototype'].includes(key)?undefined:v));
           if(learning.ui===ui)previewDockBackup(value,back,'导入预览');
         }catch(error){if(learning.ui===ui)report('无法读取备份：'+(error.message || '文件无效。'))}
@@ -3726,7 +3806,7 @@ function floatingDockV50() {
       if(snapshot)paragraph(snapshots,backupDate(snapshot.createdAt),'fd-note');
       action(snapshots,snapshot?'覆盖当前快照':'创建快照',safeRun(async()=>{
         await readyDockBackup();const value=checkedDockBackup(currentDockBackup());
-        if(new Blob([JSON.stringify(value)]).size>dockBackupLimit)throw new Error('快照超过 32 MB，请先减少几个较大的自定义图片。');
+        if(new Blob([JSON.stringify(value)]).size>dockBackupLimit)throw new Error('快照超过 64 MB，请先减少几个较大的自定义图片或动图。');
         const save=async()=>{await dockBackupTransaction('readwrite',store=>store.put(value,'pre-update'));await openDockBackup(back)};
         if(!snapshot)return save();
         const confirm=editor('覆盖更新前快照？','原来的快照会被替换，当前收纳不变。');confirm.dataset.panel='dock-backup';
@@ -3738,7 +3818,8 @@ function floatingDockV50() {
   function backupDate(value){const date=new Date(value);return Number.isFinite(date.getTime())?date.toLocaleString():'时间未知'}
   function previewDockBackup(value,back,title) {
     const ui=editor(title,'');ui.dataset.panel='dock-backup-preview';
-    paragraph(ui,`${value.entries.length} 项收纳 · ${value.organization.groups.length} 个分类 · ${backupDate(value.createdAt)}`,'fd-note');
+    const assetCount = value.customAssets?.length || 0;
+    paragraph(ui,`${value.entries.length} 项收纳 · ${value.organization.groups.length} 个分类${assetCount ? ` · ${assetCount} 个素材/动图` : ''} · ${backupDate(value.createdAt)}`,'fd-note');
     const selection=editorSection(ui,'只恢复一项');
     const choose=D.createElement('select');choose.setAttribute('aria-label','要恢复的收纳条目');selection.appendChild(choose);
     choose.add(new Option('选择条目',''));
