@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612310409;
+const __FUYU_EXT_BUILD = 202612310739;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -3571,7 +3571,7 @@ function floatingDockV50() {
     if (!Array.isArray(groups) || groups.length>50 || !groups.every(g=>g && backupString(g.id,128) && !!g.id && g.id!=='all' && backupString(g.name,128) && !groupIds.has(g.id) && groupIds.add(g.id))) throw new Error('备份中的分类有误。');
     if (!value.entries.every(e=>e && validBackupRecord(e.record) && validBackupIcon(e.icon) && !keys.has(backupRecordKey(e.record)) && keys.add(backupRecordKey(e.record)))) throw new Error('备份含有无法读取或重复的条目。');
     const p=value.preferences;
-    if (!p || !['pc','phone'].includes(p.mode) || !['follow','dark','light','custom'].includes(p.theme) || !['peek','strip','handle'].includes(p.fold) || !['after-click','0','5000','10000','20000','60000'].includes(p.idle)) throw new Error('备份中的外观设置有误。');
+    if (!p || !['pc','phone'].includes(p.mode) || !['follow','dark','light','custom'].includes(p.theme) || !['peek','strip','handle','bookmark'].includes(p.fold) || !['after-click','0','5000','10000','20000','60000'].includes(p.idle)) throw new Error('备份中的外观设置有误。');
     const surface=['glass','keycap','aurora'].includes(p.surface)?p.surface:'glass';
     const rawColors=p.customColors && typeof p.customColors==='object'?p.customColors:{};
     const customColors={bg:validHexColor(rawColors.bg),accent:validHexColor(rawColors.accent),text:validHexColor(rawColors.text),syncDock:rawColors.syncDock!==false};
@@ -3598,7 +3598,7 @@ function floatingDockV50() {
     if (hasSavedPosition && savedPosition) positions[presentationPrefs.mode]=savedPosition;
     return JSON.parse(JSON.stringify({format:dockBackupFormat,version:1,createdAt:new Date().toISOString(),
       entries:state.savedItems.map(record=>({record,icon:iconPreference(record) || null})),organization,
-      preferences:{mode:presentationPrefs.mode,positions,size:sizePrefs,theme:workbenchMode,customColors:state.customColors,fold:state.foldStyle,surface:state.surfaceStyle,idle:String(dockIdleDelay()),tools:toolsExpanded}}));
+      preferences:{mode:presentationPrefs.mode,positions,size:sizePrefs,theme:workbenchMode,customColors:state.customColors,fold:state.foldStyle,surface:state.surfaceStyle,idle:dockIdleSetting(),tools:toolsExpanded}}));
   }
   async function readyDockBackup() {
     await Promise.all([recordStorageReady,iconPreferencesReady,recordWriteTail,positionWriteTail]);
@@ -3617,7 +3617,7 @@ function floatingDockV50() {
   function downloadDockBackup(value) {
     const blob=new Blob([JSON.stringify(value)],{type:'application/json'});
     if(blob.size>dockBackupLimit)throw new Error('整栏备份超过 32 MB，请先减少几个较大的自定义图片。');
-    const link=D.createElement('a'),url=W.URL.createObjectURL(blob);link.href=url;link.download='悬浮收纳-整栏备份-'+value.createdAt.slice(0,10)+'.json';link.click();W.setTimeout(()=>W.URL.revokeObjectURL(url),30000);
+    const link=D.createElement('a'),url=W.URL.createObjectURL(blob);link.href=url;link.download='悬浮收纳-整栏备份-'+value.createdAt.slice(0,10)+'.json';link.style.display='none';(D.body || D.documentElement).appendChild(link);link.click();link.remove();W.setTimeout(()=>W.URL.revokeObjectURL(url),30000);
   }
   function storeBackupPreferences(p,position) {
     const values=new Map([[PRESENTATION_KEY,JSON.stringify({mode:p.mode,positions:p.positions})],[SIZE_KEY,JSON.stringify(p.size)],[WORKBENCH_THEME_KEY,p.theme],
