@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612310323;
+const __FUYU_EXT_BUILD = 202612310342;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -20249,7 +20249,7 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
 }
 #fd-bookmark-host .fd-bm-tail-deco:empty{display:none}
 #fd-bookmark-host .fd-bm-tail-deco:hover{transform:rotate(-2.4deg) scale(1.03)}
-#fd-bookmark-host .fd-bm-tail-deco img{height:74px;width:auto;object-fit:contain;display:block;pointer-events:none}
+#fd-bookmark-host .fd-bm-tail-deco img{height:var(--bm-tail-h,74px);width:var(--bm-tail-w,auto);max-width:var(--bm-tail-maxw,140px);object-fit:var(--bm-tail-fit,contain);display:block;pointer-events:none}
 
 #fd-bookmark-host .fd-bm-washi{
   position:relative;width:46px;height:13px;border-radius:1px;
@@ -20335,6 +20335,7 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
 #fd-bookmark-host .fd-bm-card[data-shape="ticket"]{border-radius:4px!important;-webkit-mask-image:radial-gradient(circle 8px at 0 28%,transparent 98%,#000 100%),radial-gradient(circle 8px at 100% 72%,transparent 98%,#000 100%);-webkit-mask-composite:source-in;mask-image:radial-gradient(circle 8px at 0 28%,transparent 98%,#000 100%),radial-gradient(circle 8px at 100% 72%,transparent 98%,#000 100%);mask-composite:intersect}
 #fd-bookmark-host .fd-bm-card[data-shape="transparent"]{background:transparent!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;filter:drop-shadow(0 12px 24px rgba(18,14,10,.34));padding:var(--bm-pad-t,46px) var(--bm-pad-x,22px) var(--bm-pad-b,52px)!important}
 #fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-bg{background-size:100% 100%!important;background-position:center!important}
+#fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-frame,#fd-bookmark-host .fd-bm-card[data-shape="transparent"][data-frame="minimal"]::before,#fd-bookmark-host .fd-bm-card[data-shape="transparent"][data-frame="dashed"]::before{inset:auto!important;top:calc(var(--bm-pad-t,46px) - 8px)!important;bottom:calc(var(--bm-pad-b,48px) - 10px)!important;left:calc(var(--bm-pad-x,20px) - 6px)!important;right:calc(var(--bm-pad-x,20px) - 6px)!important;width:auto!important;height:auto!important}
 #fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-grain,#fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-crease,#fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-veil{display:none!important}
 #fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-masthead{font-size:10.5px;letter-spacing:1.6px;white-space:nowrap;width:88%;margin:0 auto 4px;padding-bottom:5px;border-bottom:1px dashed var(--bm-sep,rgba(120,108,92,.26))}
 #fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-row{padding-left:2px;padding-right:2px}
@@ -20584,7 +20585,7 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     }
     const tail = tailHit ? ('<img src="' + tailHit[0] + '" alt="" />') : '';
     const pull = tailHit
-      ? ('<div class="fd-bm-pull-tag"><img src="' + tailHit[0] + '" style="height:82px;width:auto;display:block" alt="" /></div>')
+      ? ('<div class="fd-bm-pull-tag"><img src="' + tailHit[0] + '" style="height:var(--bm-pull-h,82px);width:var(--bm-pull-w,auto);max-width:var(--bm-tail-maxw,140px);object-fit:var(--bm-tail-fit,contain);display:block" alt="" /></div>')
       : (topPull || '<div class="fd-bm-pull-tag"><svg class="fd-bm-min-ear" viewBox="0 0 24 18"><path d="M2,0 H22 V16.5 L12,11 L2,16.5 Z"/></svg></div>');
     return { top, tail, pull, hole };
   }
@@ -20883,6 +20884,23 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     if (topDeco) { topDeco.dataset.kind = pair.top || 'none'; topDeco.innerHTML = deco.top; }
     if (tailDeco) tailDeco.innerHTML = deco.tail;
     if (pull) pull.innerHTML = deco.pull;
+    const tH = Math.max(32, Math.min(140, Number(p.tailHeight) || 74));
+    const tLock = p.tailLockRatio !== false;
+    const tW = Number(p.tailWidth) || 0;
+    bmHost.style.setProperty('--bm-tail-h', tH + 'px');
+    bmHost.style.setProperty('--bm-pull-h', Math.round(tH * 1.1) + 'px');
+    if (!tLock && tW > 0) {
+      const cw = Math.max(24, Math.min(150, tW));
+      bmHost.style.setProperty('--bm-tail-w', cw + 'px');
+      bmHost.style.setProperty('--bm-pull-w', Math.round(cw * 1.1) + 'px');
+      bmHost.style.setProperty('--bm-tail-maxw', Math.round(cw * 1.15) + 'px');
+      bmHost.style.setProperty('--bm-tail-fit', 'fill');
+    } else {
+      bmHost.style.removeProperty('--bm-tail-w');
+      bmHost.style.removeProperty('--bm-pull-w');
+      bmHost.style.setProperty('--bm-tail-maxw', Math.round(tH * 1.9) + 'px');
+      bmHost.style.setProperty('--bm-tail-fit', 'contain');
+    }
     if (card) {
       card.dataset.hole = shapedMeta ? '0' : deco.hole;
       card.dataset.clip = (pair.top === 'clip' || pair.top === 'binder' || pair.top === 'sakura') ? '1' : '0';
@@ -21462,6 +21480,63 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
         if (p.topDeco === undefined) p.topDeco = curPair.top;
         commit(true);
       });
+      if (curPair.tail && curPair.tail !== 'none') {
+        let tAspect = 0.72;
+        const liveTailImg = bmHost?.querySelector('.fd-bm-tail-deco img, .fd-bm-pull-tag img');
+        if (liveTailImg && liveTailImg.naturalWidth > 0 && liveTailImg.naturalHeight > 0) {
+          tAspect = liveTailImg.naturalWidth / liveTailImg.naturalHeight;
+        }
+        const curTH = Math.max(32, Math.min(140, Number(p.tailHeight) || 74));
+        const tLock = p.tailLockRatio !== false;
+        const curTW = Math.max(24, Math.min(150, Number(p.tailWidth) || Math.round(curTH * tAspect)));
+
+        const tHead = D.createElement('div');
+        tHead.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin:6px 0 2px';
+        const tLbl = D.createElement('span'); tLbl.style.cssText = 'font-size:11.5px;font-weight:700;opacity:.82'; tLbl.textContent = '吊坠尺寸（收起/展开同步）';
+        const tRatioWrap = D.createElement('label'); tRatioWrap.className = 'fd-ratio-check';
+        const tRatioIn = D.createElement('input'); tRatioIn.type = 'checkbox'; tRatioIn.checked = tLock;
+        tRatioWrap.append(tRatioIn, Object.assign(D.createElement('span'), { textContent: '等比例' }));
+        tHead.append(tLbl, tRatioWrap);
+        sDeco.appendChild(tHead);
+
+        const thRow = D.createElement('label'); thRow.className = 'fd-size-row';
+        const thOut = D.createElement('output'); thOut.textContent = curTH + ' px';
+        const thIn = D.createElement('input'); thIn.type = 'range'; thIn.min = '32'; thIn.max = '140'; thIn.step = '2'; thIn.value = String(curTH);
+
+        const twRow = D.createElement('label'); twRow.className = 'fd-size-row';
+        const twOut = D.createElement('output'); twOut.textContent = (tLock ? Math.round(curTH * tAspect) : curTW) + ' px';
+        const twIn = D.createElement('input'); twIn.type = 'range'; twIn.min = '24'; twIn.max = '150'; twIn.step = '2'; twIn.value = String(tLock ? Math.max(24, Math.min(150, Math.round(curTH * tAspect))) : curTW);
+
+        thIn.oninput = () => {
+          const nh = Number(thIn.value); p.tailHeight = nh; thOut.textContent = nh + ' px';
+          if (tRatioIn.checked) {
+            const nw = Math.max(24, Math.min(150, Math.round(nh * tAspect)));
+            p.tailWidth = nw; twIn.value = String(nw); twOut.textContent = nw + ' px';
+          }
+          saveBmPrefs(); syncBookmarkTheme();
+        };
+        twIn.oninput = () => {
+          const nw = Number(twIn.value); p.tailWidth = nw; twOut.textContent = nw + ' px';
+          if (tRatioIn.checked) {
+            const nh = Math.max(32, Math.min(140, Math.round(nw / Math.max(0.2, tAspect))));
+            p.tailHeight = nh; thIn.value = String(nh); thOut.textContent = nh + ' px';
+          }
+          saveBmPrefs(); syncBookmarkTheme();
+        };
+        tRatioIn.onchange = () => {
+          p.tailLockRatio = tRatioIn.checked;
+          if (tRatioIn.checked) {
+            const nw = Math.max(24, Math.min(150, Math.round((Number(p.tailHeight) || 74) * tAspect)));
+            p.tailWidth = nw; twIn.value = String(nw); twOut.textContent = nw + ' px';
+          } else if (!p.tailWidth) {
+            p.tailWidth = Number(twIn.value) || 54;
+          }
+          saveBmPrefs(); syncBookmarkTheme();
+        };
+        thRow.append(Object.assign(D.createElement('span'), { textContent: '吊坠高度' }), thOut, thIn);
+        twRow.append(Object.assign(D.createElement('span'), { textContent: '吊坠宽度' }), twOut, twIn);
+        sDeco.append(thRow, twRow);
+      }
 
       // 我的搭配方案（多套一键保存/切换）
       const sSch = D.createElement('details'); sSch.className = 'fd-bm-sec';
@@ -21499,6 +21574,7 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
           textColorMode: p.textColorMode, textColor: p.textColor, textOutline: p.textOutline,
           vert: p.vert, showIcons: p.showIcons, deco: p.deco, topDeco: p.topDeco, tailDeco: p.tailDeco,
           frameStyle: p.frameStyle, shapeStyle: p.shapeStyle, showSeal: p.showSeal, padTop: p.padTop, padBottom: p.padBottom,
+          tailHeight: p.tailHeight, tailWidth: p.tailWidth, tailLockRatio: p.tailLockRatio,
           veil: p.veil, seal: p.seal, title: p.title,
           width: p.width, height: p.height, bgOpacity: p.bgOpacity, bgAlign: p.bgAlign
         };
