@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612310245;
+const __FUYU_EXT_BUILD = 202612310323;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -19514,7 +19514,13 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     "pendantPeach": new URL("./assets/pendantPeach.png", __FUYU_PLUGIN_URL).href,
     "pendantCrane": new URL("./assets/pendantCrane.png", __FUYU_PLUGIN_URL).href,
     "pendantPuppy": new URL("./assets/pendantPuppy.png", __FUYU_PLUGIN_URL).href,
-    "pendantButterfly": new URL("./assets/pendantButterfly.png", __FUYU_PLUGIN_URL).href
+    "pendantButterfly": new URL("./assets/pendantButterfly.png", __FUYU_PLUGIN_URL).href,
+    "bmShapeLaceArch": new URL("./assets/bmShapeLaceArch.webp", __FUYU_PLUGIN_URL).href,
+    "bmShapeCatEar": new URL("./assets/bmShapeCatEar.webp", __FUYU_PLUGIN_URL).href,
+    "bmShapeTicket": new URL("./assets/bmShapeTicket.webp", __FUYU_PLUGIN_URL).href,
+    "bmShapeMirror": new URL("./assets/bmShapeMirror.webp", __FUYU_PLUGIN_URL).href,
+    "bmShapeNightArch": new URL("./assets/bmShapeNightArch.webp", __FUYU_PLUGIN_URL).href,
+    "bmShapeNightCat": new URL("./assets/bmShapeNightCat.webp", __FUYU_PLUGIN_URL).href
   };
   var BM_PREFS_KEY = 'floating-dock-bookmark-prefs-v1';
   var BM_BG_DB_KEY = '__fd_bm_bg__';
@@ -20319,7 +20325,20 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
 }
 #fd-bookmark-host[data-dark="1"] .fd-bm-crease{background:linear-gradient(124deg,transparent 24%,rgba(255,255,255,.06) 31%,transparent 42%)}
 #fd-bookmark-host .fd-bm-frame{position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);z-index:2;pointer-events:none;display:none}
-#fd-bookmark-host .fd-bm-card[data-frame="1"] .fd-bm-frame{display:block}
+#fd-bookmark-host .fd-bm-card[data-frame="1"] .fd-bm-frame,#fd-bookmark-host .fd-bm-card[data-frame="classic"] .fd-bm-frame{display:block}
+#fd-bookmark-host .fd-bm-card[data-frame="minimal"]::before{content:'';position:absolute;inset:7px;border-radius:6px;border:1px solid var(--bm-sep,rgba(120,108,92,.34));z-index:2;pointer-events:none}
+#fd-bookmark-host .fd-bm-card[data-frame="dashed"]::before{content:'';position:absolute;inset:7px;border-radius:6px;border:1.2px dashed var(--bm-sep,rgba(120,108,92,.42));z-index:2;pointer-events:none}
+#fd-bookmark-host .fd-bm-card[data-seal="0"] .fd-bm-seal{display:none!important}
+#fd-bookmark-host .fd-bm-card[data-seal="1"] .fd-bm-seal{display:inline-grid!important}
+#fd-bookmark-host .fd-bm-card[data-shape="arch"]{border-radius:999px 999px 10px 10px!important}
+#fd-bookmark-host .fd-bm-card[data-shape="arch"] .fd-bm-frame{display:none!important}
+#fd-bookmark-host .fd-bm-card[data-shape="ticket"]{border-radius:4px!important;-webkit-mask-image:radial-gradient(circle 8px at 0 28%,transparent 98%,#000 100%),radial-gradient(circle 8px at 100% 72%,transparent 98%,#000 100%);-webkit-mask-composite:source-in;mask-image:radial-gradient(circle 8px at 0 28%,transparent 98%,#000 100%),radial-gradient(circle 8px at 100% 72%,transparent 98%,#000 100%);mask-composite:intersect}
+#fd-bookmark-host .fd-bm-card[data-shape="transparent"]{background:transparent!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;filter:drop-shadow(0 12px 24px rgba(18,14,10,.34));padding:var(--bm-pad-t,46px) var(--bm-pad-x,22px) var(--bm-pad-b,52px)!important}
+#fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-bg{background-size:100% 100%!important;background-position:center!important}
+#fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-grain,#fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-crease,#fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-veil{display:none!important}
+#fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-masthead{font-size:10.5px;letter-spacing:1.6px;white-space:nowrap;width:88%;margin:0 auto 4px;padding-bottom:5px;border-bottom:1px dashed var(--bm-sep,rgba(120,108,92,.26))}
+#fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-row{padding-left:2px;padding-right:2px}
+#fd-bookmark-host .fd-bm-card[data-custom-pad="1"]{padding-top:var(--bm-pad-t,30px)!important;padding-bottom:var(--bm-pad-b,10px)!important}
 #fd-bookmark-host .fd-bm-curl{display:none!important}
 
 #fd-bookmark-host .fd-bm-masthead{
@@ -20497,8 +20516,17 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     D.head.appendChild(bmStyleEl);
   }
 
+  var BM_SHAPED_PRESETS = {
+    laceArch: { asset: 'bmShapeLaceArch', dark: false, padT: 50, padB: 62, padX: 24, fg: '#2d3b52', title: '冬雪书签', defTop: 'sakura', defTail: 'butterfly' },
+    catEar: { asset: 'bmShapeCatEar', dark: false, padT: 48, padB: 44, padX: 18, fg: '#4c3828', title: 'MEMO · 便签', defTop: 'none', defTail: 'puppy' },
+    ticket: { asset: 'bmShapeTicket', dark: false, padT: 40, padB: 44, padX: 20, fg: '#4a3a26', title: '票根 · 收纳', defTop: 'clip', defTail: 'peach' },
+    mirror: { asset: 'bmShapeMirror', dark: false, padT: 58, padB: 54, padX: 28, fg: '#2d3448', title: '月华秘境', defTop: 'none', defTail: 'tulip' },
+    nightArch: { asset: 'bmShapeNightArch', dark: true, padT: 56, padB: 52, padX: 24, fg: '#f3e6c8', title: '星月夜藏', defTop: 'none', defTail: 'crane' },
+    nightCat: { asset: 'bmShapeNightCat', dark: true, padT: 48, padB: 44, padX: 18, fg: '#f1e7dc', title: 'NIGHT · MEMO', defTop: 'none', defTail: 'bear' }
+  };
   function bmBgUrlFor(preset, dark, autoDark) {
     const useNight = dark && autoDark;
+    if (BM_SHAPED_PRESETS[preset]) return BM_BUILTIN_ASSETS[BM_SHAPED_PRESETS[preset].asset] || BM_BUILTIN_ASSETS.xuanDay;
     if (preset === 'custom') return getBmCustomBgAsset()?.url || BM_BUILTIN_ASSETS.xuanDay;
     if (preset === 'xuan') return useNight ? BM_BUILTIN_ASSETS.xuanNight : BM_BUILTIN_ASSETS.xuanDay;
     if (preset === 'celadon') return useNight ? BM_BUILTIN_ASSETS.celadonNight : BM_BUILTIN_ASSETS.celadonDay;
@@ -20506,64 +20534,63 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     if (preset === 'note') return useNight ? (BM_BUILTIN_ASSETS.noteNight || BM_BUILTIN_ASSETS.noteDay) : BM_BUILTIN_ASSETS.noteDay;
     return BM_BUILTIN_ASSETS.xuanDay;
   }
-  function bmDecoMarkup(kind) {
+  function resolveBmDecoPair(p) {
+    const clipSet = { clip: 1, binder: 1, sakura: 1, tape: 1 };
+    if (p && (p.topDeco !== undefined || p.tailDeco !== undefined)) {
+      let tail = p.tailDeco ?? 'none';
+      if (tail === 'customImg' && !getBmCustomPendantAsset()) tail = 'none';
+      return { top: p.topDeco ?? 'none', tail };
+    }
+    const legacy = p?.deco || 'jade';
+    if (legacy === 'none') return { top: 'none', tail: 'none' };
+    if (clipSet[legacy]) return { top: legacy, tail: 'none' };
+    if (legacy === 'customImg' && !getBmCustomPendantAsset()) return { top: 'cord', tail: 'jade' };
+    return { top: 'cord', tail: legacy };
+  }
+  function bmDecoMarkupPair(topKind, tailKind) {
     const customP = getBmCustomPendantAsset()?.url || '';
-    const mkTassel = (src, cordColor) => ({
-      top: '<svg width="20" height="22" viewBox="0 0 20 22"><path d="M10,0 L10,17" stroke="' + cordColor + '" stroke-width="1.4" stroke-linecap="round"/><circle cx="10" cy="17.5" r="2.2" fill="#d8b062"/></svg>',
-      tail: '<img src="' + src + '" alt="" />',
-      pull: '<div class="fd-bm-pull-tag"><img src="' + src + '" style="height:82px;width:auto;display:block" alt="" /></div>',
-      hole: '1'
-    });
-    if (kind === 'jade') return mkTassel(BM_BUILTIN_ASSETS.pendantJade, '#c89f54');
-    if (kind === 'cord') return mkTassel(BM_BUILTIN_ASSETS.pendantCord, '#a63228');
-    if (kind === 'dragon') return mkTassel(BM_BUILTIN_ASSETS.pendantDragon, '#cfa14c');
-    if (kind === 'bell') return mkTassel(BM_BUILTIN_ASSETS.pendantBell, '#c89f54');
-    if (kind === 'basket') return mkTassel(BM_BUILTIN_ASSETS.pendantBasket, '#c89f54');
-    if (kind === 'butterfly') return mkTassel(BM_BUILTIN_ASSETS.pendantButterfly, '#9fb6ad');
-    if (kind === 'puppy') return mkTassel(BM_BUILTIN_ASSETS.pendantPuppy, '#d8b775');
-    if (kind === 'crane') return mkTassel(BM_BUILTIN_ASSETS.pendantCrane, '#6f877d');
-    if (kind === 'tulip') return mkTassel(BM_BUILTIN_ASSETS.pendantTulip, '#9aa2c8');
-    if (kind === 'peach') return mkTassel(BM_BUILTIN_ASSETS.pendantPeach, '#b6855c');
-    if (kind === 'bear') return mkTassel(BM_BUILTIN_ASSETS.pendantBear, '#d6ba8b');
-    if (kind === 'customImg' && customP) return mkTassel(customP, '#c89f54');
-    if (kind === 'clip') {
-      return {
-        top: '<img src="' + BM_BUILTIN_ASSETS.pendantClip + '" alt="" style="transform:rotate(-8deg)" />',
-        tail: '',
-        pull: '<div class="fd-bm-pull-tag" style="overflow:hidden;padding:0 6px 4px"><img src="' + BM_BUILTIN_ASSETS.pendantClip + '" style="height:36px;width:auto;display:block;margin-top:-16px;transform:rotate(-12deg)" alt="" /></div>',
-        hole: '0'
-      };
-    }
-    if (kind === 'binder') {
-      return {
-        top: '<img src="' + BM_BUILTIN_ASSETS.pendantBinder + '" alt="" style="transform:rotate(-7deg)" />',
-        tail: '',
-        pull: '<div class="fd-bm-pull-tag" style="overflow:hidden;padding:0 6px 4px"><img src="' + BM_BUILTIN_ASSETS.pendantBinder + '" style="height:34px;width:auto;display:block;margin-top:-15px;transform:rotate(-11deg)" alt="" /></div>',
-        hole: '0'
-      };
-    }
-    if (kind === 'sakura') {
-      return {
-        top: '<img src="' + BM_BUILTIN_ASSETS.pendantSakura + '" alt="" style="transform:rotate(-8deg)" />',
-        tail: '',
-        pull: '<div class="fd-bm-pull-tag" style="overflow:hidden;padding:0 6px 4px"><img src="' + BM_BUILTIN_ASSETS.pendantSakura + '" style="height:40px;width:auto;display:block;margin-top:-15px;transform:rotate(168deg)" alt="" /></div>',
-        hole: '0'
-      };
-    }
-    if (kind === 'tape') {
-      return {
-        top: '<div class="fd-bm-washi" aria-hidden="true"></div>',
-        tail: '',
-        pull: '<div class="fd-bm-pull-tag"><div class="fd-bm-washi is-pull" aria-hidden="true"></div></div>',
-        hole: '0'
-      };
-    }
-    return {
-      top: '',
-      tail: '',
-      pull: '<div class="fd-bm-pull-tag"><svg class="fd-bm-min-ear" viewBox="0 0 24 18"><path d="M2,0 H22 V16.5 L12,11 L2,16.5 Z"/></svg></div>',
-      hole: '0'
+    const tailMap = {
+      jade: [BM_BUILTIN_ASSETS.pendantJade, '#c89f54'],
+      cord: [BM_BUILTIN_ASSETS.pendantCord, '#a63228'],
+      dragon: [BM_BUILTIN_ASSETS.pendantDragon, '#cfa14c'],
+      bell: [BM_BUILTIN_ASSETS.pendantBell, '#c89f54'],
+      basket: [BM_BUILTIN_ASSETS.pendantBasket, '#c89f54'],
+      butterfly: [BM_BUILTIN_ASSETS.pendantButterfly, '#9fb6ad'],
+      puppy: [BM_BUILTIN_ASSETS.pendantPuppy, '#d8b775'],
+      crane: [BM_BUILTIN_ASSETS.pendantCrane, '#6f877d'],
+      tulip: [BM_BUILTIN_ASSETS.pendantTulip, '#9aa2c8'],
+      peach: [BM_BUILTIN_ASSETS.pendantPeach, '#b6855c'],
+      bear: [BM_BUILTIN_ASSETS.pendantBear, '#d6ba8b'],
+      customImg: customP ? [customP, '#c89f54'] : null
     };
+    const tailHit = tailMap[tailKind] || null;
+    const cordColor = tailHit ? tailHit[1] : '#c89f54';
+    let top = '', hole = '0', topPull = '';
+    if (topKind === 'cord') {
+      top = '<svg width="20" height="22" viewBox="0 0 20 22"><path d="M10,0 L10,17" stroke="' + cordColor + '" stroke-width="1.4" stroke-linecap="round"/><circle cx="10" cy="17.5" r="2.2" fill="#d8b062"/></svg>';
+      hole = '1';
+    } else if (topKind === 'clip') {
+      top = '<img src="' + BM_BUILTIN_ASSETS.pendantClip + '" alt="" style="transform:rotate(-8deg)" />';
+      topPull = '<div class="fd-bm-pull-tag" style="overflow:hidden;padding:0 6px 4px"><img src="' + BM_BUILTIN_ASSETS.pendantClip + '" style="height:36px;width:auto;display:block;margin-top:-16px;transform:rotate(-12deg)" alt="" /></div>';
+    } else if (topKind === 'binder') {
+      top = '<img src="' + BM_BUILTIN_ASSETS.pendantBinder + '" alt="" style="transform:rotate(-7deg)" />';
+      topPull = '<div class="fd-bm-pull-tag" style="overflow:hidden;padding:0 6px 4px"><img src="' + BM_BUILTIN_ASSETS.pendantBinder + '" style="height:34px;width:auto;display:block;margin-top:-15px;transform:rotate(-11deg)" alt="" /></div>';
+    } else if (topKind === 'sakura') {
+      top = '<img src="' + BM_BUILTIN_ASSETS.pendantSakura + '" alt="" style="transform:rotate(-8deg)" />';
+      topPull = '<div class="fd-bm-pull-tag" style="overflow:hidden;padding:0 6px 4px"><img src="' + BM_BUILTIN_ASSETS.pendantSakura + '" style="height:40px;width:auto;display:block;margin-top:-15px;transform:rotate(168deg)" alt="" /></div>';
+    } else if (topKind === 'tape') {
+      top = '<div class="fd-bm-washi" aria-hidden="true"></div>';
+      topPull = '<div class="fd-bm-pull-tag"><div class="fd-bm-washi is-pull" aria-hidden="true"></div></div>';
+    }
+    const tail = tailHit ? ('<img src="' + tailHit[0] + '" alt="" />') : '';
+    const pull = tailHit
+      ? ('<div class="fd-bm-pull-tag"><img src="' + tailHit[0] + '" style="height:82px;width:auto;display:block" alt="" /></div>')
+      : (topPull || '<div class="fd-bm-pull-tag"><svg class="fd-bm-min-ear" viewBox="0 0 24 18"><path d="M2,0 H22 V16.5 L12,11 L2,16.5 Z"/></svg></div>');
+    return { top, tail, pull, hole };
+  }
+  function bmDecoMarkup(kind) {
+    const pair = resolveBmDecoPair({ deco: kind });
+    return bmDecoMarkupPair(pair.top, pair.tail);
   }
 
   function closeBmMore() {
@@ -20850,27 +20877,52 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     const sealEl = bmHost.querySelector('.fd-bm-seal');
     const titleEl = bmHost.querySelector('.fd-bm-title-txt');
 
-    const decoKind = (p.deco === 'customImg' && !getBmCustomPendantAsset()) ? 'jade' : (p.deco || 'jade');
-    const deco = bmDecoMarkup(decoKind);
-    if (topDeco) { topDeco.dataset.kind = decoKind; topDeco.innerHTML = deco.top; }
+    const pair = resolveBmDecoPair(p);
+    const deco = bmDecoMarkupPair(pair.top, pair.tail);
+    const shapedMeta = BM_SHAPED_PRESETS[p.preset] || null;
+    if (topDeco) { topDeco.dataset.kind = pair.top || 'none'; topDeco.innerHTML = deco.top; }
     if (tailDeco) tailDeco.innerHTML = deco.tail;
     if (pull) pull.innerHTML = deco.pull;
     if (card) {
-      card.dataset.hole = deco.hole;
-      card.dataset.clip = (decoKind === 'clip' || decoKind === 'binder' || decoKind === 'sakura') ? '1' : '0';
-      card.dataset.frame = p.preset === 'note' ? '0' : '1';
+      card.dataset.hole = shapedMeta ? '0' : deco.hole;
+      card.dataset.clip = (pair.top === 'clip' || pair.top === 'binder' || pair.top === 'sakura') ? '1' : '0';
+      const effShape = shapedMeta ? 'transparent' : (p.shapeStyle || 'rect');
+      card.dataset.shape = effShape;
+      const fs = p.frameStyle || 'auto';
+      const effFrame = fs === 'auto' ? ((p.preset === 'note' || effShape === 'transparent') ? 'none' : 'classic') : fs;
+      card.dataset.frame = effFrame === 'classic' ? '1' : effFrame;
+      const showSeal = p.showSeal !== undefined ? !!p.showSeal : (p.preset !== 'note' && !shapedMeta);
+      card.dataset.seal = showSeal ? '1' : '0';
       card.dataset.veil = p.veil || 'none';
       card.dataset.vert = p.vert ? '1' : '0';
       card.dataset.bold = p.bold ? '1' : '0';
       card.dataset.icons = p.showIcons === false ? '0' : '1';
       card.dataset.release = state.release ? '1' : '0';
+      const hasCustomPad = (Number(p.padTop) > 0 || Number(p.padBottom) > 0);
+      if (effShape === 'transparent') {
+        card.style.setProperty('--bm-pad-t', (Number(p.padTop) > 0 ? Number(p.padTop) : (shapedMeta?.padT || 46)) + 'px');
+        card.style.setProperty('--bm-pad-b', (Number(p.padBottom) > 0 ? Number(p.padBottom) : (shapedMeta?.padB || 48)) + 'px');
+        card.style.setProperty('--bm-pad-x', (shapedMeta?.padX || 20) + 'px');
+        delete card.dataset.customPad;
+      } else if (hasCustomPad) {
+        card.style.setProperty('--bm-pad-t', (Number(p.padTop) > 0 ? Number(p.padTop) : 26) + 'px');
+        card.style.setProperty('--bm-pad-b', (Number(p.padBottom) > 0 ? Number(p.padBottom) : 12) + 'px');
+        card.dataset.customPad = '1';
+      } else {
+        card.style.removeProperty('--bm-pad-t');
+        card.style.removeProperty('--bm-pad-b');
+        card.style.removeProperty('--bm-pad-x');
+        delete card.dataset.customPad;
+      }
       const cm = p.textColorMode || 'auto';
       let fg = '';
       if (cm === 'ink') fg = '#231b14';
       else if (cm === 'light') fg = '#f6f1e7';
       else if (cm === 'gold') fg = '#edd093';
       else if (cm === 'custom' && /^#[\da-f]{6}$/i.test(p.textColor || '')) fg = p.textColor;
-      else if (cm === 'auto' && p.preset === 'custom' && typeof p.customBgLum === 'number') {
+      else if (cm === 'auto' && shapedMeta) {
+        fg = shapedMeta.fg;
+      } else if (cm === 'auto' && p.preset === 'custom' && typeof p.customBgLum === 'number') {
         const effLum = (dark && p.autoDark) ? p.customBgLum * 0.68 : p.customBgLum;
         fg = effLum < 0.50 ? '#f5efe4' : '#221a13';
       }
@@ -20881,9 +20933,9 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
         delete card.dataset.customFg;
         card.style.removeProperty('--bm-custom-fg');
       }
-      const needOutline = !!p.textOutline || (p.preset === 'custom' && (p.veil || 'none') === 'none');
+      const needOutline = !!p.textOutline || (p.preset === 'custom' && (p.veil || 'none') === 'none' && effShape !== 'transparent');
       if (needOutline) {
-        const fgLum = fg ? rgbLum(parseDockRGB(fg, [35, 27, 20])) : ((dark && p.autoDark) || p.veil === 'ink' ? 0.85 : 0.15);
+        const fgLum = fg ? rgbLum(parseDockRGB(fg, [35, 27, 20])) : ((dark && p.autoDark) || p.veil === 'ink' || shapedMeta?.dark ? 0.85 : 0.15);
         card.dataset.outline = fgLum > 0.52 ? 'dark' : 'light';
       } else {
         delete card.dataset.outline;
@@ -20892,12 +20944,12 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     bmHost.querySelector('.fd-bm-rel-btn')?.classList.toggle('is-release', !!state.release);
     if (bgEl) {
       bgEl.style.backgroundImage = 'url("' + bmBgUrlFor(p.preset, dark, p.autoDark).replace(/"/g, '%22') + '")';
-      bgEl.style.backgroundSize = 'cover';
+      bgEl.style.backgroundSize = (shapedMeta || (p.shapeStyle || 'rect') === 'transparent') ? '100% 100%' : 'cover';
       bgEl.style.backgroundPosition = p.bgAlign === 'top' ? 'center top' : p.bgAlign === 'bottom' ? 'center bottom' : 'center center';
     }
     if (sealEl) sealEl.textContent = (p.seal || '藏').slice(0, 1);
     const customDockTitle = String(loadEnhPrefs().dockTitle || '').trim();
-    if (titleEl) titleEl.textContent = p.title || customDockTitle || (p.preset === 'note' ? 'MEMO · 收纳便签' : '浮屿书签');
+    if (titleEl) titleEl.textContent = p.title || customDockTitle || shapedMeta?.title || (p.preset === 'note' ? 'MEMO · 收纳便签' : '浮屿书签');
     const bmListReset = bmHost.querySelector('.fd-bm-list');
     if (bmListReset) bmListReset.dataset.fdLabelsFit = '0';
     if (!bmFolded) W.requestAnimationFrame(fitBmLabels);
@@ -21239,16 +21291,22 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
           rawCvs.getContext('2d').drawImage(img, 0, 0, cw, ch);
           const prep = trimBmCanvasMargins(rawCvs);
           const lum = sampleCanvasCenterLum(prep.ctx, prep.w, prep.h);
-          const url = encodeBmCanvasFast(prep.canvas, 0.80);
+          let hasAlpha = false;
+          try {
+            const px = prep.ctx.getImageData(0, 0, prep.w, prep.h).data;
+            for (let i = 3; i < px.length; i += 16) { if (px[i] < 240) { hasAlpha = true; break; } }
+          } catch {}
+          const url = hasAlpha ? prep.canvas.toDataURL('image/png') : encodeBmCanvasFast(prep.canvas, 0.80);
           const id = 'bg_' + Date.now();
           const dbKey = BM_BG_DB_PREFIX + id;
           const cleanName = (f.name || '书签底图').replace(/\.[^.]+$/, '').slice(0, 14);
-          const asset = { kind: 'bm-bg', id, url, name: cleanName, lum: Number(lum.toFixed(3)), savedAt: Date.now() };
+          const asset = { kind: 'bm-bg', id, url, name: cleanName, lum: Number(lum.toFixed(3)), hasAlpha, savedAt: Date.now() };
           await saveIconPrefRaw(dbKey, asset);
           writeBmBgCache(asset);
           p.preset = 'custom'; p.customBgId = id; p.bgName = cleanName; p.customBgLum = asset.lum;
-          p.textOutline = true;
-          commit(true); showTopToast(prep.trimmed ? '已存入底图库（已自动裁除黑边/留白）' : '已存入书签底图库并自动适配字色');
+          if (hasAlpha) { p.shapeStyle = 'transparent'; p.frameStyle = 'none'; p.showSeal = false; }
+          p.textOutline = !hasAlpha;
+          commit(true); showTopToast(hasAlpha ? '已存入透明异形底图（自动开启透明轮廓模式）' : (prep.trimmed ? '已存入底图库（已自动裁除黑边/留白）' : '已存入书签底图库并自动适配字色'));
         } catch { showTopToast('图片读取失败，请换一张重试'); }
       };
       jpgLbl.appendChild(jpgIn);
@@ -21258,15 +21316,32 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
         ['xuan', '洒金宣纸', 'linear-gradient(135deg,#f4ecdc 50%,#221b14 50%)'],
         ['celadon', '宋韵青瓷', 'linear-gradient(135deg,#e4f0ee 50%,#10252d 50%)'],
         ['ink', '素纸山水', 'linear-gradient(135deg,#f6f7f5 50%,#122033 50%)'],
-        ['note', '手账便签', 'linear-gradient(135deg,#fdfaf3 50%,#171a24 50%)']
+        ['note', '手账便签', 'linear-gradient(135deg,#fdfaf3 50%,#171a24 50%)'],
+        ['laceArch', '冬雪拱门', 'linear-gradient(135deg,#f9f7f2 50%,#b9d6f2 50%)'],
+        ['catEar', '奶糕猫耳', 'linear-gradient(135deg,#fffaf0 50%,#f3c2c2 50%)'],
+        ['ticket', '复古票根', 'linear-gradient(135deg,#f8f2e2 50%,#d9c198 50%)'],
+        ['mirror', '月华镜框', 'linear-gradient(135deg,#f4f6fa 50%,#b7c0d4 50%)'],
+        ['nightArch', '暗夜星月', 'linear-gradient(135deg,#131b31 50%,#d6b26a 50%)'],
+        ['nightCat', '暗夜黑猫', 'linear-gradient(135deg,#1c1e24 50%,#e2a8a8 50%)']
       ].forEach(([val, lbl, grad]) => {
         const b = D.createElement('button'); b.type = 'button'; b.className = 'fd-bm-preset-btn';
         b.dataset.active = String(p.preset === val);
         b.innerHTML = '<span class="fd-bm-pdot" style="background:' + grad + '"></span><span>' + lbl + '</span>';
         b.onclick = () => {
           p.preset = val;
-          if (val === 'note') { p.deco = 'clip'; p.vert = false; p.fontId = 'modern'; if (p.title === '浮屿书签') p.title = 'MEMO · 便签'; }
-          else { if (p.deco === 'clip') p.deco = val === 'xuan' ? 'jade' : 'cord'; if (p.fontId === 'modern') p.fontId = 'mashan'; if (p.title === 'MEMO · 便签' || p.title === 'MEMO · 收纳便签') p.title = '浮屿书签'; }
+          const sm = BM_SHAPED_PRESETS[val];
+          if (sm) {
+            p.topDeco = sm.defTop; p.tailDeco = sm.defTail;
+            p.frameStyle = 'none'; p.showSeal = false; p.vert = false; p.padTop = 0; p.padBottom = 0;
+            if (!p.title || ['浮屿书签','MEMO · 便签','MEMO · 收纳便签','冬雪书签','票根 · 收纳','月华秘境','星月夜藏','NIGHT · MEMO'].includes(p.title)) p.title = sm.title;
+          } else if (val === 'note') {
+            p.topDeco = 'clip'; p.tailDeco = 'none'; p.frameStyle = 'none'; p.showSeal = false; p.shapeStyle = 'rect'; p.vert = false; p.fontId = 'modern';
+            if (p.title === '浮屿书签') p.title = 'MEMO · 便签';
+          } else {
+            p.frameStyle = 'classic'; p.showSeal = true; p.shapeStyle = 'rect';
+            if (p.fontId === 'modern') p.fontId = 'mashan';
+            if (p.title === 'MEMO · 便签' || p.title === 'MEMO · 收纳便签') p.title = '浮屿书签';
+          }
           p.veil = 'none';
           commit(true);
         };
@@ -21339,21 +21414,54 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
           } catch {}
           const url = cvs.toDataURL('image/png');
           await saveIconPrefRaw(BM_PENDANT_DB_KEY, { kind: 'bm-pendant', url, name: f.name || '自定义挂坠', savedAt: Date.now() });
-          p.deco = 'customImg'; p.pendantName = f.name || '自定义挂坠';
+          const curP2 = resolveBmDecoPair(p);
+          p.topDeco = curP2.top; p.tailDeco = 'customImg'; p.deco = 'customImg'; p.pendantName = f.name || '自定义挂坠';
           commit(true); showTopToast('已挂上专属尾坠');
         } catch { showTopToast('挂坠读取失败，请重试'); }
       };
       pLbl.appendChild(pIn);
-      const sDeco = makeSec('书签垂坠（展开挂尾部）', pLbl);
+      const curPair = resolveBmDecoPair(p);
+      const sFrame = makeSec('边框、轮廓与印章（自由搭配底图）');
+      makeChips(sFrame, [['auto','自动'],['none','无边框'],['classic','古风海棠'],['minimal','极简细框'],['dashed','虚线手账']], p.frameStyle || 'auto', v => { p.frameStyle = v; commit(true); });
+      if (!BM_SHAPED_PRESETS[p.preset]) {
+        makeChips(sFrame, [['rect','长条矩形'],['arch','拱门穹顶'],['ticket','复古票根'],['transparent','透明异形']], p.shapeStyle || 'rect', v => { p.shapeStyle = v; commit(true); });
+      }
+      const sealOn = p.showSeal !== undefined ? !!p.showSeal : (p.preset !== 'note' && !BM_SHAPED_PRESETS[p.preset]);
+      makeChips(sFrame, [['1','显示红印章'],['0','隐藏印章']], sealOn ? '1' : '0', v => { p.showSeal = (v === '1'); commit(true); });
+
+      const padWrap = D.createElement('div');
+      padWrap.style.cssText = 'display:flex;flex-direction:column;gap:4px;margin-top:4px';
+      const addPadRng = (lbl, key, max) => {
+        const r = D.createElement('label'); r.className = 'fd-size-row';
+        const curV = Number(p[key]) || 0;
+        const out = D.createElement('output'); out.textContent = curV ? (curV + ' px') : '自动';
+        const inp = D.createElement('input'); inp.type = 'range'; inp.min = '0'; inp.max = String(max); inp.step = '2'; inp.value = String(curV);
+        inp.oninput = () => { p[key] = Number(inp.value); out.textContent = p[key] ? (p[key] + ' px') : '自动'; saveBmPrefs(); syncBookmarkTheme(); };
+        r.append(Object.assign(D.createElement('span'), { textContent: lbl }), out, inp);
+        padWrap.appendChild(r);
+      };
+      addPadRng('文字顶部留白', 'padTop', 90);
+      addPadRng('文字底部留白', 'padBottom', 90);
+      sFrame.appendChild(padWrap);
+
+      const sClip = makeSec('顶部夹饰（可与底部吊坠自由混搭）');
+      makeChips(sClip, [['cord','金绳圆孔'],['sakura','樱花金属夹'],['clip','黄铜曲别针'],['binder','复古长尾夹'],['tape','和纸胶带'],['none','无顶饰']], curPair.top, v => {
+        p.topDeco = v;
+        if (p.tailDeco === undefined) p.tailDeco = curPair.tail;
+        commit(true);
+      });
+
+      const sDeco = makeSec('底部吊坠（可与顶部夹饰自由混搭）', pLbl);
       const tasselChoices = [
-        ['jade','青玉流苏'],['cord','白玉红穗'],['dragon','金龙双佩'],['bell','珠帘金铃'],['basket','朱果花篮'],
+        ['none','无尾坠'],['jade','青玉流苏'],['cord','白玉红穗'],['dragon','金龙双佩'],['bell','珠帘金铃'],['basket','朱果花篮'],
         ['butterfly','霜玉蝶坠'],['puppy','奶糕垂耳狗'],['crane','冰珀云鹤'],['tulip','月露星兰'],['peach','银露白桃'],['bear','星糖小熊']
       ];
       if (getBmCustomPendantAsset()) tasselChoices.push(['customImg','专属挂坠']);
-      makeChips(sDeco, tasselChoices, p.deco || 'jade', v => { p.deco = v; commit(true); });
-
-      const sClip = makeSec('文具夹与胶带（夹在顶边）');
-      makeChips(sClip, [['clip','黄铜曲别针'],['binder','复古长尾夹'],['sakura','樱花金属夹'],['tape','和纸胶带'],['none','无挂件']], p.deco || 'jade', v => { p.deco = v; commit(true); });
+      makeChips(sDeco, tasselChoices, curPair.tail, v => {
+        p.tailDeco = v;
+        if (p.topDeco === undefined) p.topDeco = curPair.top;
+        commit(true);
+      });
 
       // 我的搭配方案（多套一键保存/切换）
       const sSch = D.createElement('details'); sSch.className = 'fd-bm-sec';
@@ -21389,7 +21497,9 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
           preset: p.preset, customBgId: p.customBgId, customBgLum: p.customBgLum, autoDark: p.autoDark,
           fontId: p.fontId, fontSize: p.fontSize, bold: p.bold,
           textColorMode: p.textColorMode, textColor: p.textColor, textOutline: p.textOutline,
-          vert: p.vert, showIcons: p.showIcons, deco: p.deco, veil: p.veil, seal: p.seal, title: p.title,
+          vert: p.vert, showIcons: p.showIcons, deco: p.deco, topDeco: p.topDeco, tailDeco: p.tailDeco,
+          frameStyle: p.frameStyle, shapeStyle: p.shapeStyle, showSeal: p.showSeal, padTop: p.padTop, padBottom: p.padBottom,
+          veil: p.veil, seal: p.seal, title: p.title,
           width: p.width, height: p.height, bgOpacity: p.bgOpacity, bgAlign: p.bgAlign
         };
         p.schemes.push({ id: 'sc_' + Date.now(), name: nm, data: snap });
