@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612310342;
+const __FUYU_EXT_BUILD = 202612310409;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -10036,7 +10036,8 @@ function floatingDockV50() {
 .fd-hsv-acts{display:inline-flex;align-items:center;gap:5px}
 .fd-hsv-acts button{height:26px;padding:0 10px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid var(--fd-ui-softline,rgba(127,127,127,.26));background:var(--fd-ui-card,rgba(127,127,127,.08));color:inherit}
 .fd-hsv-acts button.is-ok{background:var(--fd-ui-accent,#677cff);color:var(--fd-ui-onaccent,#fff);border-color:transparent}
-#fd-color-pop{position:fixed;inset:0;z-index:2147483645;display:grid;place-items:center;background:rgba(12,14,20,.38);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:14px;box-sizing:border-box}
+#fd-color-pop{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;outline:0!important;z-index:2147483645;display:grid;place-items:center;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:14px;box-sizing:border-box}
+#fd-color-pop::backdrop{background:transparent!important}
 #fd-color-pop .fd-hsv-box{width:min(300px,92vw);background:var(--fd-ui-bg,#f8f9fb);color:var(--fd-ui-text,#1e2430);box-shadow:0 20px 50px rgba(0,0,0,.32)}
 aside[data-fd-editor=true] .fd-qk-body{display:flex;flex-direction:column;gap:7px;padding:6px 2px 2px}
 aside[data-fd-editor=true] .fd-qk-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px;border-radius:9px;background:var(--fd-ui-card,rgba(127,127,127,.08));border:1px solid var(--fd-ui-softline,rgba(127,127,127,.18))}
@@ -19306,7 +19307,7 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     for (const r of state.savedItems) recordMap.set(iconRecordKey(r), r);
     const seenKeys = new Set();
     const pushIcon = (key, val) => {
-      if (!key || key === PANEL_BG_DB_KEY || key === BM_BG_DB_KEY || key === BM_PENDANT_DB_KEY || key === RAIL_DECO_DB_KEY || (typeof key === 'string' && (key.startsWith(ISLAND_GIF_DB_PREFIX) || key.startsWith(ISLAND_ERR_GIF_DB_PREFIX) || key.startsWith(BM_FONT_DB_PREFIX) || key.startsWith(BM_BG_DB_PREFIX) || key.startsWith(PANEL_BG_SLOT_PREFIX) || key.startsWith(RAIL_DECO_SLOT_PREFIX) || key.startsWith(PIANO_RIM_SLOT_PREFIX) || key.startsWith(THEME_PACK_DB_PREFIX))) || seenKeys.has(key)) return;
+      if (!key || key === PANEL_BG_DB_KEY || key === BM_BG_DB_KEY || key === BM_PENDANT_DB_KEY || key === RAIL_DECO_DB_KEY || (typeof key === 'string' && (key.startsWith(ISLAND_GIF_DB_PREFIX) || key.startsWith(ISLAND_ERR_GIF_DB_PREFIX) || key.startsWith(BM_FONT_DB_PREFIX) || key.startsWith(BM_BG_DB_PREFIX) || key.startsWith(BM_PENDANT_SLOT_PREFIX) || key.startsWith(PANEL_BG_SLOT_PREFIX) || key.startsWith(RAIL_DECO_SLOT_PREFIX) || key.startsWith(PIANO_RIM_SLOT_PREFIX) || key.startsWith(THEME_PACK_DB_PREFIX))) || seenKeys.has(key)) return;
       if (val?.kind === 'image' && /^data:image\//.test(val.url || '')) {
         seenKeys.add(key);
         const rec = recordMap.get(key);
@@ -19520,12 +19521,23 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     "bmShapeTicket": new URL("./assets/bmShapeTicket.webp", __FUYU_PLUGIN_URL).href,
     "bmShapeMirror": new URL("./assets/bmShapeMirror.webp", __FUYU_PLUGIN_URL).href,
     "bmShapeNightArch": new URL("./assets/bmShapeNightArch.webp", __FUYU_PLUGIN_URL).href,
-    "bmShapeNightCat": new URL("./assets/bmShapeNightCat.webp", __FUYU_PLUGIN_URL).href
+    "bmShapeNightCat": new URL("./assets/bmShapeNightCat.webp", __FUYU_PLUGIN_URL).href,
+    "bmHollowLaceArch": new URL("./assets/bmHollowLaceArch.webp", __FUYU_PLUGIN_URL).href,
+    "bmHollowCatEar": new URL("./assets/bmHollowCatEar.webp", __FUYU_PLUGIN_URL).href,
+    "bmHollowTicket": new URL("./assets/bmHollowTicket.webp", __FUYU_PLUGIN_URL).href,
+    "bmHollowMirror": new URL("./assets/bmHollowMirror.webp", __FUYU_PLUGIN_URL).href,
+    "bmHollowNightArch": new URL("./assets/bmHollowNightArch.webp", __FUYU_PLUGIN_URL).href,
+    "bmHollowNightCat": new URL("./assets/bmHollowNightCat.webp", __FUYU_PLUGIN_URL).href,
+    "topClipBow": new URL("./assets/topClipBow.webp", __FUYU_PLUGIN_URL).href,
+    "topClipCatpaw": new URL("./assets/topClipCatpaw.webp", __FUYU_PLUGIN_URL).href,
+    "topClipMoon": new URL("./assets/topClipMoon.webp", __FUYU_PLUGIN_URL).href,
+    "topClipWax": new URL("./assets/topClipWax.webp", __FUYU_PLUGIN_URL).href
   };
   var BM_PREFS_KEY = 'floating-dock-bookmark-prefs-v1';
   var BM_BG_DB_KEY = '__fd_bm_bg__';
   var BM_BG_DB_PREFIX = '__fd_bm_bg__:';
   var BM_PENDANT_DB_KEY = '__fd_bm_pendant__';
+  var BM_PENDANT_SLOT_PREFIX = '__fd_asset__:bmPendantSlot:';
   var RAIL_DECO_DB_KEY = '__fd_rail_deco__';
   var RAIL_DECO_CACHE_KEY = 'floating-dock-rail-deco-cache-v1';
   var BM_FONT_DB_PREFIX = '__fd_bm_font__:';
@@ -19728,7 +19740,25 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     if (!iconPreferencesLoaded) return readBmBgCache();
     return null;
   }
-  function getBmCustomPendantAsset() {
+  function getBmCustomPendantSlots() {
+    const out = [];
+    for (const [k, v] of iconPreferences.entries()) {
+      if (typeof k === 'string' && k.startsWith(BM_PENDANT_SLOT_PREFIX) && v && typeof v === 'object' && /^data:image\//.test(v.url || '')) {
+        out.push({ id: v.id || k.slice(BM_PENDANT_SLOT_PREFIX.length), dbKey: k, name: v.name || '专属挂坠', url: v.url, savedAt: Number(v.savedAt) || 0, legacy: false });
+      }
+    }
+    out.sort((a, b) => a.savedAt - b.savedAt);
+    const leg = iconPreferences.get(BM_PENDANT_DB_KEY);
+    if (leg && typeof leg === 'object' && /^data:image\//.test(leg.url || '')) {
+      out.unshift({ id: 'legacy', dbKey: BM_PENDANT_DB_KEY, name: leg.name || '专属挂坠', url: leg.url, savedAt: Number(leg.savedAt) || 0, legacy: true });
+    }
+    return out;
+  }
+  function getBmCustomPendantAsset(slotId) {
+    if (slotId && slotId !== 'legacy') {
+      const sv = iconPreferences.get(BM_PENDANT_SLOT_PREFIX + slotId);
+      if (sv && /^data:image\//.test(sv.url || '')) return sv;
+    }
     const v = iconPreferences.get(BM_PENDANT_DB_KEY);
     if (v && /^data:image\//.test(v.url || '')) return v;
     return null;
@@ -19836,6 +19866,10 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     if (kind === 'tulip') return BM_BUILTIN_ASSETS.pendantTulip;
     if (kind === 'peach') return BM_BUILTIN_ASSETS.pendantPeach;
     if (kind === 'bear') return BM_BUILTIN_ASSETS.pendantBear;
+    if (kind === 'bow') return BM_BUILTIN_ASSETS.topClipBow;
+    if (kind === 'catpaw') return BM_BUILTIN_ASSETS.topClipCatpaw;
+    if (kind === 'moon') return BM_BUILTIN_ASSETS.topClipMoon;
+    if (kind === 'wax') return BM_BUILTIN_ASSETS.topClipWax;
     if (kind === 'custom') return getRailDecoCustomAsset('legacy')?.url || '';
     if (typeof kind === 'string' && kind.startsWith('slot:')) return getRailDecoCustomAsset(kind.slice(5))?.url || '';
     return '';
@@ -19939,7 +19973,8 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
     const choices = [
       ['none','默认图形'], ['jade','青玉流苏'], ['cord','白玉红穗'], ['dragon','金龙双佩'],
       ['bell','珠帘金铃'], ['basket','朱果花篮'], ['clip','曲别针'], ['binder','长尾夹'], ['sakura','樱花夹'],
-      ['butterfly','霜玉蝶坠'], ['puppy','奶糕垂耳狗'], ['crane','冰珀云鹤'], ['tulip','月露星兰'], ['peach','银露白桃'], ['bear','星糖小熊']
+      ['butterfly','霜玉蝶坠'], ['puppy','奶糕垂耳狗'], ['crane','冰珀云鹤'], ['tulip','月露星兰'], ['peach','银露白桃'], ['bear','星糖小熊'],
+      ['bow','冰蓝丝带结'], ['catpaw','奶油猫爪夹'], ['moon','星月鎏金夹'], ['wax','玫瑰火漆贴']
     ];
     const row = D.createElement('div'); row.className = 'fd-bm-chips';
     choices.forEach(([val, lbl]) => {
@@ -20240,11 +20275,17 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
 #fd-bookmark-host .fd-bm-top-deco[data-kind="binder"]{height:38px;margin-bottom:-18px}
 #fd-bookmark-host .fd-bm-top-deco[data-kind="binder"] img{height:42px}
 #fd-bookmark-host .fd-bm-top-deco[data-kind="tape"]{height:14px;margin-bottom:-7px;filter:drop-shadow(0 2px 4px rgba(24,18,14,.16))}
+#fd-bookmark-host .fd-bm-top-deco[data-kind="bow"]{height:34px;margin-bottom:-18px}
+#fd-bookmark-host .fd-bm-top-deco[data-kind="bow"] img{height:38px}
+#fd-bookmark-host .fd-bm-top-deco[data-kind="catpaw"],#fd-bookmark-host .fd-bm-top-deco[data-kind="moon"]{height:40px;margin-bottom:-24px}
+#fd-bookmark-host .fd-bm-top-deco[data-kind="catpaw"] img,#fd-bookmark-host .fd-bm-top-deco[data-kind="moon"] img{height:44px}
+#fd-bookmark-host .fd-bm-top-deco[data-kind="wax"]{height:30px;margin-bottom:-16px}
+#fd-bookmark-host .fd-bm-top-deco[data-kind="wax"] img{height:32px}
 #fd-bookmark-host .fd-bm-top-deco[data-kind="none"]{display:none}
 
 #fd-bookmark-host .fd-bm-tail-deco{
   position:relative;z-index:7;display:flex;justify-content:center;align-items:flex-start;
-  margin-top:-10px;cursor:pointer;transform-origin:top center;touch-action:none;
+  margin-top:var(--bm-tail-gap,-10px);cursor:pointer;transform-origin:top center;touch-action:none;
   filter:drop-shadow(0 6px 12px rgba(18,12,8,.34));transition:transform .2s ease;
 }
 #fd-bookmark-host .fd-bm-tail-deco:empty{display:none}
@@ -20302,12 +20343,12 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
 }
 #fd-bookmark-host .fd-bm-veil{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .2s ease}
 #fd-bookmark-host .fd-bm-card[data-veil="soft"] .fd-bm-veil{
-  opacity:1;background:linear-gradient(180deg,rgba(250,246,238,.12) 0%,rgba(250,246,238,.56) 22%,rgba(250,246,238,.60) 76%,rgba(250,246,238,.16) 100%);
-  backdrop-filter:blur(2.5px);-webkit-backdrop-filter:blur(2.5px);
+  opacity:var(--bm-veil-op,.55);background:linear-gradient(180deg,rgba(250,246,238,.18) 0%,rgba(250,246,238,.72) 22%,rgba(250,246,238,.76) 76%,rgba(250,246,238,.22) 100%);
+  backdrop-filter:blur(var(--bm-veil-blur,1.5px));-webkit-backdrop-filter:blur(var(--bm-veil-blur,1.5px));
 }
 #fd-bookmark-host .fd-bm-card[data-veil="ink"] .fd-bm-veil{
-  opacity:1;background:linear-gradient(180deg,rgba(16,18,24,.18) 0%,rgba(16,18,24,.58) 22%,rgba(16,18,24,.62) 76%,rgba(16,18,24,.22) 100%);
-  backdrop-filter:blur(2.5px);-webkit-backdrop-filter:blur(2.5px);
+  opacity:var(--bm-veil-op,.55);background:linear-gradient(180deg,rgba(16,18,24,.24) 0%,rgba(16,18,24,.74) 22%,rgba(16,18,24,.78) 76%,rgba(16,18,24,.28) 100%);
+  backdrop-filter:blur(var(--bm-veil-blur,1.5px));-webkit-backdrop-filter:blur(var(--bm-veil-blur,1.5px));
 }
 #fd-bookmark-host .fd-bm-card[data-veil="ink"]{color:#f3ece0!important;--bm-sep:rgba(243,236,224,.18);--bm-hover:rgba(255,255,255,.10);--bm-glyph:#f0d7a8}
 #fd-bookmark-host .fd-bm-card[data-veil="ink"] .fd-bm-glyph{color:#f0d7a8!important;opacity:.96!important}
@@ -20334,9 +20375,14 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
 #fd-bookmark-host .fd-bm-card[data-shape="arch"] .fd-bm-frame{display:none!important}
 #fd-bookmark-host .fd-bm-card[data-shape="ticket"]{border-radius:4px!important;-webkit-mask-image:radial-gradient(circle 8px at 0 28%,transparent 98%,#000 100%),radial-gradient(circle 8px at 100% 72%,transparent 98%,#000 100%);-webkit-mask-composite:source-in;mask-image:radial-gradient(circle 8px at 0 28%,transparent 98%,#000 100%),radial-gradient(circle 8px at 100% 72%,transparent 98%,#000 100%);mask-composite:intersect}
 #fd-bookmark-host .fd-bm-card[data-shape="transparent"]{background:transparent!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;filter:drop-shadow(0 12px 24px rgba(18,14,10,.34));padding:var(--bm-pad-t,46px) var(--bm-pad-x,22px) var(--bm-pad-b,52px)!important}
-#fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-bg{background-size:100% 100%!important;background-position:center!important}
-#fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-frame,#fd-bookmark-host .fd-bm-card[data-shape="transparent"][data-frame="minimal"]::before,#fd-bookmark-host .fd-bm-card[data-shape="transparent"][data-frame="dashed"]::before{inset:auto!important;top:calc(var(--bm-pad-t,46px) - 8px)!important;bottom:calc(var(--bm-pad-b,48px) - 10px)!important;left:calc(var(--bm-pad-x,20px) - 6px)!important;right:calc(var(--bm-pad-x,20px) - 6px)!important;width:auto!important;height:auto!important}
-#fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-grain,#fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-crease,#fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-veil{display:none!important}
+#fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-bg{background-size:100% 100%!important}
+#fd-bookmark-host .fd-bm-card[data-has-shell="1"] .fd-bm-bg{inset:var(--bm-shell-inset,0)!important;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
+#fd-bookmark-host .fd-bm-shell{position:absolute;inset:0;z-index:2;pointer-events:none;background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;display:none}
+#fd-bookmark-host .fd-bm-card[data-has-shell="1"] .fd-bm-shell{display:block}
+#fd-bookmark-host .fd-bm-card[data-has-shell="1"] .fd-bm-veil{inset:var(--bm-shell-inset,0)!important;display:block!important;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
+#fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-frame{inset:auto!important;top:calc(var(--bm-pad-t,46px) - 6px)!important;left:calc(var(--bm-pad-x,20px) - 4px)!important;width:calc(100% - (var(--bm-pad-x,20px) - 4px) * 2)!important;height:calc(100% - var(--bm-pad-t,46px) - var(--bm-pad-b,48px) + 14px)!important;max-height:calc(100% - var(--bm-pad-t,46px) - var(--bm-pad-b,48px) + 14px)!important}
+#fd-bookmark-host .fd-bm-card[data-shape="transparent"][data-frame="minimal"]::before,#fd-bookmark-host .fd-bm-card[data-shape="transparent"][data-frame="dashed"]::before{inset:auto!important;top:calc(var(--bm-pad-t,46px) - 6px)!important;bottom:calc(var(--bm-pad-b,48px) - 8px)!important;left:calc(var(--bm-pad-x,20px) - 4px)!important;right:calc(var(--bm-pad-x,20px) - 4px)!important;width:auto!important;height:auto!important}
+#fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-grain,#fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-crease,#fd-bookmark-host .fd-bm-card[data-shape="transparent"]:not([data-has-shell="1"]) .fd-bm-veil{display:none!important}
 #fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-masthead{font-size:10.5px;letter-spacing:1.6px;white-space:nowrap;width:88%;margin:0 auto 4px;padding-bottom:5px;border-bottom:1px dashed var(--bm-sep,rgba(120,108,92,.26))}
 #fd-bookmark-host .fd-bm-card[data-shape="transparent"] .fd-bm-row{padding-left:2px;padding-right:2px}
 #fd-bookmark-host .fd-bm-card[data-custom-pad="1"]{padding-top:var(--bm-pad-t,30px)!important;padding-bottom:var(--bm-pad-b,10px)!important}
@@ -20423,8 +20469,9 @@ html[data-fd-eco-hidden="1"] #floating-dock-native *,html[data-fd-eco-hidden="1"
 }
 #fd-bookmark-host .fd-bm-foot button{
   width:24px;height:24px;border-radius:6px;border:0;background:transparent;padding:0;margin:0;
-  color:inherit;opacity:.64;cursor:pointer;display:grid;place-items:center;transition:.15s;
+  color:var(--bm-foot-fg,inherit);opacity:var(--bm-foot-op,.72);cursor:pointer;display:grid;place-items:center;transition:.15s;
 }
+#fd-bookmark-host .fd-bm-card[data-foot-custom="1"] .fd-bm-foot button{opacity:.94;filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))}
 #fd-bookmark-host .fd-bm-foot button svg{width:13.5px;height:13.5px;display:block;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #fd-bookmark-host .fd-bm-foot button:hover,#fd-bookmark-host .fd-bm-foot button.active{opacity:1;background:var(--bm-hover,rgba(158,49,40,.11));color:var(--bm-glyph,inherit)}
 #fd-bookmark-host .fd-bm-foot .fd-bm-rel-btn.is-release{opacity:1;color:#d94a3d;background:rgba(217,74,61,.14)}
@@ -20518,12 +20565,12 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
   }
 
   var BM_SHAPED_PRESETS = {
-    laceArch: { asset: 'bmShapeLaceArch', dark: false, padT: 50, padB: 62, padX: 24, fg: '#2d3b52', title: '冬雪书签', defTop: 'sakura', defTail: 'butterfly' },
-    catEar: { asset: 'bmShapeCatEar', dark: false, padT: 48, padB: 44, padX: 18, fg: '#4c3828', title: 'MEMO · 便签', defTop: 'none', defTail: 'puppy' },
-    ticket: { asset: 'bmShapeTicket', dark: false, padT: 40, padB: 44, padX: 20, fg: '#4a3a26', title: '票根 · 收纳', defTop: 'clip', defTail: 'peach' },
-    mirror: { asset: 'bmShapeMirror', dark: false, padT: 58, padB: 54, padX: 28, fg: '#2d3448', title: '月华秘境', defTop: 'none', defTail: 'tulip' },
-    nightArch: { asset: 'bmShapeNightArch', dark: true, padT: 56, padB: 52, padX: 24, fg: '#f3e6c8', title: '星月夜藏', defTop: 'none', defTail: 'crane' },
-    nightCat: { asset: 'bmShapeNightCat', dark: true, padT: 48, padB: 44, padX: 18, fg: '#f1e7dc', title: 'NIGHT · MEMO', defTop: 'none', defTail: 'bear' }
+    laceArch: { asset: 'bmShapeLaceArch', hollow: 'bmHollowLaceArch', inset: '4% 9% 6% 9%', dark: false, padT: 50, padB: 62, padX: 24, fg: '#2d3b52', title: '冬雪书签', defTop: 'sakura', defTail: 'butterfly' },
+    catEar: { asset: 'bmShapeCatEar', hollow: 'bmHollowCatEar', inset: '2% 2% 2% 2%', dark: false, padT: 48, padB: 44, padX: 18, fg: '#4c3828', title: 'MEMO · 便签', defTop: 'none', defTail: 'puppy' },
+    ticket: { asset: 'bmShapeTicket', hollow: 'bmHollowTicket', inset: '2% 3% 2% 3%', dark: false, padT: 40, padB: 44, padX: 20, fg: '#4a3a26', title: '票根 · 收纳', defTop: 'clip', defTail: 'peach' },
+    mirror: { asset: 'bmShapeMirror', hollow: 'bmHollowMirror', inset: '8% 8% 8% 8%', dark: false, padT: 58, padB: 54, padX: 28, fg: '#2d3448', title: '月华秘境', defTop: 'none', defTail: 'tulip' },
+    nightArch: { asset: 'bmShapeNightArch', hollow: 'bmHollowNightArch', inset: '6% 7% 6% 7%', dark: true, padT: 56, padB: 52, padX: 24, fg: '#f3e6c8', title: '星月夜藏', defTop: 'none', defTail: 'crane' },
+    nightCat: { asset: 'bmShapeNightCat', hollow: 'bmHollowNightCat', inset: '2% 2% 2% 2%', dark: true, padT: 48, padB: 44, padX: 18, fg: '#f1e7dc', title: 'NIGHT · MEMO', defTop: 'none', defTail: 'bear' }
   };
   function bmBgUrlFor(preset, dark, autoDark) {
     const useNight = dark && autoDark;
@@ -20539,17 +20586,21 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     const clipSet = { clip: 1, binder: 1, sakura: 1, tape: 1 };
     if (p && (p.topDeco !== undefined || p.tailDeco !== undefined)) {
       let tail = p.tailDeco ?? 'none';
-      if (tail === 'customImg' && !getBmCustomPendantAsset()) tail = 'none';
+      if (tail === 'customImg' && !getBmCustomPendantAsset('legacy')) tail = 'none';
+      if (typeof tail === 'string' && tail.startsWith('slot:') && !getBmCustomPendantAsset(tail.slice(5))) tail = 'none';
       return { top: p.topDeco ?? 'none', tail };
     }
     const legacy = p?.deco || 'jade';
     if (legacy === 'none') return { top: 'none', tail: 'none' };
     if (clipSet[legacy]) return { top: legacy, tail: 'none' };
-    if (legacy === 'customImg' && !getBmCustomPendantAsset()) return { top: 'cord', tail: 'jade' };
+    if (legacy === 'customImg' && !getBmCustomPendantAsset('legacy')) return { top: 'cord', tail: 'jade' };
+    if (typeof legacy === 'string' && legacy.startsWith('slot:') && !getBmCustomPendantAsset(legacy.slice(5))) return { top: 'cord', tail: 'jade' };
     return { top: 'cord', tail: legacy };
   }
   function bmDecoMarkupPair(topKind, tailKind) {
-    const customP = getBmCustomPendantAsset()?.url || '';
+    const customP = (typeof tailKind === 'string' && tailKind.startsWith('slot:'))
+      ? (getBmCustomPendantAsset(tailKind.slice(5))?.url || '')
+      : (getBmCustomPendantAsset('legacy')?.url || '');
     const tailMap = {
       jade: [BM_BUILTIN_ASSETS.pendantJade, '#c89f54'],
       cord: [BM_BUILTIN_ASSETS.pendantCord, '#a63228'],
@@ -20564,7 +20615,9 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
       bear: [BM_BUILTIN_ASSETS.pendantBear, '#d6ba8b'],
       customImg: customP ? [customP, '#c89f54'] : null
     };
-    const tailHit = tailMap[tailKind] || null;
+    const tailHit = (typeof tailKind === 'string' && tailKind.startsWith('slot:') && customP)
+      ? [customP, '#c89f54']
+      : (tailMap[tailKind] || null);
     const cordColor = tailHit ? tailHit[1] : '#c89f54';
     let top = '', hole = '0', topPull = '';
     if (topKind === 'cord') {
@@ -20582,6 +20635,18 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     } else if (topKind === 'tape') {
       top = '<div class="fd-bm-washi" aria-hidden="true"></div>';
       topPull = '<div class="fd-bm-pull-tag"><div class="fd-bm-washi is-pull" aria-hidden="true"></div></div>';
+    } else if (topKind === 'bow') {
+      top = '<img src="' + BM_BUILTIN_ASSETS.topClipBow + '" alt="" />';
+      topPull = '<div class="fd-bm-pull-tag"><img src="' + BM_BUILTIN_ASSETS.topClipBow + '" style="height:36px;width:auto;display:block" alt="" /></div>';
+    } else if (topKind === 'catpaw') {
+      top = '<img src="' + BM_BUILTIN_ASSETS.topClipCatpaw + '" alt="" />';
+      topPull = '<div class="fd-bm-pull-tag"><img src="' + BM_BUILTIN_ASSETS.topClipCatpaw + '" style="height:40px;width:auto;display:block" alt="" /></div>';
+    } else if (topKind === 'moon') {
+      top = '<img src="' + BM_BUILTIN_ASSETS.topClipMoon + '" alt="" />';
+      topPull = '<div class="fd-bm-pull-tag"><img src="' + BM_BUILTIN_ASSETS.topClipMoon + '" style="height:44px;width:auto;display:block" alt="" /></div>';
+    } else if (topKind === 'wax') {
+      top = '<img src="' + BM_BUILTIN_ASSETS.topClipWax + '" alt="" />';
+      topPull = '<div class="fd-bm-pull-tag"><img src="' + BM_BUILTIN_ASSETS.topClipWax + '" style="height:32px;width:auto;display:block" alt="" /></div>';
     }
     const tail = tailHit ? ('<img src="' + tailHit[0] + '" alt="" />') : '';
     const pull = tailHit
@@ -20867,11 +20932,16 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     bmHost.style.setProperty('--bm-w', Math.max(108, Math.min(180, Number(p.width) || 134)) + 'px');
     bmHost.style.setProperty('--bm-h', Math.max(280, Math.min(520, Number(p.height) || 368)) + 'px');
     bmHost.style.setProperty('--bm-bg-op', (Math.max(25, Math.min(100, Number(p.bgOpacity) || 100)) / 100).toFixed(2));
+    const vStrength = Math.max(10, Math.min(100, Number(p.veilStrength ?? 55)));
+    bmHost.style.setProperty('--bm-veil-op', (vStrength / 100).toFixed(2));
+    bmHost.style.setProperty('--bm-veil-blur', ((vStrength / 100) * 3).toFixed(1) + 'px');
     bmHost.style.setProperty('--bm-fs', Math.max(11, Math.min(20, Number(p.fontSize) || 15)) + 'px');
     bmHost.style.setProperty('--bm-font', hitFont.family, 'important');
 
     const card = bmHost.querySelector('.fd-bm-card');
     const bgEl = bmHost.querySelector('.fd-bm-bg');
+    const shellEl = bmHost.querySelector('.fd-bm-shell');
+    const veilEl = bmHost.querySelector('.fd-bm-veil');
     const topDeco = bmHost.querySelector('.fd-bm-top-deco');
     const tailDeco = bmHost.querySelector('.fd-bm-tail-deco');
     const pull = bmHost.querySelector('.fd-bm-pull');
@@ -20881,12 +20951,17 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     const pair = resolveBmDecoPair(p);
     const deco = bmDecoMarkupPair(pair.top, pair.tail);
     const shapedMeta = BM_SHAPED_PRESETS[p.preset] || null;
+    const shellKey = (!shapedMeta && typeof p.shapeStyle === 'string' && p.shapeStyle.startsWith('shell:')) ? p.shapeStyle.slice(6) : '';
+    const shellMeta = shellKey ? (BM_SHAPED_PRESETS[shellKey] || null) : null;
+    const activeShapeMeta = shapedMeta || shellMeta;
     if (topDeco) { topDeco.dataset.kind = pair.top || 'none'; topDeco.innerHTML = deco.top; }
     if (tailDeco) tailDeco.innerHTML = deco.tail;
     if (pull) pull.innerHTML = deco.pull;
     const tH = Math.max(32, Math.min(140, Number(p.tailHeight) || 74));
     const tLock = p.tailLockRatio !== false;
     const tW = Number(p.tailWidth) || 0;
+    const tGap = Math.max(-28, Math.min(24, Number(p.tailGap ?? -10)));
+    bmHost.style.setProperty('--bm-tail-gap', tGap + 'px');
     bmHost.style.setProperty('--bm-tail-h', tH + 'px');
     bmHost.style.setProperty('--bm-pull-h', Math.round(tH * 1.1) + 'px');
     if (!tLock && tW > 0) {
@@ -20902,14 +20977,17 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
       bmHost.style.setProperty('--bm-tail-fit', 'contain');
     }
     if (card) {
-      card.dataset.hole = shapedMeta ? '0' : deco.hole;
-      card.dataset.clip = (pair.top === 'clip' || pair.top === 'binder' || pair.top === 'sakura') ? '1' : '0';
-      const effShape = shapedMeta ? 'transparent' : (p.shapeStyle || 'rect');
+      card.dataset.hole = activeShapeMeta ? '0' : deco.hole;
+      card.dataset.clip = (pair.top === 'clip' || pair.top === 'binder' || pair.top === 'sakura' || pair.top === 'catpaw' || pair.top === 'moon' || pair.top === 'bow' || pair.top === 'wax') ? '1' : '0';
+      const effShape = activeShapeMeta ? 'transparent' : (p.shapeStyle || 'rect');
       card.dataset.shape = effShape;
+      card.dataset.hasShell = shellMeta ? '1' : '0';
+      if (shellMeta) card.style.setProperty('--bm-shell-inset', shellMeta.inset || '0');
+      else card.style.removeProperty('--bm-shell-inset');
       const fs = p.frameStyle || 'auto';
       const effFrame = fs === 'auto' ? ((p.preset === 'note' || effShape === 'transparent') ? 'none' : 'classic') : fs;
       card.dataset.frame = effFrame === 'classic' ? '1' : effFrame;
-      const showSeal = p.showSeal !== undefined ? !!p.showSeal : (p.preset !== 'note' && !shapedMeta);
+      const showSeal = p.showSeal !== undefined ? !!p.showSeal : (p.preset !== 'note' && !activeShapeMeta);
       card.dataset.seal = showSeal ? '1' : '0';
       card.dataset.veil = p.veil || 'none';
       card.dataset.vert = p.vert ? '1' : '0';
@@ -20918,9 +20996,9 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
       card.dataset.release = state.release ? '1' : '0';
       const hasCustomPad = (Number(p.padTop) > 0 || Number(p.padBottom) > 0);
       if (effShape === 'transparent') {
-        card.style.setProperty('--bm-pad-t', (Number(p.padTop) > 0 ? Number(p.padTop) : (shapedMeta?.padT || 46)) + 'px');
-        card.style.setProperty('--bm-pad-b', (Number(p.padBottom) > 0 ? Number(p.padBottom) : (shapedMeta?.padB || 48)) + 'px');
-        card.style.setProperty('--bm-pad-x', (shapedMeta?.padX || 20) + 'px');
+        card.style.setProperty('--bm-pad-t', (Number(p.padTop) > 0 ? Number(p.padTop) : (activeShapeMeta?.padT || 46)) + 'px');
+        card.style.setProperty('--bm-pad-b', (Number(p.padBottom) > 0 ? Number(p.padBottom) : (activeShapeMeta?.padB || 48)) + 'px');
+        card.style.setProperty('--bm-pad-x', (activeShapeMeta?.padX || 20) + 'px');
         delete card.dataset.customPad;
       } else if (hasCustomPad) {
         card.style.setProperty('--bm-pad-t', (Number(p.padTop) > 0 ? Number(p.padTop) : 26) + 'px');
@@ -20951,7 +21029,20 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
         delete card.dataset.customFg;
         card.style.removeProperty('--bm-custom-fg');
       }
-      const needOutline = !!p.textOutline || (p.preset === 'custom' && (p.veil || 'none') === 'none' && effShape !== 'transparent');
+      const fm = p.footColorMode || 'auto';
+      let ffg = '';
+      if (fm === 'ink') ffg = '#231b14';
+      else if (fm === 'light') ffg = '#f6f1e7';
+      else if (fm === 'gold') ffg = '#edd093';
+      else if (fm === 'custom' && /^#[\da-f]{6}$/i.test(p.footColor || '')) ffg = p.footColor;
+      if (ffg) {
+        card.dataset.footCustom = '1';
+        card.style.setProperty('--bm-foot-fg', ffg);
+      } else {
+        delete card.dataset.footCustom;
+        card.style.removeProperty('--bm-foot-fg');
+      }
+      const needOutline = !!p.textOutline || (p.preset === 'custom' && (p.veil || 'none') === 'none' && (effShape !== 'transparent' || !!shellMeta));
       if (needOutline) {
         const fgLum = fg ? rgbLum(parseDockRGB(fg, [35, 27, 20])) : ((dark && p.autoDark) || p.veil === 'ink' || shapedMeta?.dark ? 0.85 : 0.15);
         card.dataset.outline = fgLum > 0.52 ? 'dark' : 'light';
@@ -20962,8 +21053,35 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
     bmHost.querySelector('.fd-bm-rel-btn')?.classList.toggle('is-release', !!state.release);
     if (bgEl) {
       bgEl.style.backgroundImage = 'url("' + bmBgUrlFor(p.preset, dark, p.autoDark).replace(/"/g, '%22') + '")';
-      bgEl.style.backgroundSize = (shapedMeta || (p.shapeStyle || 'rect') === 'transparent') ? '100% 100%' : 'cover';
-      bgEl.style.backgroundPosition = p.bgAlign === 'top' ? 'center top' : p.bgAlign === 'bottom' ? 'center bottom' : 'center center';
+      const isPureShaped = !!(shapedMeta || ((p.shapeStyle || 'rect') === 'transparent' && !shellMeta));
+      const bgZoom = Math.max(100, Math.min(240, Number(p.bgZoom) || 100));
+      if (isPureShaped) {
+        bgEl.style.setProperty('background-size', '100% 100%', 'important');
+      } else if (p.preset === 'custom' && bgZoom > 100) {
+        bgEl.style.setProperty('background-size', 'auto ' + bgZoom + '%', 'important');
+      } else {
+        bgEl.style.setProperty('background-size', 'cover', 'important');
+      }
+      const posX = p.bgPosX != null ? Math.max(0, Math.min(100, Number(p.bgPosX))) : (p.bgAlign === 'left' ? 0 : p.bgAlign === 'right' ? 100 : 50);
+      const posY = p.bgPosY != null ? Math.max(0, Math.min(100, Number(p.bgPosY))) : (p.bgAlign === 'top' ? 0 : p.bgAlign === 'bottom' ? 100 : 50);
+      bgEl.style.backgroundPosition = posX + '% ' + posY + '%';
+      if (shellMeta && BM_BUILTIN_ASSETS[shellMeta.asset]) {
+        const maskUrl = 'url("' + BM_BUILTIN_ASSETS[shellMeta.asset].replace(/"/g, '%22') + '")';
+        bgEl.style.webkitMaskImage = maskUrl;
+        bgEl.style.maskImage = maskUrl;
+        if (veilEl) { veilEl.style.webkitMaskImage = maskUrl; veilEl.style.maskImage = maskUrl; }
+      } else {
+        bgEl.style.webkitMaskImage = '';
+        bgEl.style.maskImage = '';
+        if (veilEl) { veilEl.style.webkitMaskImage = ''; veilEl.style.maskImage = ''; }
+      }
+    }
+    if (shellEl) {
+      if (shellMeta && BM_BUILTIN_ASSETS[shellMeta.hollow]) {
+        shellEl.style.backgroundImage = 'url("' + BM_BUILTIN_ASSETS[shellMeta.hollow].replace(/"/g, '%22') + '")';
+      } else {
+        shellEl.style.backgroundImage = '';
+      }
     }
     if (sealEl) sealEl.textContent = (p.seal || '藏').slice(0, 1);
     const customDockTitle = String(loadEnhPrefs().dockTitle || '').trim();
@@ -21122,7 +21240,7 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
           '</div>' +
           '<button type="button" class="fd-bm-reorder-done">✓ 完成排序</button>' +
           '<div class="fd-bm-card">' +
-            '<div class="fd-bm-bg"></div><div class="fd-bm-veil"></div><div class="fd-bm-grain"></div><div class="fd-bm-crease"></div><div class="fd-bm-hole"></div><div class="fd-bm-curl"></div>' +
+            '<div class="fd-bm-bg"></div><div class="fd-bm-veil"></div><div class="fd-bm-shell" aria-hidden="true"></div><div class="fd-bm-grain"></div><div class="fd-bm-crease"></div><div class="fd-bm-hole"></div><div class="fd-bm-curl"></div>' +
             '<svg class="fd-bm-frame" viewBox="0 0 120 380" preserveAspectRatio="none" aria-hidden="true">' +
               '<path d="M12,2 H108 A10,10 0 0 0 118,12 V368 A10,10 0 0 0 108,378 H12 A10,10 0 0 0 2,368 V12 A10,10 0 0 0 12,2 Z" fill="none" stroke="currentColor" stroke-opacity=".52" stroke-width="1.2"/>' +
               '<path d="M15,6 H105 A9,9 0 0 0 114,15 V365 A9,9 0 0 0 105,374 H15 A9,9 0 0 0 6,365 V15 A9,9 0 0 0 15,6 Z" fill="none" stroke="currentColor" stroke-opacity=".26" stroke-width=".8"/>' +
@@ -21383,14 +21501,33 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
             commit(true);
           };
           const ren = D.createElement('span'); ren.className = 'ren'; ren.textContent = '✎'; ren.title = '重命名';
-          ren.onclick = async ev => {
+          ren.onclick = ev => {
             ev.stopPropagation();
-            const nv = W.prompt('给这张底图起个好记的名字：', bgIt.name || ('底图' + (idx + 1)));
-            if (nv && nv.trim()) {
-              await renameBmCustomBg(bgIt, nv.trim());
+            if (b.querySelector('.fd-bm-bg-ren-in')) return;
+            const oldName = bgIt.name || ('底图' + (idx + 1));
+            const inp = D.createElement('input');
+            inp.type = 'text'; inp.className = 'fd-bm-bg-ren-in';
+            inp.maxLength = 16; inp.value = oldName;
+            inp.style.cssText = 'width:84px;height:20px;padding:0 5px;border-radius:5px;border:1px solid var(--fd-ui-accent,var(--fd-accent,#5648c4));background:var(--fd-ui-bg,#fff);color:var(--fd-ui-text,inherit);font-size:11px;outline:none';
+            inp.onclick = e2 => e2.stopPropagation();
+            let done = false;
+            const finish = async save => {
+              if (done) return; done = true;
+              const nv = (inp.value || '').trim();
+              if (save && nv && nv !== oldName) {
+                await renameBmCustomBg(bgIt, nv);
+                showTopToast('已改名为：' + nv.slice(0, 16));
+              }
               renderBookmarkSettingsUI(container);
-              showTopToast('已改名为：' + nv.trim().slice(0, 16));
-            }
+            };
+            inp.onkeydown = e2 => {
+              e2.stopPropagation();
+              if (e2.key === 'Enter') { e2.preventDefault(); finish(true); }
+              else if (e2.key === 'Escape') { e2.preventDefault(); finish(false); }
+            };
+            inp.onblur = () => finish(true);
+            lbl.replaceWith(inp);
+            W.requestAnimationFrame(() => { try { inp.focus(); inp.select(); } catch {} });
           };
           const del = D.createElement('span'); del.className = 'del'; del.textContent = '×'; del.title = '删除';
           del.onclick = async ev => {
@@ -21401,20 +21538,77 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
           b.appendChild(ren); b.appendChild(del); bgChips.appendChild(b);
         });
         sPreset.appendChild(bgChips);
-        makeChips(sPreset, [['top','靠上'],['center','居中'],['bottom','靠下']], p.bgAlign || 'center', v => { p.bgAlign = v; commit(true); });
+        if (p.preset === 'custom') {
+          makeChips(sPreset, [['left','底图靠左'],['center','底图居中'],['right','底图靠右']], p.bgAlign || 'center', v => {
+            p.bgAlign = v;
+            p.bgPosX = v === 'left' ? 0 : v === 'right' ? 100 : 50;
+            commit(true);
+          });
+          let zoomInEl = null, zoomOutEl = null;
+          const zr = D.createElement('label'); zr.className = 'fd-size-row';
+          const zCur = Math.max(100, Math.min(240, Number(p.bgZoom) || 100));
+          zoomOutEl = D.createElement('output'); zoomOutEl.textContent = zCur + '%';
+          zoomInEl = D.createElement('input'); zoomInEl.type = 'range'; zoomInEl.min = '100'; zoomInEl.max = '240'; zoomInEl.step = '5'; zoomInEl.value = String(zCur);
+          zoomInEl.oninput = () => { p.bgZoom = Number(zoomInEl.value); zoomOutEl.textContent = p.bgZoom + '%'; saveBmPrefs(); syncBookmarkTheme(); };
+          zr.append(Object.assign(D.createElement('span'), { textContent: '底图缩放' }), zoomOutEl, zoomInEl);
+          sPreset.appendChild(zr);
+          const addBgPos = (lbl, key, defVal) => {
+            const r = D.createElement('label'); r.className = 'fd-size-row';
+            const cv = p[key] != null ? Number(p[key]) : defVal;
+            const out = D.createElement('output'); out.textContent = cv + '%';
+            const inp = D.createElement('input'); inp.type = 'range'; inp.min = '0'; inp.max = '100'; inp.step = '2'; inp.value = String(cv);
+            inp.oninput = () => {
+              p[key] = Number(inp.value); out.textContent = p[key] + '%';
+              if (key === 'bgPosY' && (Number(p.bgZoom) || 100) <= 100 && p[key] !== 50) {
+                p.bgZoom = 130;
+                if (zoomInEl) zoomInEl.value = '130';
+                if (zoomOutEl) zoomOutEl.textContent = '130%';
+              }
+              saveBmPrefs(); syncBookmarkTheme();
+            };
+            r.append(Object.assign(D.createElement('span'), { textContent: lbl }), out, inp);
+            sPreset.appendChild(r);
+          };
+          addBgPos('底图左右构图', 'bgPosX', p.bgAlign === 'left' ? 0 : p.bgAlign === 'right' ? 100 : 50);
+          addBgPos('底图上下构图', 'bgPosY', p.bgAlign === 'top' ? 0 : p.bgAlign === 'bottom' ? 100 : 50);
+        }
       }
       makeChips(sPreset, [['none','原图'],['soft','浅雾'],['ink','深墨雾']], p.veil || 'none', v => { p.veil = v; commit(true); });
+      if ((p.veil || 'none') !== 'none') {
+        const vr = D.createElement('label'); vr.className = 'fd-size-row';
+        const vCur = Math.max(10, Math.min(100, Number(p.veilStrength ?? 55)));
+        const vOut = D.createElement('output'); vOut.textContent = vCur + '%';
+        const vIn = D.createElement('input'); vIn.type = 'range'; vIn.min = '10'; vIn.max = '100'; vIn.step = '5'; vIn.value = String(vCur);
+        vIn.oninput = () => { p.veilStrength = Number(vIn.value); vOut.textContent = p.veilStrength + '%'; saveBmPrefs(); syncBookmarkTheme(); };
+        vr.append(Object.assign(D.createElement('span'), { textContent: '雾面浓度' }), vOut, vIn);
+        sPreset.appendChild(vr);
+      }
 
       // 挂件 + 玉佩流苏色板
+      const pendSlots = getBmCustomPendantSlots();
       const pLbl = D.createElement('label'); pLbl.className = 'fd-bm-mini-btn'; pLbl.style.height = '24px'; pLbl.style.cursor = 'pointer';
-      pLbl.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 20h14"/></svg><span>导入挂坠</span>';
+      pLbl.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 20h14"/></svg><span>＋ 导入挂坠 (' + pendSlots.length + '/8)</span>';
       const pIn = D.createElement('input'); pIn.type = 'file'; pIn.accept = 'image/*'; pIn.style.display = 'none';
       pIn.onchange = async e => {
         const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
+        if (getBmCustomPendantSlots().length >= 8) { notice('书签挂坠槽位已满（最多 8 个），请先点右上角 × 删掉一个。'); return; }
         showTopToast('正在处理挂坠图…');
         try {
+          const saveSlot = async url => {
+            const id = 'bp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+            await saveIconPrefRaw(BM_PENDANT_SLOT_PREFIX + id, { id, kind: 'bm-pendant', url, name: f.name || '专属挂坠', savedAt: Date.now() });
+            const curP2 = resolveBmDecoPair(p);
+            p.topDeco = curP2.top; p.tailDeco = 'slot:' + id; p.deco = 'slot:' + id; p.pendantName = f.name || '专属挂坠';
+            commit(true); showTopToast('已存入书签挂坠槽并挂上');
+          };
+          if (/\.gif$/i.test(f.name || '') || f.type === 'image/gif') {
+            const fr = new FileReader();
+            fr.onload = async () => { await saveSlot(String(fr.result || '')); };
+            fr.readAsDataURL(f);
+            return;
+          }
           const img = await loadBmImageFast(f);
-          const maxS = 160, sc = Math.min(1, maxS / Math.max(1, img.width, img.height));
+          const maxS = 180, sc = Math.min(1, maxS / Math.max(1, img.width, img.height));
           const w = Math.max(1, Math.round(img.width * sc)), h = Math.max(1, Math.round(img.height * sc));
           const cvs = D.createElement('canvas'); cvs.width = w; cvs.height = h;
           const ctx = cvs.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
@@ -21430,11 +21624,7 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
               ctx.putImageData(idata, 0, 0);
             }
           } catch {}
-          const url = cvs.toDataURL('image/png');
-          await saveIconPrefRaw(BM_PENDANT_DB_KEY, { kind: 'bm-pendant', url, name: f.name || '自定义挂坠', savedAt: Date.now() });
-          const curP2 = resolveBmDecoPair(p);
-          p.topDeco = curP2.top; p.tailDeco = 'customImg'; p.deco = 'customImg'; p.pendantName = f.name || '自定义挂坠';
-          commit(true); showTopToast('已挂上专属尾坠');
+          await saveSlot(cvs.toDataURL('image/png'));
         } catch { showTopToast('挂坠读取失败，请重试'); }
       };
       pLbl.appendChild(pIn);
@@ -21442,7 +21632,16 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
       const sFrame = makeSec('边框、轮廓与印章（自由搭配底图）');
       makeChips(sFrame, [['auto','自动'],['none','无边框'],['classic','古风海棠'],['minimal','极简细框'],['dashed','虚线手账']], p.frameStyle || 'auto', v => { p.frameStyle = v; commit(true); });
       if (!BM_SHAPED_PRESETS[p.preset]) {
-        makeChips(sFrame, [['rect','长条矩形'],['arch','拱门穹顶'],['ticket','复古票根'],['transparent','透明异形']], p.shapeStyle || 'rect', v => { p.shapeStyle = v; commit(true); });
+        makeChips(sFrame, [
+          ['rect','长条矩形'],
+          ['shell:laceArch','冬雪蕾丝壳'],
+          ['shell:catEar','奶糕猫耳壳'],
+          ['shell:ticket','不规则票根壳'],
+          ['shell:mirror','月华镜框壳'],
+          ['shell:nightArch','暗夜星月壳'],
+          ['shell:nightCat','暗夜黑猫壳'],
+          ['transparent','自传透明异形']
+        ], p.shapeStyle || 'rect', v => { p.shapeStyle = v; if (v !== 'rect' && (p.frameStyle === 'classic' || !p.frameStyle)) p.frameStyle = 'auto'; commit(true); });
       }
       const sealOn = p.showSeal !== undefined ? !!p.showSeal : (p.preset !== 'note' && !BM_SHAPED_PRESETS[p.preset]);
       makeChips(sFrame, [['1','显示红印章'],['0','隐藏印章']], sealOn ? '1' : '0', v => { p.showSeal = (v === '1'); commit(true); });
@@ -21463,7 +21662,11 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
       sFrame.appendChild(padWrap);
 
       const sClip = makeSec('顶部夹饰（可与底部吊坠自由混搭）');
-      makeChips(sClip, [['cord','金绳圆孔'],['sakura','樱花金属夹'],['clip','黄铜曲别针'],['binder','复古长尾夹'],['tape','和纸胶带'],['none','无顶饰']], curPair.top, v => {
+      makeChips(sClip, [
+        ['cord','金绳圆孔'],['sakura','樱花金属夹'],['bow','冰蓝丝带结'],['catpaw','奶油猫爪夹'],
+        ['moon','星月鎏金夹'],['wax','玫瑰火漆贴'],['clip','黄铜曲别针'],['binder','复古长尾夹'],
+        ['tape','和纸胶带'],['none','无顶饰']
+      ], curPair.top, v => {
         p.topDeco = v;
         if (p.tailDeco === undefined) p.tailDeco = curPair.tail;
         commit(true);
@@ -21474,12 +21677,40 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
         ['none','无尾坠'],['jade','青玉流苏'],['cord','白玉红穗'],['dragon','金龙双佩'],['bell','珠帘金铃'],['basket','朱果花篮'],
         ['butterfly','霜玉蝶坠'],['puppy','奶糕垂耳狗'],['crane','冰珀云鹤'],['tulip','月露星兰'],['peach','银露白桃'],['bear','星糖小熊']
       ];
-      if (getBmCustomPendantAsset()) tasselChoices.push(['customImg','专属挂坠']);
       makeChips(sDeco, tasselChoices, curPair.tail, v => {
         p.tailDeco = v;
         if (p.topDeco === undefined) p.topDeco = curPair.top;
         commit(true);
       });
+      if (pendSlots.length) {
+        const pStrip = D.createElement('div'); pStrip.className = 'fd-slot-strip';
+        for (const sl of pendSlots) {
+          const val = sl.legacy ? 'customImg' : ('slot:' + sl.id);
+          const tile = D.createElement('div'); tile.className = 'fd-slot-tile';
+          tile.dataset.active = String(curPair.tail === val);
+          tile.title = sl.name || '专属挂坠';
+          const im = D.createElement('img'); im.src = sl.url; im.alt = '';
+          const del = D.createElement('button'); del.type = 'button'; del.className = 'fd-slot-del';
+          del.textContent = '×'; del.title = '删除此挂坠';
+          del.onclick = async ev => {
+            ev.stopPropagation();
+            await deleteIconPrefRaw(sl.dbKey);
+            if (curPair.tail === val) {
+              p.tailDeco = 'none';
+              if (p.topDeco === undefined) p.topDeco = curPair.top;
+            }
+            commit(true); showTopToast('已删除该书签挂坠');
+          };
+          tile.onclick = () => {
+            p.tailDeco = val; p.pendantName = sl.name || '专属挂坠';
+            if (p.topDeco === undefined) p.topDeco = curPair.top;
+            commit(true);
+          };
+          tile.append(im, del);
+          pStrip.appendChild(tile);
+        }
+        sDeco.appendChild(pStrip);
+      }
       if (curPair.tail && curPair.tail !== 'none') {
         let tAspect = 0.72;
         const liveTailImg = bmHost?.querySelector('.fd-bm-tail-deco img, .fd-bm-pull-tag img');
@@ -21535,7 +21766,13 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
         };
         thRow.append(Object.assign(D.createElement('span'), { textContent: '吊坠高度' }), thOut, thIn);
         twRow.append(Object.assign(D.createElement('span'), { textContent: '吊坠宽度' }), twOut, twIn);
-        sDeco.append(thRow, twRow);
+        const tgRow = D.createElement('label'); tgRow.className = 'fd-size-row';
+        const curTG = Math.max(-28, Math.min(24, Number(p.tailGap ?? -10)));
+        const tgOut = D.createElement('output'); tgOut.textContent = (curTG > 0 ? '+' : '') + curTG + ' px';
+        const tgIn = D.createElement('input'); tgIn.type = 'range'; tgIn.min = '-28'; tgIn.max = '24'; tgIn.step = '2'; tgIn.value = String(curTG);
+        tgIn.oninput = () => { p.tailGap = Number(tgIn.value); tgOut.textContent = (p.tailGap > 0 ? '+' : '') + p.tailGap + ' px'; saveBmPrefs(); syncBookmarkTheme(); };
+        tgRow.append(Object.assign(D.createElement('span'), { textContent: '吊坠与书签间距' }), tgOut, tgIn);
+        sDeco.append(thRow, twRow, tgRow);
       }
 
       // 我的搭配方案（多套一键保存/切换）
@@ -21572,11 +21809,12 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
           preset: p.preset, customBgId: p.customBgId, customBgLum: p.customBgLum, autoDark: p.autoDark,
           fontId: p.fontId, fontSize: p.fontSize, bold: p.bold,
           textColorMode: p.textColorMode, textColor: p.textColor, textOutline: p.textOutline,
+          footColorMode: p.footColorMode, footColor: p.footColor,
           vert: p.vert, showIcons: p.showIcons, deco: p.deco, topDeco: p.topDeco, tailDeco: p.tailDeco,
           frameStyle: p.frameStyle, shapeStyle: p.shapeStyle, showSeal: p.showSeal, padTop: p.padTop, padBottom: p.padBottom,
-          tailHeight: p.tailHeight, tailWidth: p.tailWidth, tailLockRatio: p.tailLockRatio,
-          veil: p.veil, seal: p.seal, title: p.title,
-          width: p.width, height: p.height, bgOpacity: p.bgOpacity, bgAlign: p.bgAlign
+          tailHeight: p.tailHeight, tailWidth: p.tailWidth, tailLockRatio: p.tailLockRatio, tailGap: p.tailGap,
+          veil: p.veil, veilStrength: p.veilStrength, seal: p.seal, title: p.title,
+          width: p.width, height: p.height, bgOpacity: p.bgOpacity, bgAlign: p.bgAlign, bgPosX: p.bgPosX, bgPosY: p.bgPosY, bgZoom: p.bgZoom
         };
         p.schemes.push({ id: 'sc_' + Date.now(), name: nm, data: snap });
         commit(true); showTopToast('已保存搭配方案：' + nm);
@@ -21641,6 +21879,27 @@ aside[data-fd-editor=true] .fd-bm-subtab[data-active="true"],.fd-bm-subtab[data-
       outBtn.onclick = () => { p.textOutline = !p.textOutline; commit(true); };
       cRow.append(colWrap, outBtn);
       sFont.appendChild(cRow);
+
+      // 底栏功能图标独立颜色
+      const fLbl = D.createElement('div');
+      fLbl.style.cssText = 'font-size:11px;font-weight:700;opacity:.75;margin:4px 0 2px';
+      fLbl.textContent = '底栏功能图标颜色（＋ − ☾ ··· ⌃）';
+      const fRow = D.createElement('div'); fRow.className = 'fd-bm-chips';
+      [['auto','跟随文字'],['ink','深墨'],['light','月白'],['gold','鎏金']].forEach(([fm, flbl]) => {
+        const b = D.createElement('button'); b.type = 'button'; b.className = 'fd-bm-chip';
+        b.textContent = flbl; b.dataset.active = String((p.footColorMode || 'auto') === fm);
+        b.onclick = () => { p.footColorMode = fm; commit(true); };
+        fRow.appendChild(b);
+      });
+      const fColWrap = D.createElement('span'); fColWrap.className = 'fd-piano-rainbow'; fColWrap.title = '自定义底栏功能图标颜色';
+      fColWrap.style.cssText = 'flex:none;width:26px;height:26px';
+      const fColPick = D.createElement('input'); fColPick.type = 'color';
+      fColPick.value = /^#[\da-f]{6}$/i.test(p.footColor || '') ? p.footColor : '#2d3b52';
+      fColPick.oninput = () => { p.footColorMode = 'custom'; p.footColor = fColPick.value; commit(false); };
+      fColPick.onchange = () => commit(true);
+      fColWrap.appendChild(fColPick);
+      fRow.appendChild(fColWrap);
+      sFont.append(fLbl, fRow);
 
       const titRow = D.createElement('div'); titRow.className = 'fd-bm-inrow';
       const sealIn = D.createElement('input'); sealIn.type = 'text'; sealIn.maxLength = 1; sealIn.value = p.seal || '藏'; sealIn.style.flex = '0 0 36px'; sealIn.style.textAlign = 'center'; sealIn.title = '印章单字';
