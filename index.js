@@ -2,7 +2,7 @@
 // Author: 克制 | Repo: https://github.com/zxrstxzm/ST-FuYu
 const __FUYU_PLUGIN_URL = import.meta.url;
 const __FUYU_EXT_VERSION = '50.11.0';
-const __FUYU_EXT_BUILD = 202612310852;
+const __FUYU_EXT_BUILD = 202701010148;
 const __FUYU_MANIFEST_LIVE_URLS = [
   'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
   'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zxrstxzm/ST-FuYu/main/manifest.json',
@@ -3596,6 +3596,7 @@ function floatingDockV50() {
       extras = {};
       if (value.extras.enhPrefs && typeof value.extras.enhPrefs === 'object' && !Array.isArray(value.extras.enhPrefs)) extras.enhPrefs = value.extras.enhPrefs;
       if (value.extras.bmPrefs && typeof value.extras.bmPrefs === 'object' && !Array.isArray(value.extras.bmPrefs)) extras.bmPrefs = value.extras.bmPrefs;
+      if (Array.isArray(value.extras.savedPalettes)) extras.savedPalettes = value.extras.savedPalettes.slice(0, 8);
     }
     let customAssets;
     if (value.customAssets !== undefined) {
@@ -3605,11 +3606,68 @@ function floatingDockV50() {
       )) throw new Error('备份中的自定义素材有误。');
       customAssets = value.customAssets;
     }
+    let scopes;
+    if (value.scopes !== undefined) {
+      if (!value.scopes || typeof value.scopes !== 'object' || Array.isArray(value.scopes)) throw new Error('备份范围标识有误。');
+      scopes = {};
+      for (const k of ['entries','themes','bgs','decos','media']) if (typeof value.scopes[k] === 'boolean') scopes[k] = value.scopes[k];
+    }
     const checked = {...value,organization:{groups:groups.map(({id,name})=>({id,name})),active:active==='' || groupIds.has(active)?active:'all',showNames:value.organization.showNames===true},
       preferences:{mode:p.mode,theme:p.theme,customColors,fold:p.fold,surface,idle:p.idle,tools:p.tools===true,size,positions}};
     if (extras !== undefined) checked.extras = extras;
     if (customAssets !== undefined) checked.customAssets = customAssets;
+    if (scopes !== undefined) checked.scopes = scopes;
     return checked;
+  }
+  function formatBackupSize(bytes) {
+    const n = Number(bytes) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' KB';
+    return (n / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+  function backupJsonBytes(val) {
+    try { return new Blob([JSON.stringify(val)]).size; } catch { return 0; }
+  }
+  function classifyBackupAssetKey(k) {
+    if (typeof k !== 'string') return 'media';
+    if (k.startsWith('__fd_asset__:themePack:')) return 'themes';
+    if (k === '__fd_asset__:panelBg' || k.startsWith('__fd_asset__:panelBgSlot:') || k === '__fd_bm_bg__' || k.startsWith('__fd_bm_bg__:')) return 'bgs';
+    if (k === '__fd_rail_deco__' || k.startsWith('__fd_asset__:railDecoSlot:') || k === '__fd_bm_pendant__' || k.startsWith('__fd_asset__:bmPendantSlot:') || k.startsWith('__fd_asset__:pianoRimSlot:')) return 'decos';
+    return 'media';
+  }
+  function summarizeBackup(value) {
+    const sc = value.scopes || {};
+    const allAssets = Array.isArray(value.customAssets) ? value.customAssets : [];
+    const buckets = { themes: [], bgs: [], decos: [], media: [] };
+    for (const pair of allAssets) {
+      const cat = classifyBackupAssetKey(pair[0]);
+      buckets[cat].push(pair);
+    }
+    const entriesIncluded = sc.entries !== false;
+    const themesIncluded = sc.themes !== false && (value.extras !== undefined || buckets.themes.length > 0);
+    const bgsIncluded = sc.bgs !== false && value.customAssets !== undefined;
+    const decosIncluded = sc.decos !== false && value.customAssets !== undefined;
+    const mediaIncluded = sc.media !== false && value.customAssets !== undefined;
+    const entryBytes = entriesIncluded ? backupJsonBytes({ entries: value.entries, organization: value.organization, preferences: value.preferences }) : 0;
+    const themePackCount = buckets.themes.length;
+    const bmSchemeCount = Array.isArray(value.extras?.bmPrefs?.schemes) ? value.extras.bmPrefs.schemes.length : 0;
+    const paletteCount = Array.isArray(value.extras?.savedPalettes) ? value.extras.savedPalettes.length : 0;
+    const themeBytes = themesIncluded ? backupJsonBytes({ extras: value.extras, themes: buckets.themes }) : 0;
+    const bgBytes = bgsIncluded ? backupJsonBytes(buckets.bgs) : 0;
+    const decoBytes = decosIncluded ? backupJsonBytes(buckets.decos) : 0;
+    const mediaBytes = mediaIncluded ? backupJsonBytes(buckets.media) : 0;
+    const themeLabelParts = [];
+    if (themePackCount) themeLabelParts.push(themePackCount + ' 套主题');
+    if (bmSchemeCount) themeLabelParts.push(bmSchemeCount + ' 套书签方案');
+    if (paletteCount) themeLabelParts.push(paletteCount + ' 组配色');
+    const items = [
+      { key: 'entries', label: '收纳条目与分类', desc: '悬浮球、图标、分类与位置', countText: `${value.entries.length} 项 · ${value.organization.groups.length} 分类`, bytes: entryBytes, included: entriesIncluded, hasData: value.entries.length > 0 || value.organization.groups.length > 0 },
+      { key: 'themes', label: '主题套装与外观配置', desc: '主题套装、书签方案、配色与增强设置', countText: themeLabelParts.length ? themeLabelParts.join(' / ') : '外观配置', bytes: themeBytes, included: themesIncluded, hasData: themePackCount + bmSchemeCount + paletteCount > 0 || !!value.extras?.enhPrefs || !!value.extras?.bmPrefs },
+      { key: 'bgs', label: '面板与书签底图', desc: '面板背景槽与书签自定义底图', countText: `${buckets.bgs.length} 张`, bytes: bgBytes, included: bgsIncluded, hasData: buckets.bgs.length > 0 },
+      { key: 'decos', label: '挂件、吊坠与猫猫头图', desc: '悬浮球挂件、书签吊坠与猫猫头贴图', countText: `${buckets.decos.length} 个`, bytes: decoBytes, included: decosIncluded, hasData: buckets.decos.length > 0 },
+      { key: 'media', label: '灵动岛动图与本地字体', desc: '灵动岛运行/报错 GIF 与导入字体', countText: `${buckets.media.length} 个`, bytes: mediaBytes, included: mediaIncluded, hasData: buckets.media.length > 0 }
+    ];
+    return { items, totalBytes: items.reduce((s, it) => s + (it.included ? it.bytes : 0), 0) };
   }
   function collectBackupExtras() {
     const readJson = k => { try { const v = JSON.parse(W.localStorage.getItem(k) || 'null'); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch { return null; } };
@@ -3618,6 +3676,10 @@ function floatingDockV50() {
     const bm = readJson(typeof BM_PREFS_KEY === 'string' ? BM_PREFS_KEY : 'floating-dock-bookmark-prefs-v1');
     if (enh) out.enhPrefs = enh;
     if (bm) out.bmPrefs = bm;
+    try {
+      const pal = JSON.parse(W.localStorage.getItem('floating-dock-saved-palettes-v1') || 'null');
+      if (Array.isArray(pal) && pal.length) out.savedPalettes = pal.slice(0, 8);
+    } catch {}
     return out;
   }
   function collectBackupCustomAssets() {
@@ -3629,23 +3691,137 @@ function floatingDockV50() {
     }
     return list;
   }
-  async function restoreBackupCustomAssets(assets) {
-    if (!Array.isArray(assets)) return;
+  async function restoreBackupCustomAssets(assets, merge = false, scopes = null) {
+    if (!Array.isArray(assets)) return 0;
     await iconPreferencesReady;
     const db = await openIconDatabase();
-    const keepKeys = new Set(assets.map(([k]) => k));
-    const oldKeys = [...iconPreferences.keys()].filter(k => typeof k === 'string' && k.startsWith('__fd_') && !keepKeys.has(k));
+    if (!merge) {
+      const keepKeys = new Set(assets.map(([k]) => k));
+      const oldKeys = [...iconPreferences.keys()].filter(k => {
+        if (typeof k !== 'string' || !k.startsWith('__fd_') || keepKeys.has(k)) return false;
+        if (scopes && scopes[classifyBackupAssetKey(k)] === false) return false;
+        return true;
+      });
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('preferences', 'readwrite');
+        const store = tx.objectStore('preferences');
+        for (const k of oldKeys) store.delete(k);
+        for (const [k, v] of assets) store.put(v, k);
+        tx.oncomplete = resolve;
+        tx.onabort = tx.onerror = () => reject(tx.error || new Error('自定义素材写入未完成。'));
+      });
+      for (const k of oldKeys) iconPreferences.delete(k);
+      for (const [k, v] of assets) iconPreferences.set(k, v);
+      iconStorageError = null;
+      return assets.length;
+    }
+    const stamp = Date.now().toString(36);
+    const legacySlotMap = {
+      '__fd_asset__:panelBg': '__fd_asset__:panelBgSlot:',
+      '__fd_bm_bg__': '__fd_bm_bg__:',
+      '__fd_bm_pendant__': '__fd_asset__:bmPendantSlot:',
+      '__fd_rail_deco__': '__fd_asset__:railDecoSlot:'
+    };
+    const toWrite = [];
+    let idx = 0;
+    for (const [origKey, origVal] of assets) {
+      idx++;
+      const existing = iconPreferences.get(origKey);
+      if (!existing) {
+        toWrite.push([origKey, origVal]);
+        continue;
+      }
+      if (origVal.url && existing.url && origVal.url === existing.url) continue;
+      if (origKey.startsWith('__fd_asset__:themePack:') && existing.name === origVal.name && existing.savedAt === origVal.savedAt) continue;
+      const cloned = JSON.parse(JSON.stringify(origVal));
+      const newId = 'imp_' + stamp + '_' + idx;
+      if (legacySlotMap[origKey]) {
+        cloned.id = newId;
+        toWrite.push([legacySlotMap[origKey] + newId, cloned]);
+      } else {
+        const lastColon = origKey.lastIndexOf(':');
+        if (lastColon > 0) {
+          const prefix = origKey.slice(0, lastColon + 1);
+          cloned.id = newId;
+          toWrite.push([prefix + newId, cloned]);
+        }
+      }
+    }
+    if (!toWrite.length) return 0;
     await new Promise((resolve, reject) => {
       const tx = db.transaction('preferences', 'readwrite');
       const store = tx.objectStore('preferences');
-      for (const k of oldKeys) store.delete(k);
-      for (const [k, v] of assets) store.put(v, k);
+      for (const [k, v] of toWrite) store.put(v, k);
       tx.oncomplete = resolve;
-      tx.onabort = tx.onerror = () => reject(tx.error || new Error('自定义素材写入未完成。'));
+      tx.onabort = tx.onerror = () => reject(tx.error || new Error('自定义素材合并未完成。'));
     });
-    for (const k of oldKeys) iconPreferences.delete(k);
-    for (const [k, v] of assets) iconPreferences.set(k, v);
+    for (const [k, v] of toWrite) iconPreferences.set(k, v);
     iconStorageError = null;
+    return toWrite.length;
+  }
+  function mergeBackupExtrasToStorage(extras) {
+    if (!extras || typeof extras !== 'object') return () => {};
+    const storage = W.localStorage, saved = new Map(), write = (k, v) => v === null ? storage.removeItem(k) : storage.setItem(k, v);
+    const rollback = () => { for (const [k, v] of [...saved].reverse()) try { write(k, v); } catch {} };
+    try {
+      const bmKey = typeof BM_PREFS_KEY === 'string' ? BM_PREFS_KEY : 'floating-dock-bookmark-prefs-v1';
+      if (extras.bmPrefs && typeof extras.bmPrefs === 'object') {
+        const curRaw = storage.getItem(bmKey);
+        const curBm = (() => { try { const v = JSON.parse(curRaw || 'null'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } })();
+        let bmChanged = false;
+        if (Array.isArray(extras.bmPrefs.schemes) && extras.bmPrefs.schemes.length) {
+          const curSchemes = Array.isArray(curBm.schemes) ? [...curBm.schemes] : [];
+          const seenIds = new Set(curSchemes.map(s => s?.id).filter(Boolean));
+          for (const sc of extras.bmPrefs.schemes) {
+            if (!sc || typeof sc !== 'object') continue;
+            if (sc.id && seenIds.has(sc.id)) continue;
+            const copy = JSON.parse(JSON.stringify(sc));
+            if (!copy.id) copy.id = 'sc_imp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+            seenIds.add(copy.id);
+            curSchemes.push(copy);
+            bmChanged = true;
+          }
+          if (bmChanged) curBm.schemes = curSchemes;
+        }
+        if (Array.isArray(extras.bmPrefs.customFonts) && extras.bmPrefs.customFonts.length) {
+          const curFonts = Array.isArray(curBm.customFonts) ? [...curBm.customFonts] : [];
+          const seenFonts = new Set(curFonts.map(f => f?.dbKey || f?.id).filter(Boolean));
+          for (const ft of extras.bmPrefs.customFonts) {
+            if (!ft || typeof ft !== 'object') continue;
+            const fk = ft.dbKey || ft.id;
+            if (fk && seenFonts.has(fk)) continue;
+            seenFonts.add(fk);
+            curFonts.push(JSON.parse(JSON.stringify(ft)));
+            bmChanged = true;
+          }
+          if (bmChanged) curBm.customFonts = curFonts;
+        }
+        if (bmChanged) {
+          saved.set(bmKey, curRaw);
+          write(bmKey, JSON.stringify(curBm));
+        }
+      }
+      if (Array.isArray(extras.savedPalettes) && extras.savedPalettes.length) {
+        const palKey = 'floating-dock-saved-palettes-v1';
+        const curRaw = storage.getItem(palKey);
+        const curPal = (() => { try { const v = JSON.parse(curRaw || 'null'); return Array.isArray(v) ? [...v] : []; } catch { return []; } })();
+        const seen = new Set(curPal.map(p => JSON.stringify([p?.bg, p?.accent, p?.text])));
+        let palChanged = false;
+        for (const p of extras.savedPalettes) {
+          if (!p || typeof p !== 'object' || curPal.length >= 8) continue;
+          const sig = JSON.stringify([p.bg, p.accent, p.text]);
+          if (seen.has(sig)) continue;
+          seen.add(sig);
+          curPal.push(JSON.parse(JSON.stringify(p)));
+          palChanged = true;
+        }
+        if (palChanged) {
+          saved.set(palKey, curRaw);
+          write(palKey, JSON.stringify(curPal));
+        }
+      }
+    } catch (error) { rollback(); throw error; }
+    return rollback;
   }
   function applyBackupExtras() {
     try { enhPrefs = null; } catch {}
@@ -3669,13 +3845,28 @@ function floatingDockV50() {
       if (state.foldStyle === 'bookmark' && typeof syncBookmarkTheme === 'function') syncBookmarkTheme();
     } catch {}
   }
-  function currentDockBackup() {
+  function currentDockBackup(scopes = null) {
+    const sc = scopes ? {
+      entries: scopes.entries !== false,
+      themes: scopes.themes !== false,
+      bgs: scopes.bgs !== false,
+      decos: scopes.decos !== false,
+      media: scopes.media !== false
+    } : null;
     const positions={...presentationPrefs.positions};
     if (hasSavedPosition && savedPosition) positions[presentationPrefs.mode]=savedPosition;
-    return JSON.parse(JSON.stringify({format:dockBackupFormat,version:1,createdAt:new Date().toISOString(),
-      entries:state.savedItems.map(record=>({record,icon:iconPreference(record) || null})),organization,
+    const allAssets = collectBackupCustomAssets();
+    const filteredAssets = sc ? allAssets.filter(([k]) => sc[classifyBackupAssetKey(k)]) : allAssets;
+    const payload = {
+      format:dockBackupFormat,version:1,createdAt:new Date().toISOString(),
+      entries: sc && !sc.entries ? [] : state.savedItems.map(record=>({record,icon:iconPreference(record) || null})),
+      organization: sc && !sc.entries ? {groups:[],active:'all',showNames:false} : organization,
       preferences:{mode:presentationPrefs.mode,positions,size:sizePrefs,theme:workbenchMode,customColors:state.customColors,fold:state.foldStyle,surface:state.surfaceStyle,idle:dockIdleSetting(),tools:toolsExpanded},
-      extras:collectBackupExtras(),customAssets:collectBackupCustomAssets()}));
+      customAssets:filteredAssets
+    };
+    if (!sc || sc.themes) payload.extras = collectBackupExtras();
+    if (sc) payload.scopes = sc;
+    return JSON.parse(JSON.stringify(payload));
   }
   async function readyDockBackup() {
     await Promise.all([recordStorageReady,iconPreferencesReady,recordWriteTail,positionWriteTail]);
@@ -3702,6 +3893,7 @@ function floatingDockV50() {
       [FOLD_STYLE_KEY,p.fold],[SURFACE_STYLE_KEY,p.surface || 'glass'],[TOOLS_KEY,p.tools?'expanded':'collapsed'],['floating-dock-idle-ms',p.idle],[KEY,position?JSON.stringify(position):null]]);
     if (extras?.enhPrefs) values.set(typeof ENH_KEY === 'string' ? ENH_KEY : 'floating-dock-enh-v1', JSON.stringify(extras.enhPrefs));
     if (extras?.bmPrefs) values.set(typeof BM_PREFS_KEY === 'string' ? BM_PREFS_KEY : 'floating-dock-bookmark-prefs-v1', JSON.stringify(extras.bmPrefs));
+    if (Array.isArray(extras?.savedPalettes)) values.set('floating-dock-saved-palettes-v1', JSON.stringify(extras.savedPalettes.slice(0, 8)));
     if(!position)for(const key of LEGACY_KEYS)values.set(key,null);
     const storage=W.localStorage, saved=new Map(), write=(k,v)=>v===null?storage.removeItem(k):storage.setItem(k,v);
     const rollback=()=>{for(const [k,v] of [...saved].reverse())try{write(k,v)}catch{}};
@@ -3718,60 +3910,86 @@ function floatingDockV50() {
     if(position)restoreSavedPosition();else placeAtAnchor('left',true);
     resetKeyboardBase();keepOpen();
   }
-  async function restoreDockBackup(backup,selected = null) {
+  async function restoreDockBackup(backup,selected = null,opts = null) {
     await readyDockBackup();
-    const full=selected===null, old=full?currentDockBackup():null;
+    const merge = selected === null && opts?.mode === 'merge';
+    const full = selected === null && !merge;
+    const sc = backup.scopes || null;
+    const replaceEntries = full && (!sc || sc.entries !== false);
+    const replaceThemes = full && (!sc || sc.themes !== false);
+    const snapshotOld = (full || merge) ? currentDockBackup() : null;
     const sameEntry=(a,b)=>sameDockRecord(a,b) || a.kind===LEARNED_KIND && b.kind===LEARNED_KIND && JSON.stringify(a.target)===JSON.stringify(b.target);
-    const matches=full?[]:state.savedItems.filter(r=>sameEntry(r,selected.record));
+    const matches=(full || merge)?[]:state.savedItems.filter(r=>sameEntry(r,selected.record));
     if(matches.length>1)throw new Error('有多条记录使用同一个入口，请先在整理页处理重复项。');
     const replaced=matches[0];
-    const affected=state.items.filter(item=>full || sameDockRecord(recordForItem(item),replaced));
+    const affected=(merge || (full && !replaceEntries))?[]:state.items.filter(item=>replaceEntries || sameDockRecord(recordForItem(item),replaced));
     if(affected.some(item=>item.busy || item.open || activeEntryPanels(item).length))throw new Error('请先关闭受影响的插件面板，再恢复备份。');
-    const groups=full?backup.organization:{...organization,groups:[...organization.groups]};
-    const iconAssets=full?new Map():new Map(restoredIconAssets), stamp=W.crypto?.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2);
+    const groups=replaceEntries?backup.organization:{...organization,groups:[...organization.groups]};
+    const iconAssets=replaceEntries?new Map():new Map(restoredIconAssets), stamp=W.crypto?.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2);
     function restoredEntry(entry,index) {
       const record=JSON.parse(JSON.stringify(entry.record));
       delete record.iconAppearance;
       const key='restored:'+stamp+':'+index; record.iconPreferenceKey=key;
       if(record.previous) { delete record.previous.iconAppearance; record.previous.iconPreferenceKey=key; }
       iconAssets.set(key,entry.icon);
-      if(!full && record.fdCategory) {
+      if(!replaceEntries && record.fdCategory) {
         const source=backup.organization.groups.find(g=>g.id===record.fdCategory);
         const existing=groups.groups.find(g=>g.id===record.fdCategory);
         if(source && existing && existing.name!==source.name || source && !existing) {
           const group=groups.groups.find(g=>g.name===source.name);
           if(group)record.fdCategory=group.id;
-          else if(groups.groups.length<50){record.fdCategory=existing?'backup-'+stamp:source.id;groups.groups.push({id:record.fdCategory,name:source.name})}
+          else if(groups.groups.length<50){record.fdCategory=existing?'backup-'+stamp+'-'+index:source.id;groups.groups.push({id:record.fdCategory,name:source.name})}
           else record.fdCategory='';
         }else if(!source && !existing)record.fdCategory='';
       }
       return record;
     }
-    const restored=full?null:restoredEntry(selected,0);
-    const records=full?backup.entries.map(restoredEntry):replaced?state.savedItems.map(r=>r===replaced?restored:r):[...state.savedItems,restored];
+    let records, addedEntries = 0;
+    if (replaceEntries) {
+      records = backup.entries.map(restoredEntry);
+    } else if (merge) {
+      records = [...state.savedItems];
+      if (!sc || sc.entries !== false) {
+        backup.entries.forEach((entry, index) => {
+          if (records.some(r => sameEntry(r, entry.record))) return;
+          records.push(restoredEntry(entry, index));
+          addedEntries++;
+        });
+      }
+    } else if (full && !replaceEntries) {
+      records = [...state.savedItems];
+    } else {
+      const restored = restoredEntry(selected, 0);
+      records = replaced ? state.savedItems.map(r => r === replaced ? restored : r) : [...state.savedItems, restored];
+    }
     const used=new Set(records.map(iconRecordKey));for(const key of iconAssets.keys())if(!used.has(key))iconAssets.delete(key);
     const prefs={...backup.preferences,positions:{...backup.preferences.positions}};
-    const position=full && prefs.positions[prefs.mode]?{...prefs.positions[prefs.mode],savedAt:Math.max(Date.now(),(savedPosition?.savedAt||0)+1)}:null;
+    const position=replaceEntries && prefs.positions[prefs.mode]?{...prefs.positions[prefs.mode],savedAt:Math.max(Date.now(),(savedPosition?.savedAt||0)+1)}:null;
     if(position)prefs.positions[prefs.mode]=position;
+    let mergedAssets = 0;
     recordPendingWrites++;
     const commit=recordWriteTail.then(async()=>{
       let rollback=null;
       try {
-        if(full)rollback=storeBackupPreferences(prefs,position,backup.extras);
+        if(replaceEntries)rollback=storeBackupPreferences(prefs,position,replaceThemes ? backup.extras : null);
+        else if(full && replaceThemes && backup.extras)rollback=storeBackupPreferences({mode:presentationPrefs.mode,positions:presentationPrefs.positions,size:sizePrefs,theme:workbenchMode,customColors:state.customColors,fold:state.foldStyle,surface:state.surfaceStyle,idle:dockIdleSetting(),tools:toolsExpanded},hasSavedPosition?savedPosition:null,backup.extras);
+        else if(merge)rollback=mergeBackupExtrasToStorage(backup.extras);
         await dockBackupTransaction('readwrite',store=>{
           store.put({version:1,records,organization:groups},'active');store.put([...iconAssets],'restored-icons');
-          if(full){store.put(old,'pre-update');if(position)store.put(position,'position');else store.delete('position')}
+          if(full || merge){store.put(snapshotOld,'pre-update');if(replaceEntries){if(position)store.put(position,'position');else store.delete('position')}}
         });
-        if (full && Array.isArray(backup.customAssets)) await restoreBackupCustomAssets(backup.customAssets);
+        if (full && Array.isArray(backup.customAssets)) mergedAssets = await restoreBackupCustomAssets(backup.customAssets, false, sc);
+        else if (merge && Array.isArray(backup.customAssets)) mergedAssets = await restoreBackupCustomAssets(backup.customAssets, true, sc);
       } catch(error){rollback?.();throw error}
       recordDatabaseActive=true;restoredIconAssets=iconAssets;
       for(const item of affected)if(!item.disposed)removeRuntimeItem(item,false,true);
       state.savedItems=records;organization=groups;
-      if(full){applyBackupPreferences(prefs,position);applyBackupExtras();}
+      if(replaceEntries){applyBackupPreferences(prefs,position);applyBackupExtras();}
+      else if(full || merge){applyBackupExtras();}
       scanDocuments();reconnectLearned();syncOrganization();
     });
     recordWriteTail=commit.catch(()=>{});
-    try { await commit; }
+    try { await commit; return { addedEntries, mergedAssets }; }
     finally {
       recordPendingWrites--;
       if(!recordPendingWrites && recordDeferredSave){recordDeferredSave=false;saveItems()}
@@ -3787,11 +4005,66 @@ function floatingDockV50() {
       const snapshot=await dockBackupTransaction('readonly',store=>store.get('pre-update')).catch(()=>null);
       if(learning.ui!==ui)return;
       status.textContent='';status.hidden=true;
-      const section=editorSection(ui,'整栏备份');section.classList.add('fd-backup-file');ui.insertBefore(section,footer);
+      const section=editorSection(ui,'导出与导入');section.classList.add('fd-backup-file');ui.insertBefore(section,footer);
       const report=text=>{status.hidden=false;status.textContent=text};
       const safeRun=run=>async()=>{try{await run()}catch(error){report(error?.message || '操作未完成，原收纳保留。')}};
+      const fullPreview = currentDockBackup();
+      const summary = summarizeBackup(fullPreview);
+      const selectedScopes = { entries: true, themes: true, bgs: true, decos: true, media: true };
+      const listWrap = D.createElement('div');
+      listWrap.style.cssText = 'display:flex;flex-direction:column;gap:6px;margin:6px 0 10px;';
+      section.appendChild(listWrap);
+      const totalLine = paragraph(section, '', 'fd-note');
+      totalLine.style.cssText = 'margin:2px 0 8px;font-weight:600;';
+      let exportBtn = null;
+      const refreshTotal = () => {
+        let total = 0, anyChecked = false;
+        for (const it of summary.items) {
+          if (selectedScopes[it.key]) { total += it.bytes; anyChecked = true; }
+        }
+        const over = total > dockBackupLimit;
+        totalLine.textContent = !anyChecked
+          ? '请至少勾选一项要导出的内容'
+          : `已选合计：约 ${formatBackupSize(total)} / 64 MB${over ? '（超出上限，请取消勾选部分大文件）' : ''}`;
+        totalLine.style.color = over || !anyChecked ? '#dc2626' : '';
+        if (exportBtn) exportBtn.disabled = !anyChecked || over;
+      };
+      for (const it of summary.items) {
+        const lbl = D.createElement('label');
+        lbl.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid rgba(128,128,128,.22);border-radius:10px;cursor:pointer;background:rgba(128,128,128,.04);';
+        const left = D.createElement('span');
+        left.style.cssText = 'display:flex;align-items:center;gap:8px;min-width:0;';
+        const cb = D.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = true;
+        cb.style.cssText = 'width:16px;height:16px;min-height:16px;margin:0;padding:0;flex:0 0 auto;';
+        cb.onchange = () => { selectedScopes[it.key] = cb.checked; refreshTotal(); };
+        const txt = D.createElement('span');
+        txt.style.cssText = 'display:flex;flex-direction:column;min-width:0;line-height:1.28;';
+        const t1 = D.createElement('span');
+        t1.textContent = it.label;
+        t1.style.cssText = 'font-size:13px;font-weight:600;';
+        const t2 = D.createElement('span');
+        t2.textContent = it.countText;
+        t2.style.cssText = 'font-size:11px;opacity:.72;';
+        txt.append(t1, t2);
+        left.append(cb, txt);
+        const right = D.createElement('span');
+        right.textContent = formatBackupSize(it.bytes);
+        right.style.cssText = 'font-size:12px;font-variant-numeric:tabular-nums;opacity:.82;white-space:nowrap;flex:0 0 auto;';
+        lbl.append(left, right);
+        listWrap.appendChild(lbl);
+      }
       const row=D.createElement('div');row.className='fd-chip-row';section.appendChild(row);
-      action(row,'导出整栏',safeRun(async()=>{await readyDockBackup();const exported=checkedDockBackup(currentDockBackup());downloadDockBackup(exported);const n=exported.customAssets?.length||0;report(n?`已导出整栏备份（含 ${n} 个自定义素材/动图）。`:'已导出整栏备份。')}));
+      exportBtn = action(row,'导出所选备份',safeRun(async()=>{
+        await readyDockBackup();
+        const exported=checkedDockBackup(currentDockBackup(selectedScopes));
+        const bytes = backupJsonBytes(exported);
+        downloadDockBackup(exported);
+        const pickedLabels = summary.items.filter(it => selectedScopes[it.key]).map(it => it.label);
+        report(`已导出备份（${formatBackupSize(bytes)}）：${pickedLabels.join('、')}。`);
+      }),true);
+      refreshTotal();
       const input=D.createElement('input');input.type='file';input.accept='.json,application/json';input.hidden=true;input.setAttribute('aria-label','选择整栏备份文件');section.appendChild(input);
       action(row,'导入备份',()=>input.click());
       input.onchange=async()=>{
@@ -3803,7 +4076,7 @@ function floatingDockV50() {
         }catch(error){if(learning.ui===ui)report('无法读取备份：'+(error.message || '文件无效。'))}
       };
       const snapshots=editorSection(ui,'更新前快照');snapshots.classList.add('fd-backup-snapshots');ui.insertBefore(snapshots,footer);
-      if(snapshot)paragraph(snapshots,backupDate(snapshot.createdAt),'fd-note');
+      if(snapshot)paragraph(snapshots,`${backupDate(snapshot.createdAt)} · 约 ${formatBackupSize(backupJsonBytes(snapshot))}`,'fd-note');
       action(snapshots,snapshot?'覆盖当前快照':'创建快照',safeRun(async()=>{
         await readyDockBackup();const value=checkedDockBackup(currentDockBackup());
         if(new Blob([JSON.stringify(value)]).size>dockBackupLimit)throw new Error('快照超过 64 MB，请先减少几个较大的自定义图片或动图。');
@@ -3818,25 +4091,52 @@ function floatingDockV50() {
   function backupDate(value){const date=new Date(value);return Number.isFinite(date.getTime())?date.toLocaleString():'时间未知'}
   function previewDockBackup(value,back,title) {
     const ui=editor(title,'');ui.dataset.panel='dock-backup-preview';
-    const assetCount = value.customAssets?.length || 0;
-    paragraph(ui,`${value.entries.length} 项收纳 · ${value.organization.groups.length} 个分类${assetCount ? ` · ${assetCount} 个素材/动图` : ''} · ${backupDate(value.createdAt)}`,'fd-note');
-    const selection=editorSection(ui,'只恢复一项');
-    const choose=D.createElement('select');choose.setAttribute('aria-label','要恢复的收纳条目');selection.appendChild(choose);
-    choose.add(new Option('选择条目',''));
-    value.entries.forEach(({record},index)=>{const group=value.organization.groups.find(g=>g.id===record.fdCategory);choose.add(new Option((group?group.name+' · ':'')+(record.label || '悬浮球'),String(index)))});
+    const summary = summarizeBackup(value);
+    const metaSec = editorSection(ui, `备份内容清单（共约 ${formatBackupSize(summary.totalBytes)}）`);
+    paragraph(metaSec, `导出时间：${backupDate(value.createdAt)}`, 'fd-note');
+    const detailWrap = D.createElement('div');
+    detailWrap.style.cssText = 'display:flex;flex-direction:column;gap:5px;margin:6px 0 2px;';
+    metaSec.appendChild(detailWrap);
+    for (const it of summary.items) {
+      const line = D.createElement('div');
+      line.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;border-radius:8px;background:rgba(128,128,128,.06);font-size:12px;' + (it.included ? '' : 'opacity:.48;');
+      const l = D.createElement('span');
+      l.textContent = (it.included ? '✓ ' : '— ') + it.label + '：' + (it.included ? it.countText : '未包含');
+      const r = D.createElement('span');
+      r.textContent = it.included ? formatBackupSize(it.bytes) : '0 B';
+      r.style.cssText = 'font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.8;';
+      line.append(l, r);
+      detailWrap.appendChild(line);
+    }
     const status=paragraph(ui,'','fd-note');status.setAttribute('role','status');
-    const run=async selected=>{
-      try { await restoreDockBackup(value,selected);await back();notice(selected?'已恢复所选条目，其他条目和整体设置未修改。':'已恢复整栏。恢复前的收纳已留在更新前快照中。'); }
+    const run=async (selected, opts)=>{
+      try {
+        const res = await restoreDockBackup(value,selected,opts);
+        await back();
+        if (selected) notice('已恢复所选条目，其他条目和整体设置未修改。');
+        else if (opts?.mode === 'merge') notice(`已合并导入（新增 ${res?.addedEntries || 0} 项收纳、${res?.mergedAssets || 0} 个素材/方案），本机原有内容已保留并留存快照。`);
+        else notice('已按备份覆盖恢复（仅替换备份内包含的项目）。恢复前的内容已留在更新前快照中。');
+      }
       catch(error){status.textContent=error.message || '恢复未完成，原收纳保留。';}
     };
-    const one=action(selection,'恢复所选条目',()=>choose.value!=='' && run(value.entries[Number(choose.value)]),false,true);
-    choose.onchange=()=>{one.disabled=choose.value===''};
-    const full=editorSection(ui,'整栏恢复');full.classList.add('fd-backup-full');paragraph(full,'替换当前收纳及外观，恢复前自动留一份快照。','fd-note');
-    action(full,'继续整栏恢复',()=>{
-      const confirm=editor('确认整栏恢复？','恢复后将使用备份中的条目、图标、分类和位置。');confirm.dataset.panel='dock-backup';
+    const mergeSec=editorSection(ui,'合并导入（推荐跨设备）');mergeSec.classList.add('fd-backup-merge');paragraph(mergeSec,'保留本机原有的收纳、位置、外观与主题方案，把备份里勾选导出的新条目、主题方案、底图与动图合并进来，操作前自动留快照。','fd-note');
+    action(mergeSec,'合并导入',()=>run(null,{mode:'merge'}),true);
+    const hasEntriesScope = !value.scopes || value.scopes.entries !== false;
+    const full=editorSection(ui, hasEntriesScope ? '覆盖整栏' : '覆盖对应设置与素材');full.classList.add('fd-backup-full');
+    paragraph(full, hasEntriesScope ? '替换为备份中包含的收纳条目、主题方案、素材动图及外观设置，恢复前自动留一份快照。' : '本备份不含收纳条目，覆盖时仅替换备份内包含的主题方案/素材/动图，本机原有收纳条目保留。', 'fd-note');
+    action(full, hasEntriesScope ? '覆盖整栏恢复' : '覆盖对应内容',()=>{
+      const confirm=editor('确认覆盖恢复？', hasEntriesScope ? '覆盖后本机原有内容将替换为备份中包含的项目（原内容会自动留在更新前快照中）。' : '将用本备份替换对应类别的主题方案与素材（本机原有收纳条目不受影响，且会自动留快照）。');confirm.dataset.panel='dock-backup';
       action(confirm,'返回预览',()=>previewDockBackup(value,back,title));
-      action(confirm,'确认恢复整栏',async()=>{await run(null);if(learning.ui===confirm && status.textContent)notice(status.textContent)},true);
+      action(confirm,'确认覆盖',async()=>{await run(null);if(learning.ui===confirm && status.textContent)notice(status.textContent)},true);
     });
+    if (value.entries.length > 0 && hasEntriesScope) {
+      const selection=editorSection(ui,'只恢复一项');
+      const choose=D.createElement('select');choose.setAttribute('aria-label','要恢复的收纳条目');selection.appendChild(choose);
+      choose.add(new Option('选择条目',''));
+      value.entries.forEach(({record},index)=>{const group=value.organization.groups.find(g=>g.id===record.fdCategory);choose.add(new Option((group?group.name+' · ':'')+(record.label || '悬浮球'),String(index)))});
+      const one=action(selection,'恢复所选条目',()=>choose.value!=='' && run(value.entries[Number(choose.value)]),false,true);
+      choose.onchange=()=>{one.disabled=choose.value===''};
+    }
     action(ui,'返回备份',()=>openDockBackup(back));
   }
 

@@ -6,7 +6,7 @@
   "js": "index.js",
   "author": "克制",
   "version": "50.11.0",
-  "build": 202612310852,
+  "build": 202701010148,
   "changelog": "双面板重构+速查搜索+划词提速+主题码与排障卡",
   "homePage": "https://github.com/zxrstxzm/ST-FuYu",
   "auto_update": false,
